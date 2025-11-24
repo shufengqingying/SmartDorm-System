@@ -1,0 +1,387 @@
+#include "smart_terminal.h" // 智能终端头文件
+
+#include "LVGLBackendManager.h"
+
+
+// 注: 正常单指触摸面积范围在0-80之间(指肚),手指贴着可以到150以下
+#if 1 // 触摸相关
+
+#define TOUCH_SDA 14 // 触摸芯片相关
+#define TOUCH_SCL 19
+#define TOUCH_INT 20
+#define TOUCH_RST 3
+
+BBCapTouch bbct; // 触摸芯片实例
+
+#define TOUCH_WIDTH 320
+#define TOUCH_HEIGHT 240
+
+// #define touch_read_handele 150 // 定义触摸算法去抖的时间
+// #define Distance_X_Max 320     // 用于限定触摸屏的输入范围
+// #define Distance_Y_Max 240     // 坐标轴y
+#define Active_time 100   // 触摸点生命周期ms
+#define Touch_distance 30 // 触摸点的判定距离(半径)
+
+// 定义触摸点的结构体
+TouchPoint point[5] = {
+    {1, 0, 0, 0, 0, 0, 0}, // 初始化第一个触摸点
+    {2, 0, 0, 0, 0, 0, 0}, // 初始化第二个触摸点
+    {3, 0, 0, 0, 0, 0, 0}, // 初始化第三个触摸点
+    {4, 0, 0, 0, 0, 0, 0}, // 初始化第四个触摸点
+    {5, 0, 0, 0, 0, 0, 0}  // 初始化第五个触摸点
+};
+
+// 进行多点识别，最近邻贪心算法
+// 获取新坐标点时会尝试与生命周期内的触摸点对比，
+void Touch_handle(int32_t x, int32_t y, uint16_t area)
+{
+    // 触摸屏生命周期判断
+    for (int i = 0; i < 5; i++)
+    {
+        if ((uint32_t)(millis() - point[i].time) >= Active_time && point[i].isActive)
+        {
+            point[i].isActive = 0; // 触摸活跃终止
+                                   // Serial.printf("触摸点：%d生命周期结束\n", i);
+        }
+    }
+
+    bool state = 1; // 判断是否已经交出去坐标
+    // 循环判断5个点的信息
+    for (int i = 0; i < 5; i++)
+    { // 如果处在生命周期内
+        if (point[i].isActive)
+        {
+            // 勾股定理(真)计算两点的距离
+            int16_t nx = x - point[i].x; //
+            int16_t ny = y - point[i].y; //
+            if (sqrt(nx * nx + ny * ny) <= Touch_distance)
+            { // 判断两点距离是否在范围内
+                // Serial.print("两点的距离为");
+                // Serial.println(sqrt(nx * nx + ny * ny));
+                if (state)
+                {
+                    state = 0;                  // 表示坐标已经被读取
+                    point[i].touchstate = true; // 表示触摸已经更新
+                    point[i].x = x;             // 传递新的坐标
+                    point[i].y = y;             // 传递新的坐标
+                    point[i].isActive = 1;      // 启用生命周期
+                    point[i].time = millis();   // 更新生命周期
+                    point[i].area = area;       // 更新触摸点面积
+                    Serial.print("坐标已经更新到活跃点：");
+                    Serial.println(i);
+                    return;
+                }
+            }
+        }
+    }
+    if (state)
+    { // 如果点没交出去，则选择一个不在生命周期内的点激活
+        for (int i = 0; i < 5; i++)
+        {
+            if (!point[i].isActive)
+            {                               // 放入一个没有被触发的
+                state = 0;                  // 表示坐标已经被读取
+                point[i].touchstate = true; // 表示触摸已经更新
+                point[i].x = x;             // 传递新的坐标
+                point[i].y = y;             // 传递新的坐标
+                point[i].isActive = 1;      // 启用生命周期
+                point[i].time = millis();   // 更新生命周期
+                point[i].area = area;       // 更新触摸点面积
+                // Serial.print("坐标已经更新到不活跃点：");
+                // Serial.println(i);
+                break;
+            }
+        }
+    }
+    if (state)
+    { // 如果没有找到不活跃的点，则不处理
+      // Serial.println("没有可用的触摸点");
+    }
+}
+// 选择使用多点触摸还是单点 1单点 0多点
+uint8_t isOpen_Touch = 1;
+
+// 读取触摸屏触摸点1
+void my_touchpad_read(lv_indev_drv_t *indev_driver, lv_indev_data_t *data)
+{
+    TOUCHINFO ti;
+    int16_t x, y;
+    // 当触摸点更新后再读取
+    if (bbct.getSamples(&ti))
+    {
+        if (isOpen_Touch)
+        {
+            // 单点触摸
+            y = ti.x[0];                      // 校准X轴
+            x = map(ti.y[0], 0, 320, 320, 0); // 校准Y轴
+
+            if (y < 0 || y > TOUCH_HEIGHT || x < 0 || x > TOUCH_WIDTH)
+            {
+                Serial.println("触摸点超出范围");
+                return; // 如果触摸点超出范围，则不处理
+            }
+
+            data->state = LV_INDEV_STATE_PR;
+            data->point.x = x;          // 传入x坐标
+            data->point.y = y;          // 传入y坐标
+            point[0].y = y;             // 传入y坐标
+            point[0].x = x;             // 传入x坐标
+            point[0].area = ti.area[0]; // 更新触摸点面积
+        }
+        else
+        {
+            // 多点触摸
+            for (int i = 0; i < ti.count; i++)
+            {
+                y = ti.x[i];                      // 校准X轴
+                x = map(ti.y[i], 0, 320, 320, 0); // 校准Y轴
+
+                if (y < 0 || y > TOUCH_HEIGHT || x < 0 || x > TOUCH_WIDTH)
+                {
+                    Serial.println("触摸点超出范围");
+                    continue; // 不处理超过范围的点
+                }
+                Touch_handle(x, y, ti.area[i]); // 处理触摸点
+
+                // Serial.print("Touch ");
+                // Serial.print(i + 1);
+                // Serial.print(": ");
+                // Serial.print("  x: ");
+                // Serial.print(x);
+                // Serial.print("  y: ");
+                // Serial.print(y);
+                // Serial.print("  size: ");
+                // Serial.println(ti.area[i]);
+                // Serial.println(' ');
+
+            } // for each touch point
+
+            if (point[0].touchstate)
+            { // 如果触摸点0有更新
+                data->state = LV_INDEV_STATE_PR;
+                data->point.y = point[0].y;  // 传入y坐标
+                data->point.x = point[0].x;  // 传入x坐标
+                point[0].touchstate = false; // 读取结束，清空标志位
+            }
+            else
+            {
+                data->state = LV_INDEV_STATE_REL;
+            }
+        }
+    }
+    else
+    {
+        data->state = LV_INDEV_STATE_REL;
+    }
+}
+// 读取触摸屏触摸点2
+void my_touchpad_read2(lv_indev_drv_t *indev_driver, lv_indev_data_t *data)
+{
+    if (isOpen_Touch)
+    {
+        return; // 如果是单点触摸，则不读取
+    }
+
+    // 当触摸点1更新后再读取
+    if (point[1].touchstate)
+    {
+        data->state = LV_INDEV_STATE_PR;
+        data->point.y = point[1].y;  // 传入y坐标
+        data->point.x = point[1].x;  // 传入x坐标
+        point[1].touchstate = false; // 读取结束，清空标志位
+    }
+    else
+    {
+        data->state = LV_INDEV_STATE_REL; // 如果没有触摸点，设置为释放状态
+    }
+}
+// 读取触摸屏触摸点3
+void my_touchpad_read3(lv_indev_drv_t *indev_driver, lv_indev_data_t *data)
+{
+    if (isOpen_Touch)
+    {
+        return; // 如果是单点触摸，则不读取
+    }
+    // 当触摸点2更新后再读取
+    if (point[2].touchstate)
+    {
+        data->state = LV_INDEV_STATE_PR;
+        data->point.y = point[2].y;  // 传入y坐标
+        data->point.x = point[2].x;  // 传入x坐标
+        point[2].touchstate = false; // 读取结束，清空标志位
+    }
+    else
+    {
+        data->state = LV_INDEV_STATE_REL; // 如果没有触摸点，设置为释放状态
+    }
+}
+// 读取触摸屏触摸点4
+void my_touchpad_read4(lv_indev_drv_t *indev_driver, lv_indev_data_t *data)
+{
+    if (isOpen_Touch)
+    {
+        return; // 如果是单点触摸，则不读取
+    }
+    // 当触摸点3更新后再读取
+    if (point[3].touchstate)
+    {
+        data->state = LV_INDEV_STATE_PR;
+        data->point.y = point[3].y;  // 传入y坐标
+        data->point.x = point[3].x;  // 传入x坐标
+        point[3].touchstate = false; // 读取结束，清空标志位
+    }
+    else
+    {
+        data->state = LV_INDEV_STATE_REL; // 如果没有触摸点，设置为释放状态
+    }
+}
+// 读取触摸屏触摸点5
+void my_touchpad_read5(lv_indev_drv_t *indev_driver, lv_indev_data_t *data)
+{
+    if (isOpen_Touch)
+    {
+        return; // 如果是单点触摸，则不读取
+    }
+    // 当触摸点4更新后再读取
+    if (point[4].touchstate)
+    {
+        data->state = LV_INDEV_STATE_PR;
+        data->point.y = point[4].y;  // 传入y坐标
+        data->point.x = point[4].x;  // 传入x坐标
+        point[4].touchstate = false; // 读取结束，清空标志位
+    }
+    else
+    {
+        data->state = LV_INDEV_STATE_REL; // 如果没有触摸点，设置为释放状态
+    }
+}
+#endif
+
+#if 1 // 显示相关
+/*Change to your screen resolution*/
+static const uint16_t screenWidth = 320;
+static const uint16_t screenHeight = 240;
+static lv_disp_draw_buf_t draw_buf;
+
+// 在PSRAM中创建全缓冲区（启用8位对齐）
+lv_color_t *buf_1 = (lv_color_t *)heap_caps_malloc(
+    screenWidth * screenHeight * sizeof(lv_color_t),
+    MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+lv_color_t *buf_2 = (lv_color_t *)heap_caps_malloc(
+    screenWidth * screenHeight * sizeof(lv_color_t),
+    MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+
+// 在内存中创建缓冲区,双缓冲局部刷新
+// static lv_color_t buf_1[screenWidth * screenHeight / 10];
+// static lv_color_t buf_2[screenWidth * screenHeight / 10];
+
+TFT_eSPI tft = TFT_eSPI(screenWidth, screenHeight); /* TFT instance */
+
+/* Display flushing */
+void my_disp_flush(lv_disp_drv_t *disp, const lv_area_t *area, lv_color_t *color_p)
+{
+    uint32_t w = (area->x2 - area->x1 + 1);
+    uint32_t h = (area->y2 - area->y1 + 1);
+
+    tft.startWrite();
+    tft.setAddrWindow(area->x1, area->y1, w, h);
+    tft.pushColors((uint16_t *)&color_p->full, w * h, true);
+    tft.endWrite();
+
+    lv_disp_flush_ready(disp);
+}
+
+void lvgl_init()
+{
+    lv_init();
+
+    tft.begin();        /* TFT init */
+    tft.setRotation(3); /* Landscape orientation, flipped */
+    tft.initDMA();      // 启用DMA加速
+
+    // 储存句柄,缓存1,缓存2,储存大小
+    // lv_disp_draw_buf_init(&draw_buf, buf_1, buf_2, screenWidth * screenHeight / 10);//RAM双刷
+    lv_disp_draw_buf_init(&draw_buf, buf_1, buf_2, screenWidth * screenHeight); // PSRAM双全刷
+
+    static lv_disp_drv_t disp_drv;
+    lv_disp_drv_init(&disp_drv);
+
+    // disp_drv.full_refresh = 1; // 告诉LVGL我们的程序可以进行全像素刷新
+
+    disp_drv.hor_res = screenWidth;
+    disp_drv.ver_res = screenHeight;
+    disp_drv.flush_cb = my_disp_flush;
+    disp_drv.draw_buf = &draw_buf;
+    lv_disp_drv_register(&disp_drv);
+
+    // 注册第一个点的触摸设备
+    static lv_indev_drv_t indev_drv;
+    lv_indev_drv_init(&indev_drv);
+    indev_drv.type = LV_INDEV_TYPE_POINTER; // 定义输入设备的类型，当前为触摸板或者鼠标
+    indev_drv.read_cb = my_touchpad_read;   // 要绑定的触摸回调函数
+    lv_indev_drv_register(&indev_drv);
+
+    // 注册第二个点的触摸设备
+    static lv_indev_drv_t indev_drv2;
+    lv_indev_drv_init(&indev_drv2);
+    indev_drv2.type = LV_INDEV_TYPE_POINTER; // 定义输入设备的类型，当前为触摸板或者鼠标
+    indev_drv2.read_cb = my_touchpad_read2;  // 要绑定的触摸回调函数
+    lv_indev_drv_register(&indev_drv2);
+
+    // 注册第3个点的触摸设备
+    static lv_indev_drv_t indev_drv3;
+    lv_indev_drv_init(&indev_drv3);
+    indev_drv3.type = LV_INDEV_TYPE_POINTER; // 定义输入设备的类型，当前为触摸板或者鼠标
+    indev_drv3.read_cb = my_touchpad_read3;  // 要绑定的触摸回调函数
+    lv_indev_drv_register(&indev_drv3);
+
+    // 注册第4个点的触摸设备
+    static lv_indev_drv_t indev_drv4;
+    lv_indev_drv_init(&indev_drv4);
+    indev_drv4.type = LV_INDEV_TYPE_POINTER; // 定义输入设备的类型，当前为触摸板或者鼠标
+    indev_drv4.read_cb = my_touchpad_read4;  // 要绑定的触摸回调函数
+    lv_indev_drv_register(&indev_drv4);
+
+    // 注册第5个点的触摸设备
+    static lv_indev_drv_t indev_drv5;
+    lv_indev_drv_init(&indev_drv5);
+    indev_drv5.type = LV_INDEV_TYPE_POINTER; // 定义输入设备的类型，当前为触摸板或者鼠标
+    indev_drv5.read_cb = my_touchpad_read5;  // 要绑定的触摸回调函数
+    lv_indev_drv_register(&indev_drv5);
+
+    ui_init();
+}
+#endif
+
+void lvgl_backend_setup()
+{
+    lvgl_init(); // 初始化LVGL
+
+    //=-=|触摸屏初始化|=-=//
+    // Wire.end();
+    bbct.init(TOUCH_SDA, TOUCH_SCL, TOUCH_RST, TOUCH_INT);
+
+    screen_main_init();                  // 主页
+    uart_screen_init();                  // 串口助手
+    screen_animation_test_init();        // 动画测试
+    screen_yuan_shen_init();             // 原神图标页面
+    screen_wu_kong_init();               // 悟空图标页面
+    screen_script_mouse_keyboard_init(); // 键鼠连点器
+    screen_script_mouse_spin_init();     // 鼠标旋转页面
+    // screen_screen_mqtt_device_init();    // MQTT测试页面
+}
+
+void lvgl_backend_update()
+{
+    lv_timer_handler(); // GUI操作
+    ui_tick();          // 时钟更新
+
+    screen_main_loop();                  // 主页
+    uart_screen_loop();                  // 串口助手
+    screen_animation_test_loop();        // 动画测试
+    screen_yuan_shen_loop();             // 原神图标页面
+    screen_wu_kong_loop();               // 悟空图标页面
+    screen_script_mouse_keyboard_loop(); // 键鼠连点器
+    screen_script_mouse_spin_loop();     // 鼠标旋转页面
+    // screen_screen_mqtt_device_loop();    // MQTT测试页面
+}

@@ -1,0 +1,44 @@
+# SF_HeartLink - 设备心跳链接管理库
+
+## 概述
+SF_HeartLink 是一个用于 Arduino/ESP32 的设备心跳管理和通信库，支持多设备的状态监控、心跳检测和消息广播。
+
+## 主要特性
+- 🔄 自动心跳检测和设备状态管理
+- 📡 支持广播和多播通信
+- ⏰ 可配置的心跳间隔和超时时间
+- 📊 最多支持 12 个设备同时管理
+- 🔧 灵活的传输回调机制
+
+## 快速开始
+
+### 安装
+1. 将本库放入 Arduino IDE 的 `libraries` 文件夹
+2. 重启 Arduino IDE
+
+### 基础用法
+```cpp
+#include "SF_HeartLink.h"
+
+// 定义传输回调函数
+SF_HeartLink_Error myTransmitCB(String data, int16_t number, String type, IPAddress ip, String mac) {
+    // 实现你的传输逻辑
+    return SF_HEARTLINK_ERROR_SEND_SUCCESS;
+}
+
+void setup() {
+    // 初始化心跳链接系统
+    heartLink.begin(myTransmitCB);
+}
+
+void loop() {
+    // 运行心跳管理
+    SF_HeartLink_Error result = heartLink.run();
+    
+    // 处理运行结果
+    if (result == SF_HEARTLINK_ERROR_DEVICE_TIMEOUT) {
+        // 设备超时处理
+    }
+}
+
+

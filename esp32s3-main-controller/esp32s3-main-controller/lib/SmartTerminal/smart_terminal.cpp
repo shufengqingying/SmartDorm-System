@@ -1,0 +1,155 @@
+#include "smart_terminal.h"
+#include "FreeRTOS.h"
+
+// 常用任务空间大小
+#define TASK_STACK_SIZE_SMALL (3 * 1024)  // 3KB
+#define TASK_STACK_SIZE_MEDIUM (5 * 1024) // 5KB
+#define TASK_STACK_SIZE_LARGE (8 * 1024)  // 8KB
+
+// 常用任务优先级
+#define TASK_PRIORITY_LOW 1
+#define TASK_PRIORITY_MEDIUM 2
+#define TASK_PRIORITY_HIGH 3
+
+// 任务运行核心
+#define TASK_CORE_0 0
+#define TASK_CORE_1 1
+#define TASK_NO_AFFINITY tskNO_AFFINITY
+
+// 网络任务
+#define TASK_NAME_NETWORK "Network_Task"
+#define NETWORK_STACK_SIZE TASK_STACK_SIZE_MEDIUM
+#define NETWORK_TASK_PRIORITY TASK_PRIORITY_HIGH
+#define NETWORK_TASK_CORE TASK_CORE_1 // 网络任务运行在核心1
+TaskHandle_t task_network = NULL;
+
+// LVGL后端任务
+#define TASK_NAME_LVGL_BACKEND "LVGL_Backend_Task"
+#define LVGL_BACKEND_STACK_SIZE TASK_STACK_SIZE_LARGE
+#define LVGL_BACKEND_TASK_PRIORITY TASK_PRIORITY_MEDIUM
+#define LVGL_BACKEND_TASK_CORE TASK_CORE_1 // LVGL任务运行在核心1
+TaskHandle_t task_lvgl_backend = NULL;
+
+// 外设任务
+#define TASK_NAME_PERIPHERAL "Peripheral_Task"
+#define PERIPHERAL_STACK_SIZE TASK_STACK_SIZE_MEDIUM
+#define PERIPHERAL_TASK_PRIORITY TASK_PRIORITY_MEDIUM
+#define PERIPHERAL_TASK_CORE TASK_CORE_0 // 外设任务运行在核心0
+TaskHandle_t task_peripheral = NULL;
+
+// 外设任务处理函数
+void peripheral_handler(void *parameter)
+{
+    peripheral_setup();
+    while (1)
+    {
+        peripheral_update();
+        vTaskDelay(pdMS_TO_TICKS(5)); // 10ms更新周期
+    }
+}
+
+// 网络任务处理函数
+void network_handler(void *param)
+{
+    network_setup();
+    while (1)
+    {
+        // 网络状态监控
+        network_update();
+        vTaskDelay(5 / portTICK_PERIOD_MS);
+    }
+}
+
+// LVGL后端任务处理函数
+void lvgl_backend_handler(void *parameter)
+{
+    lvgl_backend_setup();
+    while (1)
+    {
+        lvgl_backend_update();
+        vTaskDelay(pdMS_TO_TICKS(5)); // 推荐这种 5节拍
+    }
+}
+
+// 打印任务栈最高水位信息
+void printTaskStackInfo(const char *taskName, TaskHandle_t taskHandle, size_t totalStack)
+{
+    // 获取高水位标记（以字为单位）
+    UBaseType_t highWaterMark = uxTaskGetStackHighWaterMark(taskHandle);
+
+    // 转换为字节
+    size_t highWaterBytes = highWaterMark * sizeof(StackType_t);
+
+    // 计算最大使用量
+    size_t maxStackUsed = totalStack - highWaterBytes;
+
+    // 输出高水位值
+    Serial.printf("[%s] 栈高水位值(剩余空间): %d字节 | 使用峰值: %d字节 | 使用率: %.1f%%\r\n",
+                  taskName, highWaterBytes, maxStackUsed, (maxStackUsed * 100.0) / totalStack);
+}
+
+// 初始化
+void smart_terminal_init()
+{
+    BaseType_t ret;
+
+    // 创建LVGL后端任务
+    ret = xTaskCreatePinnedToCore(
+        lvgl_backend_handler,
+        TASK_NAME_LVGL_BACKEND,
+        LVGL_BACKEND_STACK_SIZE,
+        NULL,
+        LVGL_BACKEND_TASK_PRIORITY,
+        &task_lvgl_backend,
+        LVGL_BACKEND_TASK_CORE); // 使用宏定义的核心
+    if (ret != pdPASS)
+    {
+        Serial.println("ERROR: Failed to create LVGL backend task!");
+    }
+
+    // 创建网络任务
+    ret = xTaskCreatePinnedToCore(
+        network_handler,
+        TASK_NAME_NETWORK,
+        NETWORK_STACK_SIZE,
+        NULL,
+        NETWORK_TASK_PRIORITY,
+        &task_network,
+        NETWORK_TASK_CORE); // 使用宏定义的核心
+    if (ret != pdPASS)
+    {
+        Serial.println("ERROR: Failed to create network task!");
+    }
+
+    // 创建外设任务
+    ret = xTaskCreatePinnedToCore(
+        peripheral_handler,
+        TASK_NAME_PERIPHERAL,
+        PERIPHERAL_STACK_SIZE,
+        NULL,
+        PERIPHERAL_TASK_PRIORITY,
+        &task_peripheral,
+        PERIPHERAL_TASK_CORE); // 使用宏定义的核心
+    if (ret != pdPASS)
+    {
+        Serial.println("ERROR: Failed to create peripheral task!");
+    }
+
+    Serial.println("All tasks created successfully");
+}
+
+// 循环运行
+void smart_terminal_loop()
+{
+    // 可以在这里添加周期性的栈信息打印
+    static uint32_t last_stack_info_time = 0;
+    if ((uint32_t)(millis() - last_stack_info_time) >= 15000) // 每5秒打印一次
+    {
+        last_stack_info_time = millis();
+
+        // 打印各任务栈信息（可选）
+        printTaskStackInfo(TASK_NAME_LVGL_BACKEND, task_lvgl_backend, LVGL_BACKEND_STACK_SIZE);
+        printTaskStackInfo(TASK_NAME_NETWORK, task_network, NETWORK_STACK_SIZE);
+        printTaskStackInfo(TASK_NAME_PERIPHERAL, task_peripheral, PERIPHERAL_STACK_SIZE);
+    }
+}
