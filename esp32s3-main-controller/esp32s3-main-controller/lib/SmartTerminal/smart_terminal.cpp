@@ -26,7 +26,7 @@ TaskHandle_t task_network = NULL;
 // LVGL后端任务
 #define TASK_NAME_LVGL_BACKEND "LVGL_Backend_Task"
 #define LVGL_BACKEND_STACK_SIZE TASK_STACK_SIZE_LARGE
-#define LVGL_BACKEND_TASK_PRIORITY TASK_PRIORITY_MEDIUM
+#define LVGL_BACKEND_TASK_PRIORITY TASK_PRIORITY_LOW
 #define LVGL_BACKEND_TASK_CORE TASK_CORE_1 // LVGL任务运行在核心1
 TaskHandle_t task_lvgl_backend = NULL;
 
@@ -142,14 +142,14 @@ void smart_terminal_init()
 void smart_terminal_loop()
 {
     // 可以在这里添加周期性的栈信息打印
-    static uint32_t last_stack_info_time = 0;
-    if ((uint32_t)(millis() - last_stack_info_time) >= 15000) // 每5秒打印一次
-    {
-        last_stack_info_time = millis();
+    // static uint32_t last_stack_info_time = 0;
+    // if ((uint32_t)(millis() - last_stack_info_time) >= 15000) // 每5秒打印一次
+    // {
+    //     last_stack_info_time = millis();
 
-        // 打印各任务栈信息（可选）
-        printTaskStackInfo(TASK_NAME_LVGL_BACKEND, task_lvgl_backend, LVGL_BACKEND_STACK_SIZE);
-        printTaskStackInfo(TASK_NAME_NETWORK, task_network, NETWORK_STACK_SIZE);
-        printTaskStackInfo(TASK_NAME_PERIPHERAL, task_peripheral, PERIPHERAL_STACK_SIZE);
-    }
+    //     // 打印各任务栈信息（可选）
+    //     printTaskStackInfo(TASK_NAME_LVGL_BACKEND, task_lvgl_backend, LVGL_BACKEND_STACK_SIZE);
+    //     printTaskStackInfo(TASK_NAME_NETWORK, task_network, NETWORK_STACK_SIZE);
+    //     printTaskStackInfo(TASK_NAME_PERIPHERAL, task_peripheral, PERIPHERAL_STACK_SIZE);
+    // }
 }

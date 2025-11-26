@@ -8,25 +8,26 @@ extern "C" {
 #endif
 
 typedef struct _objects_t {
-    lv_obj_t *screen_main;
-    lv_obj_t *screen_debug_toolbox;
+    lv_obj_t *main;
+    lv_obj_t *debug_toolbox;
     lv_obj_t *screen_yuan_sheng;
-    lv_obj_t *screen_mc;
-    lv_obj_t *screen_setting;
-    lv_obj_t *screen_setting_wifi_set;
-    lv_obj_t *screen_setting_gpio;
-    lv_obj_t *screen_mqtt_device;
-    lv_obj_t *screen_wu_kong;
-    lv_obj_t *screen_wu_kong_setting;
-    lv_obj_t *screen_input;
-    lv_obj_t *screen_input_mouse_keyboard;
-    lv_obj_t *screen_input_script_controller;
-    lv_obj_t *screen_input_spin;
-    lv_obj_t *screen_animation;
-    lv_obj_t *screen_animation_test_1;
-    lv_obj_t *screen_animation_test_set_1;
-    lv_obj_t *screen_animation_test_2;
-    lv_obj_t *screen_animation_test_set_2;
+    lv_obj_t *mc;
+    lv_obj_t *setting;
+    lv_obj_t *setting_wifi_set;
+    lv_obj_t *setting_gpio;
+    lv_obj_t *mqtt_device;
+    lv_obj_t *wu_kong;
+    lv_obj_t *wu_kong_setting;
+    lv_obj_t *input;
+    lv_obj_t *input_mouse_keyboard;
+    lv_obj_t *input_script_controller;
+    lv_obj_t *input_spin;
+    lv_obj_t *animation;
+    lv_obj_t *animation_test_1;
+    lv_obj_t *animation_test_set_1;
+    lv_obj_t *animation_test_2;
+    lv_obj_t *animation_test_set_2;
+    lv_obj_t *dorm_overview;
     lv_obj_t *obj0;
     lv_obj_t *obj1;
     lv_obj_t *obj2;
@@ -34,6 +35,7 @@ typedef struct _objects_t {
     lv_obj_t *ui_icon_app_setting;
     lv_obj_t *ui_icon_debug_toolbox;
     lv_obj_t *ui_icon_input_device_tools;
+    lv_obj_t *ui_icon_input_device_tools_1;
     lv_obj_t *ui_uart_textarea;
     lv_obj_t *ui_uart_oututsent;
     lv_obj_t *ui_uart_outputclear;
@@ -75,6 +77,7 @@ typedef struct _objects_t {
     lv_obj_t *ui_back_17;
     lv_obj_t *ui_back_18;
     lv_obj_t *ui_back_19;
+    lv_obj_t *ui_back_20;
     lv_obj_t *ui_main_bigimg;
     lv_obj_t *ui_text_topbar;
     lv_obj_t *ui_lable_dian_liang;
@@ -166,88 +169,105 @@ typedef struct _objects_t {
     lv_obj_t *ui_btn_animation_test2_jian_3;
     lv_obj_t *ui_btn_animation_test2_jia_3;
     lv_obj_t *ui_labe_animation_test2_3;
+    lv_obj_t *ui_btn_dorm_overview_3;
+    lv_obj_t *ui_btn_dorm_overview_4;
+    lv_obj_t *ui_lable_dorm_overview_2;
+    lv_obj_t *ui_lable_dorm_overview_1;
+    lv_obj_t *ui_lable_dorm_overview_3;
+    lv_obj_t *ui_lable_dorm_overview_4;
+    lv_obj_t *ui_lable_dorm_overview_5;
+    lv_obj_t *ui_lable_dorm_overview_6;
+    lv_obj_t *ui_lable_dorm_overview_7;
+    lv_obj_t *ui_switch_dorm_overview_1;
+    lv_obj_t *ui_lable_dorm_overview_8;
+    lv_obj_t *ui_lable_dorm_overview_9;
+    lv_obj_t *ui_lable_dorm_overview_10;
 } objects_t;
 
 extern objects_t objects;
 
 enum ScreensEnum {
-    SCREEN_ID_SCREEN_MAIN = 1,
-    SCREEN_ID_SCREEN_DEBUG_TOOLBOX = 2,
+    SCREEN_ID_MAIN = 1,
+    SCREEN_ID_DEBUG_TOOLBOX = 2,
     SCREEN_ID_SCREEN_YUAN_SHENG = 3,
-    SCREEN_ID_SCREEN_MC = 4,
-    SCREEN_ID_SCREEN_SETTING = 5,
-    SCREEN_ID_SCREEN_SETTING_WIFI_SET = 6,
-    SCREEN_ID_SCREEN_SETTING_GPIO = 7,
-    SCREEN_ID_SCREEN_MQTT_DEVICE = 8,
-    SCREEN_ID_SCREEN_WU_KONG = 9,
-    SCREEN_ID_SCREEN_WU_KONG_SETTING = 10,
-    SCREEN_ID_SCREEN_INPUT = 11,
-    SCREEN_ID_SCREEN_INPUT_MOUSE_KEYBOARD = 12,
-    SCREEN_ID_SCREEN_INPUT_SCRIPT_CONTROLLER = 13,
-    SCREEN_ID_SCREEN_INPUT_SPIN = 14,
-    SCREEN_ID_SCREEN_ANIMATION = 15,
-    SCREEN_ID_SCREEN_ANIMATION_TEST_1 = 16,
-    SCREEN_ID_SCREEN_ANIMATION_TEST_SET_1 = 17,
-    SCREEN_ID_SCREEN_ANIMATION_TEST_2 = 18,
-    SCREEN_ID_SCREEN_ANIMATION_TEST_SET_2 = 19,
+    SCREEN_ID_MC = 4,
+    SCREEN_ID_SETTING = 5,
+    SCREEN_ID_SETTING_WIFI_SET = 6,
+    SCREEN_ID_SETTING_GPIO = 7,
+    SCREEN_ID_MQTT_DEVICE = 8,
+    SCREEN_ID_WU_KONG = 9,
+    SCREEN_ID_WU_KONG_SETTING = 10,
+    SCREEN_ID_INPUT = 11,
+    SCREEN_ID_INPUT_MOUSE_KEYBOARD = 12,
+    SCREEN_ID_INPUT_SCRIPT_CONTROLLER = 13,
+    SCREEN_ID_INPUT_SPIN = 14,
+    SCREEN_ID_ANIMATION = 15,
+    SCREEN_ID_ANIMATION_TEST_1 = 16,
+    SCREEN_ID_ANIMATION_TEST_SET_1 = 17,
+    SCREEN_ID_ANIMATION_TEST_2 = 18,
+    SCREEN_ID_ANIMATION_TEST_SET_2 = 19,
+    SCREEN_ID_DORM_OVERVIEW = 20,
 };
 
-void create_screen_screen_main();
-void tick_screen_screen_main();
+void create_screen_main();
+void tick_screen_main();
 
-void create_screen_screen_debug_toolbox();
-void tick_screen_screen_debug_toolbox();
+void create_screen_debug_toolbox();
+void tick_screen_debug_toolbox();
 
 void create_screen_screen_yuan_sheng();
 void tick_screen_screen_yuan_sheng();
 
-void create_screen_screen_mc();
-void tick_screen_screen_mc();
+void create_screen_mc();
+void tick_screen_mc();
 
-void create_screen_screen_setting();
-void tick_screen_screen_setting();
+void create_screen_setting();
+void tick_screen_setting();
 
-void create_screen_screen_setting_wifi_set();
-void tick_screen_screen_setting_wifi_set();
+void create_screen_setting_wifi_set();
+void tick_screen_setting_wifi_set();
 
-void create_screen_screen_setting_gpio();
-void tick_screen_screen_setting_gpio();
+void create_screen_setting_gpio();
+void tick_screen_setting_gpio();
 
-void create_screen_screen_mqtt_device();
-void tick_screen_screen_mqtt_device();
+void create_screen_mqtt_device();
+void tick_screen_mqtt_device();
 
-void create_screen_screen_wu_kong();
-void tick_screen_screen_wu_kong();
+void create_screen_wu_kong();
+void tick_screen_wu_kong();
 
-void create_screen_screen_wu_kong_setting();
-void tick_screen_screen_wu_kong_setting();
+void create_screen_wu_kong_setting();
+void tick_screen_wu_kong_setting();
 
-void create_screen_screen_input();
-void tick_screen_screen_input();
+void create_screen_input();
+void tick_screen_input();
 
-void create_screen_screen_input_mouse_keyboard();
-void tick_screen_screen_input_mouse_keyboard();
+void create_screen_input_mouse_keyboard();
+void tick_screen_input_mouse_keyboard();
 
-void create_screen_screen_input_script_controller();
-void tick_screen_screen_input_script_controller();
+void create_screen_input_script_controller();
+void tick_screen_input_script_controller();
 
-void create_screen_screen_input_spin();
-void tick_screen_screen_input_spin();
+void create_screen_input_spin();
+void tick_screen_input_spin();
 
-void create_screen_screen_animation();
-void tick_screen_screen_animation();
+void create_screen_animation();
+void tick_screen_animation();
 
-void create_screen_screen_animation_test_1();
-void tick_screen_screen_animation_test_1();
+void create_screen_animation_test_1();
+void tick_screen_animation_test_1();
 
-void create_screen_screen_animation_test_set_1();
-void tick_screen_screen_animation_test_set_1();
+void create_screen_animation_test_set_1();
+void tick_screen_animation_test_set_1();
 
-void create_screen_screen_animation_test_2();
-void tick_screen_screen_animation_test_2();
+void create_screen_animation_test_2();
+void tick_screen_animation_test_2();
 
-void create_screen_screen_animation_test_set_2();
-void tick_screen_screen_animation_test_set_2();
+void create_screen_animation_test_set_2();
+void tick_screen_animation_test_set_2();
+
+void create_screen_dorm_overview();
+void tick_screen_dorm_overview();
 
 void tick_screen_by_id(enum ScreensEnum screenId);
 void tick_screen(int screen_index);

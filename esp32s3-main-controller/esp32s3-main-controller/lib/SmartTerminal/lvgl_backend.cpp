@@ -369,6 +369,8 @@ void lvgl_backend_setup()
     screen_script_mouse_keyboard_init(); // 键鼠连点器
     screen_script_mouse_spin_init();     // 鼠标旋转页面
     // screen_screen_mqtt_device_init();    // MQTT测试页面
+    
+    dorm_manager_dashboard_setup();      // 智能宿舍管理系统页面
 }
 
 void lvgl_backend_update()
@@ -384,4 +386,6 @@ void lvgl_backend_update()
     screen_script_mouse_keyboard_loop(); // 键鼠连点器
     screen_script_mouse_spin_loop();     // 鼠标旋转页面
     // screen_screen_mqtt_device_loop();    // MQTT测试页面
+
+    dorm_manager_dashboard_update();     // 智能宿舍管理系统页面
 }

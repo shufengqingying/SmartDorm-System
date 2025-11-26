@@ -18,16 +18,18 @@
 #include "SF_HeartLink.h" //网络心跳管理库
 #include "SF_UDP_ESP32.h" //UDP通讯库
 
+#define DEFAULT_PIN_STATE LOW // 开机默认引脚电平
+
 //====================|WiFi网络设置|====================//
 
-const char *ssid1 = "SFQY";
+const char *ssid1 = "ABCD";
 const char *password1 = "123456789";
 
 const char *ssid2 = "SmartDorm_Control";
 const char *password2 = "123456789";
 
-const char *ssid3 = "CMCC-ttzT";
-const char *password3 = "usue9745";
+const char *ssid3 = "CMCC-ttzT——";
+const char *password3 = "usue9745——";
 
 uint16_t localPort = 54321; // 定义端口
 WiFiMulti wifiMulti;        // WiFiMulti对象，用于管理多个WiFi连接
@@ -77,14 +79,18 @@ SF_HeartLink_Error onTransmit(String data, int16_t number, String type, IPAddres
 void udpDataCallback(String data, String remoteIp, String localIp)
 {
   Serial.print("Recive UDP message Success: ");
+  Serial.print("From IP: " + remoteIp + " To Local IP: " + localIp + " Data: ");
   Serial.println(data);
 
   IPAddress ip_;
   ip_.fromString(remoteIp);
   String mac = "0"; // UDP信息不包含MAC地址，置0
 
-  // 如果收到设备的广播地址255.255.255.255心跳请求
-  IPAddress broadcastIp = (255, 255, 255, 255);
+  // 如果收到主机设备的广播地址255.255.255.255心跳请求
+  // 检查当前列表是否有活跃的Im_host_box设备
+  // 如果有活跃设备，忽略此次请求
+  // 如果没有活跃设备，随机延时后响应请求，进行双向注册
+  IPAddress broadcastIp(255, 255, 255, 255);
   if (data == "Im_host_box" && localIp == broadcastIp.toString())
   {
     bool isActive = false;
@@ -117,15 +123,17 @@ void udpDataCallback(String data, String remoteIp, String localIp)
     // 双向注册
     heartLink.inspectDevice(data, ip_, mac);                     // 添加或者更新设备列表
     heartLink.sendToDeviceType("Im_host_box", "quad_power_box"); // 向列表中的所有Im_host_box设备发送我是quad_power_box设备的消息
+    Serial.println("已响应Im_host_box的注册广播心跳请求");
     return;
   }
+
   // 如果收到设备的指定心跳请求
   else if (data == "Im_host_box" && localIp == WiFi.localIP().toString())
   {
     // 更新双方设备列表
     heartLink.inspectDevice(data, ip_, mac);                     // 添加或者更新设备列表
     heartLink.sendToDeviceType("Im_host_box", "quad_power_box"); // 向列表中的所有Im_host_box设备发送我是quad_power_box设备的消息
-    Serial.println("已响应Im_host_box的心跳请求");
+    Serial.println("已响应Im_host_box的单向心跳请求");
     return;
   }
   else
@@ -244,10 +252,10 @@ void setup()
   pinMode(5, OUTPUT);
   pinMode(6, OUTPUT);
   pinMode(7, OUTPUT);
-  digitalWrite(4, 0);
-  digitalWrite(5, 0);
-  digitalWrite(6, 0);
-  digitalWrite(7, 0);
+  digitalWrite(4, DEFAULT_PIN_STATE);
+  digitalWrite(5, DEFAULT_PIN_STATE);
+  digitalWrite(6, DEFAULT_PIN_STATE);
+  digitalWrite(7, DEFAULT_PIN_STATE);
 
   //==--==|初始化WiFi|==--==//
   wifiMulti.addAP(ssid1, password1);

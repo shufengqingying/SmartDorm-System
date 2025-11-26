@@ -15,8 +15,8 @@ const char *password1 = "123456789";
 const char *ssid2 = "ABCD";
 const char *password2 = "123456789";
 
-const char *ssid3 = "CMCC-ttzT";
-const char *password3 = "usue9745";
+const char *ssid3 = "CMCC-ttzT-";
+const char *password3 = "usue9745-";
 
 // 用于 AP 模式（ESP32 自建热点）
 const char *ap_ssid = "SmartDorm_Control";
@@ -45,12 +45,50 @@ WiFiMulti wifiMulti; // WiFiMulti对象，用于管理多个WiFi连接
 // 当用户调用sendToDeviceType发送数据时，type为设备类型字符串，此时可能被多次调用（同一类型多个设备）
 SF_HeartLink_Error onTransmit(String data, int16_t number, String type, IPAddress ip, String mac)
 {
+  // Serial.printf("心跳包传输回调函数被调用: 数据:%s, 设备数量:%d, 设备类型:%s, 目标IP:%s, 目标MAC:%s\r\n", data.c_str(), number, type.c_str(), ip.toString().c_str(), mac.c_str());
   // 设备类型为ALL_DEVICES时，表示库定时自动调用的广播心跳包，需要自己实现广播功能，默认广播地址可在cpp文件中查看和修改
   // 默认广播地址定义
   // BROADCAST_IP(255, 255, 255, 255);
   // BROADCAST_MAC = "FF:FF:FF:FF:FF:FF";
   if (type == "ALL_DEVICES")
   {
+    uint8_t is_sent_success = 0;
+
+    // 请求心跳
+    SF_HeartLink_Error sendResult = heartLink.sendToDeviceType("serial_port_device", "Im_host_box");
+    if (sendResult == SF_HEARTLINK_ERROR_SEND_SUCCESS)
+    {
+      is_sent_success = 1;
+    }
+
+    // 请求心跳
+    sendResult = heartLink.sendToDeviceType("light_box", "Im_host_box");
+    if (sendResult == SF_HEARTLINK_ERROR_SEND_SUCCESS)
+    {
+      is_sent_success = 1;
+    }
+
+    // 请求心跳
+    sendResult = heartLink.sendToDeviceType("quad_power_box", "Im_host_box");
+    if (sendResult == SF_HEARTLINK_ERROR_SEND_SUCCESS)
+    {
+      is_sent_success = 1;
+    }
+
+    // 请求心跳
+    sendResult = heartLink.sendToDeviceType("outdoor_sensor_box", "Im_host_box");
+    if (sendResult == SF_HEARTLINK_ERROR_SEND_SUCCESS)
+    {
+      is_sent_success = 1;
+    }
+
+    // 如果没有任何设备响应，则发送到默认广播地址
+    if (!is_sent_success)
+    {
+      sf_udp.sendData(localPort, "Im_host_box", TCPIP_ADAPTER_IF_AP);
+      Serial.printf("广播数据包:->数据:%s, 设备类型:%s, 目标IP:%s, 目标MAC:%s\r\n", data.c_str(), type.c_str(), ip.toString().c_str(), mac.c_str());
+    }
+
     // 在此实现广播数据包发送逻辑，例如使用UDP向广播地址发送数据
     // Serial.printf("广播数据包:->数据:%s, 设备类型:%s, 目标IP:%s, 目标MAC:%s\r\n", data.c_str(), type.c_str(), ip.toString().c_str(), mac.c_str());
     return SF_HEARTLINK_ERROR_SEND_SUCCESS; // 或者发送失败SF_HEARTLINK_ERROR_SEND_FAIL
@@ -59,7 +97,10 @@ SF_HeartLink_Error onTransmit(String data, int16_t number, String type, IPAddres
   // 其他情况直接向指定IP和MAC地址发送数据包,对于向多个同类型设备发送信息，回调函数会无延时调用多次，请自行处理发送间隔
   else
   {
+    sf_udp.sendData(localPort, data.c_str(), TCPIP_ADAPTER_IF_AP, ip.toString());
     Serial.printf("发送数据包->数据:%s, 设备类型:%s, 目标IP:%s, 目标MAC:%s\r\n", data.c_str(), type.c_str(), ip.toString().c_str(), mac.c_str());
+
+    vTaskDelay(pdMS_TO_TICKS(50));          // 避免发送过快导致数据包丢失
     return SF_HEARTLINK_ERROR_SEND_SUCCESS; // 或者SF_HEARTLINK_ERROR_SEND_FAIL
   }
 
@@ -83,9 +124,25 @@ void udpDataCallback(String data, String remoteIp, String localIp)
   if (data == "serial_port_device")
   {
     heartLink.inspectDevice(data, ip_, mac); // 添加或者更新设备列表
-
-    // 回复从机，双向注册
-    sf_udp.sendData(localPort, "Im_host_box", TCPIP_ADAPTER_IF_AP, remoteIp);
+    Serial.printf("发现无线串口模块，IP:%s\r\n", remoteIp.c_str());
+    return;
+  }
+  else if (data == "light_box")
+  {
+    heartLink.inspectDevice(data, ip_, mac); // 添加或者更新设备列表
+    Serial.printf("发现单路灯光控制模块，IP:%s\r\n", remoteIp.c_str());
+    return;
+  }
+  else if (data == "quad_power_box")
+  {
+    heartLink.inspectDevice(data, ip_, mac); // 添加或者更新设备列表
+    Serial.printf("发现四路开关模块，IP:%s\r\n", remoteIp.c_str());
+    return;
+  }
+  else if (data == "outdoor_sensor_box")
+  {
+    heartLink.inspectDevice(data, ip_, mac); // 添加或者更新设备列表
+    Serial.printf("发现户外传感器模块，IP:%s\r\n", remoteIp.c_str());
     return;
   }
 }
@@ -124,12 +181,6 @@ void network_setup()
 void network_update()
 {
 
-  if (wifiMulti.run() != WL_CONNECTED)
-  {
-    Serial.println("WiFi not connected!");
-    delay(1000);
-  }
-
   // 心跳软件定时器，时间太长会导致更新不及时，太短会导致CPU占用过高
   static uint32_t errorPrintTimer;
   // 每隔1秒运行一次心跳管理系统,(uint32_t)(millis() - errorPrintTimer)作用为防止millis()溢出
@@ -152,6 +203,12 @@ void network_update()
     else if (heartLinkResult == SF_HEARTLINK_ERROR_SEND_FAIL)
     {
       Serial.println("定时心跳包广播发送失败");
+    }
+
+    // 把这个也放这里吧
+    if (wifiMulti.run() != WL_CONNECTED)
+    {
+      Serial.println("WiFi not connected!");
     }
   }
 }

@@ -97,4 +97,8 @@ void lv_event_cb_screen_script_mouse_spin_slider_1(lv_event_t *e);
 
 // void screen_screen_mqtt_device_loop();
 
+//=/=-==|智能宿舍管理系统页面|==--==/*/
+void dorm_manager_dashboard_setup();
+void dorm_manager_dashboard_update();
+
 #endif // LVGLBACKENDMANAGER_H

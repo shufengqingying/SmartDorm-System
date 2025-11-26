@@ -3,7 +3,7 @@
 #include <Arduino.h>
 #include "WiFi.h" //esp32
 
-#define HeartSentTime 5000   // 自动发送心跳包的时间
+#define HeartSentTime 15000   // 自动发送心跳包的时间
 #define ActiveTimeSet 120000 // 定义设备活跃心跳时间
 
 // 12个设备大概需要1.12kb内存，可以将预分配大小改成0，节省内存但可能导致碎片
