@@ -19,6 +19,7 @@
 #include "SF_UDP_ESP32.h" //UDP通讯库
 
 #define DEFAULT_PIN_STATE LOW // 开机默认引脚电平
+#define PWM_MAX_VALUE 1023    // PWM最大值限制
 
 //====================|WiFi网络设置|====================//
 
@@ -156,49 +157,65 @@ void udpDataCallback(String data, String remoteIp, String localIp)
 
       // 存储各通道的PWM值和GPIO状态
       int ch0PWM = 0, ch1PWM = 0, ch2PWM = 0, ch3PWM = 0;
-      int ch0State = 0, ch1State = 0, ch2State = 0, ch3State = 0;
 
       // 解析四个通道的PWM值并控制GPIO
       if (powerObj.hasOwnProperty("ch0"))
       {
         ch0PWM = atoi((const char *)powerObj["ch0"]);
-        ch0State = ch0PWM > 255 ? 0 : 1; // 翻转控制状态
-        digitalWrite(4, ch0State);
-        Serial.printf("通道0: PWM值=%d, GPIO4=%d\n", ch0PWM, ch0State);
+        // 范围限定，确保不超过最大值
+        if (ch0PWM > PWM_MAX_VALUE)
+        {
+          ch0PWM = PWM_MAX_VALUE;
+        }
+        // 使用analogWrite直接输出PWM值，范围0-1023
+        analogWrite(4, ch0PWM);
+        Serial.printf("通道0: PWM值=%d\n", ch0PWM);
       }
 
       if (powerObj.hasOwnProperty("ch1"))
       {
         ch1PWM = atoi((const char *)powerObj["ch1"]);
-        ch1State = ch1PWM > 255 ? 0 : 1; // 翻转控制状态
-        digitalWrite(5, ch1State);
-        Serial.printf("通道1: PWM值=%d, GPIO5=%d\n", ch1PWM, ch1State);
+        // 范围限定，确保不超过最大值
+        if (ch1PWM > PWM_MAX_VALUE)
+        {
+          ch1PWM = PWM_MAX_VALUE;
+        }
+        analogWrite(5, ch1PWM);
+        Serial.printf("通道1: PWM值=%d\n", ch1PWM);
       }
 
       if (powerObj.hasOwnProperty("ch2"))
       {
         ch2PWM = atoi((const char *)powerObj["ch2"]);
-        ch2State = ch2PWM > 255 ? 0 : 1; // 翻转控制状态
-        digitalWrite(6, ch2State);
-        Serial.printf("通道2: PWM值=%d, GPIO6=%d\n", ch2PWM, ch2State);
+        // 范围限定，确保不超过最大值
+        if (ch2PWM > PWM_MAX_VALUE)
+        {
+          ch2PWM = PWM_MAX_VALUE;
+        }
+        analogWrite(6, ch2PWM);
+        Serial.printf("通道2: PWM值=%d\n", ch2PWM);
       }
 
       if (powerObj.hasOwnProperty("ch3"))
       {
         ch3PWM = atoi((const char *)powerObj["ch3"]);
-        ch3State = ch3PWM > 255 ? 0 : 1; // 翻转控制状态
-        digitalWrite(7, ch3State);
-        Serial.printf("通道3: PWM值=%d, GPIO7=%d\n", ch3PWM, ch3State);
+        // 范围限定，确保不超过最大值
+        if (ch3PWM > PWM_MAX_VALUE)
+        {
+          ch3PWM = PWM_MAX_VALUE;
+        }
+        analogWrite(7, ch3PWM);
+        Serial.printf("通道3: PWM值=%d\n", ch3PWM);
       }
 
       Serial.println("控制指令执行完成");
 
       // 构建回复消息
       String response = "success ";
-      response += "ch0:" + String(ch0PWM) + ":" + String(ch0State) + " ";
-      response += "ch1:" + String(ch1PWM) + ":" + String(ch1State) + " ";
-      response += "ch2:" + String(ch2PWM) + ":" + String(ch2State) + " ";
-      response += "ch3:" + String(ch3PWM) + ":" + String(ch3State);
+      // response += "ch0:" + String(ch0PWM) + ":" + String(ch0State) + " ";
+      // response += "ch1:" + String(ch1PWM) + ":" + String(ch1State) + " ";
+      // response += "ch2:" + String(ch2PWM) + ":" + String(ch2State) + " ";
+      // response += "ch3:" + String(ch3PWM) + ":" + String(ch3State);
 
       // 向控制指令发送方回复状态
       // sf_udp.sendData(localPort, response.c_str(), TCPIP_ADAPTER_IF_STA, remoteIp);
@@ -252,10 +269,10 @@ void setup()
   pinMode(5, OUTPUT);
   pinMode(6, OUTPUT);
   pinMode(7, OUTPUT);
-  digitalWrite(4, DEFAULT_PIN_STATE);
-  digitalWrite(5, DEFAULT_PIN_STATE);
-  digitalWrite(6, DEFAULT_PIN_STATE);
-  digitalWrite(7, DEFAULT_PIN_STATE);
+  analogWrite(4, DEFAULT_PIN_STATE);
+  analogWrite(5, DEFAULT_PIN_STATE);
+  analogWrite(6, DEFAULT_PIN_STATE);
+  analogWrite(7, DEFAULT_PIN_STATE);
 
   //==--==|初始化WiFi|==--==//
   wifiMulti.addAP(ssid1, password1);

@@ -4,6 +4,10 @@
 
 extern uint16_t localPort; // 定义端口
 
+// 用于向智能宿舍管理系统页面传递传感器数据
+extern QueueHandle_t sensorDataQueue;
+
+
 extern void smart_terminal_init(); // 初始化
 extern void smart_terminal_loop(); // 循环运行
 

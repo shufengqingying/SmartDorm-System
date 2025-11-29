@@ -11,8 +11,8 @@
 #include <bb_captouch.h> // GT911触摸芯片库
 
 #include <BleCombo.h>          //蓝牙键鼠
-#include "Adafruit_MAX1704X.h" // 电量检测芯片库
 #include <PubSubClient.h>      // MQTT协议库
+#include "Adafruit_MAX1704X.h" // 电量检测芯片库
 #include <Arduino_JSON.h>
 
 //=-=|疏风的工具链|=-=//
@@ -23,6 +23,9 @@
 #include "SF_FlashTable.h" //Flash表格操作
 
 #define SAVE_DATA_TIME 10000 // 保存数据到Flash的间隔时间(毫秒)
+
+// 用于向智能宿舍管理系统页面传递传感器数据
+extern QueueHandle_t sensorDataQueue;
 
 // 储存触摸点的信息
 struct TouchPoint
@@ -101,4 +104,7 @@ void lv_event_cb_screen_script_mouse_spin_slider_1(lv_event_t *e);
 void dorm_manager_dashboard_setup();
 void dorm_manager_dashboard_update();
 
+/*/==-==|系统监控页面|==--==/*/
+void system_monitor_setup();
+void system_monitor_update();
 #endif // LVGLBACKENDMANAGER_H

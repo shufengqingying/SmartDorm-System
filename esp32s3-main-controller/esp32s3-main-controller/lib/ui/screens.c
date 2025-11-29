@@ -171,7 +171,7 @@ static void event_handler_cb_screen_yuan_sheng_ui_back(lv_event_t *e) {
     }
 }
 
-static void event_handler_cb_mc_ui_back_1(lv_event_t *e) {
+static void event_handler_cb_system_monitor_ui_back_1(lv_event_t *e) {
     lv_event_code_t event = lv_event_get_code(e);
     void *flowState = lv_event_get_user_data(e);
     (void)flowState;
@@ -179,17 +179,6 @@ static void event_handler_cb_mc_ui_back_1(lv_event_t *e) {
     if (event == LV_EVENT_RELEASED) {
         e->user_data = (void *)0;
         flowPropagateValueLVGLEvent(flowState, 0, 0, e);
-    }
-}
-
-static void event_handler_cb_mc_ui_back_2(lv_event_t *e) {
-    lv_event_code_t event = lv_event_get_code(e);
-    void *flowState = lv_event_get_user_data(e);
-    (void)flowState;
-    
-    if (event == LV_EVENT_RELEASED) {
-        e->user_data = (void *)0;
-        flowPropagateValueLVGLEvent(flowState, 3, 0, e);
     }
 }
 
@@ -611,6 +600,28 @@ static void event_handler_cb_dorm_overview_ui_back_20(lv_event_t *e) {
     }
 }
 
+static void event_handler_cb_dorm_overview_obj10(lv_event_t *e) {
+    lv_event_code_t event = lv_event_get_code(e);
+    void *flowState = lv_event_get_user_data(e);
+    (void)flowState;
+    
+    if (event == LV_EVENT_RELEASED) {
+        e->user_data = (void *)0;
+        flowPropagateValueLVGLEvent(flowState, 16, 0, e);
+    }
+}
+
+static void event_handler_cb_dorm_overview_devices_ui_back_21(lv_event_t *e) {
+    lv_event_code_t event = lv_event_get_code(e);
+    void *flowState = lv_event_get_user_data(e);
+    (void)flowState;
+    
+    if (event == LV_EVENT_RELEASED) {
+        e->user_data = (void *)0;
+        flowPropagateValueLVGLEvent(flowState, 0, 0, e);
+    }
+}
+
 void create_screen_main() {
     void *flowState = getFlowState(0, 0);
     (void)flowState;
@@ -665,7 +676,7 @@ void create_screen_main() {
         }
         {
             lv_obj_t *obj = lv_obj_create(parent_obj);
-            objects.obj10 = obj;
+            objects.obj11 = obj;
             lv_obj_set_pos(obj, 5, 24);
             lv_obj_set_size(obj, 145, 56);
             lv_obj_set_style_pad_left(obj, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -799,10 +810,10 @@ void create_screen_main() {
         }
         {
             lv_obj_t *obj = lv_label_create(parent_obj);
-            lv_obj_set_pos(obj, 217, 220);
+            lv_obj_set_pos(obj, 215, 220);
             lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
             lv_obj_set_style_text_font(obj, &ui_font_icon_si_yuan_14, LV_PART_MAIN | LV_STATE_DEFAULT);
-            lv_label_set_text(obj, "Minecraft");
+            lv_label_set_text(obj, "系统监视器");
         }
         {
             lv_obj_t *obj = lv_label_create(parent_obj);
@@ -934,7 +945,7 @@ void create_screen_debug_toolbox() {
                         lv_obj_t *parent_obj = obj;
                         {
                             lv_obj_t *obj = lv_label_create(parent_obj);
-                            objects.obj11 = obj;
+                            objects.obj12 = obj;
                             lv_obj_set_pos(obj, 0, 0);
                             lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
                             lv_obj_set_style_align(obj, LV_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -959,7 +970,7 @@ void create_screen_debug_toolbox() {
                         lv_obj_t *parent_obj = obj;
                         {
                             lv_obj_t *obj = lv_label_create(parent_obj);
-                            objects.obj12 = obj;
+                            objects.obj13 = obj;
                             lv_obj_set_pos(obj, 0, 0);
                             lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
                             lv_obj_set_style_align(obj, LV_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -987,7 +998,7 @@ void create_screen_debug_toolbox() {
                 lv_obj_t *parent_obj = obj;
                 {
                     lv_obj_t *obj = lv_label_create(parent_obj);
-                    objects.obj13 = obj;
+                    objects.obj14 = obj;
                     lv_obj_set_pos(obj, 0, 0);
                     lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
                     lv_obj_set_style_align(obj, LV_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -1015,7 +1026,7 @@ void create_screen_debug_toolbox() {
                 lv_obj_t *parent_obj = obj;
                 {
                     lv_obj_t *obj = lv_label_create(parent_obj);
-                    objects.obj14 = obj;
+                    objects.obj15 = obj;
                     lv_obj_set_pos(obj, 0, 0);
                     lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
                     lv_obj_set_style_align(obj, LV_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -1119,7 +1130,7 @@ void create_screen_screen_yuan_sheng() {
                 lv_obj_t *parent_obj = obj;
                 {
                     lv_obj_t *obj = lv_img_create(parent_obj);
-                    objects.obj15 = obj;
+                    objects.obj16 = obj;
                     lv_obj_set_pos(obj, 97, -50);
                     lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
                     lv_img_set_src(obj, &img_img_xing_xing_1);
@@ -1128,7 +1139,7 @@ void create_screen_screen_yuan_sheng() {
                 }
                 {
                     lv_obj_t *obj = lv_img_create(parent_obj);
-                    objects.obj16 = obj;
+                    objects.obj17 = obj;
                     lv_obj_set_pos(obj, -53, -50);
                     lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
                     lv_img_set_src(obj, &img_img_start_2);
@@ -1137,7 +1148,7 @@ void create_screen_screen_yuan_sheng() {
                 }
                 {
                     lv_obj_t *obj = lv_img_create(parent_obj);
-                    objects.obj17 = obj;
+                    objects.obj18 = obj;
                     lv_obj_set_pos(obj, -50, -14);
                     lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
                     lv_img_set_src(obj, &img_img_xing_xing_1);
@@ -1146,7 +1157,7 @@ void create_screen_screen_yuan_sheng() {
                 }
                 {
                     lv_obj_t *obj = lv_img_create(parent_obj);
-                    objects.obj18 = obj;
+                    objects.obj19 = obj;
                     lv_obj_set_pos(obj, 22, -50);
                     lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
                     lv_img_set_src(obj, &img_img_start_2);
@@ -1155,7 +1166,7 @@ void create_screen_screen_yuan_sheng() {
                 }
                 {
                     lv_obj_t *obj = lv_img_create(parent_obj);
-                    objects.obj19 = obj;
+                    objects.obj20 = obj;
                     lv_obj_set_pos(obj, -75, 46);
                     lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
                     lv_img_set_src(obj, &img_img_xing_xing_1);
@@ -1189,11 +1200,6 @@ void tick_screen_screen_yuan_sheng() {
         
         static struct {
             float last_timeline_position;
-            int32_t obj_obj15_x_init_value;
-            int32_t obj_obj15_y_init_value;
-            int32_t obj_obj15_opacity_init_value;
-            int32_t obj_obj15_scale_init_value;
-            int32_t obj_obj15_rotate_init_value;
             int32_t obj_obj16_x_init_value;
             int32_t obj_obj16_y_init_value;
             int32_t obj_obj16_opacity_init_value;
@@ -1211,17 +1217,17 @@ void tick_screen_screen_yuan_sheng() {
             int32_t obj_obj18_rotate_init_value;
             int32_t obj_obj19_x_init_value;
             int32_t obj_obj19_y_init_value;
+            int32_t obj_obj19_opacity_init_value;
             int32_t obj_obj19_scale_init_value;
             int32_t obj_obj19_rotate_init_value;
+            int32_t obj_obj20_x_init_value;
+            int32_t obj_obj20_y_init_value;
+            int32_t obj_obj20_scale_init_value;
+            int32_t obj_obj20_rotate_init_value;
         } anim_state = { -1 };
         
         if (anim_state.last_timeline_position == -1) {
             anim_state.last_timeline_position = 0;
-            anim_state.obj_obj15_x_init_value = lv_obj_get_style_prop(objects.obj15, LV_PART_MAIN, LV_STYLE_X).num;
-            anim_state.obj_obj15_y_init_value = lv_obj_get_style_prop(objects.obj15, LV_PART_MAIN, LV_STYLE_Y).num;
-            anim_state.obj_obj15_opacity_init_value = lv_obj_get_style_prop(objects.obj15, LV_PART_MAIN, LV_STYLE_OPA).num / 255.0f;
-            anim_state.obj_obj15_scale_init_value = lv_obj_get_style_prop(objects.obj15, LV_PART_MAIN, LV_STYLE_TRANSFORM_ZOOM).num;
-            anim_state.obj_obj15_rotate_init_value = lv_obj_get_style_prop(objects.obj15, LV_PART_MAIN, LV_STYLE_TRANSFORM_ANGLE).num;
             anim_state.obj_obj16_x_init_value = lv_obj_get_style_prop(objects.obj16, LV_PART_MAIN, LV_STYLE_X).num;
             anim_state.obj_obj16_y_init_value = lv_obj_get_style_prop(objects.obj16, LV_PART_MAIN, LV_STYLE_Y).num;
             anim_state.obj_obj16_opacity_init_value = lv_obj_get_style_prop(objects.obj16, LV_PART_MAIN, LV_STYLE_OPA).num / 255.0f;
@@ -1239,21 +1245,26 @@ void tick_screen_screen_yuan_sheng() {
             anim_state.obj_obj18_rotate_init_value = lv_obj_get_style_prop(objects.obj18, LV_PART_MAIN, LV_STYLE_TRANSFORM_ANGLE).num;
             anim_state.obj_obj19_x_init_value = lv_obj_get_style_prop(objects.obj19, LV_PART_MAIN, LV_STYLE_X).num;
             anim_state.obj_obj19_y_init_value = lv_obj_get_style_prop(objects.obj19, LV_PART_MAIN, LV_STYLE_Y).num;
+            anim_state.obj_obj19_opacity_init_value = lv_obj_get_style_prop(objects.obj19, LV_PART_MAIN, LV_STYLE_OPA).num / 255.0f;
             anim_state.obj_obj19_scale_init_value = lv_obj_get_style_prop(objects.obj19, LV_PART_MAIN, LV_STYLE_TRANSFORM_ZOOM).num;
             anim_state.obj_obj19_rotate_init_value = lv_obj_get_style_prop(objects.obj19, LV_PART_MAIN, LV_STYLE_TRANSFORM_ANGLE).num;
+            anim_state.obj_obj20_x_init_value = lv_obj_get_style_prop(objects.obj20, LV_PART_MAIN, LV_STYLE_X).num;
+            anim_state.obj_obj20_y_init_value = lv_obj_get_style_prop(objects.obj20, LV_PART_MAIN, LV_STYLE_Y).num;
+            anim_state.obj_obj20_scale_init_value = lv_obj_get_style_prop(objects.obj20, LV_PART_MAIN, LV_STYLE_TRANSFORM_ZOOM).num;
+            anim_state.obj_obj20_rotate_init_value = lv_obj_get_style_prop(objects.obj20, LV_PART_MAIN, LV_STYLE_TRANSFORM_ANGLE).num;
         }
         
         if (timeline_position != anim_state.last_timeline_position) {
             anim_state.last_timeline_position = timeline_position;
             
             {
-                lv_obj_t *obj = objects.obj15;
+                lv_obj_t *obj = objects.obj16;
                 
-                float x_value = anim_state.obj_obj15_x_init_value;
-                float y_value = anim_state.obj_obj15_y_init_value;
-                float opacity_value = anim_state.obj_obj15_opacity_init_value;
-                float scale_value = anim_state.obj_obj15_scale_init_value;
-                float rotate_value = anim_state.obj_obj15_rotate_init_value;
+                float x_value = anim_state.obj_obj16_x_init_value;
+                float y_value = anim_state.obj_obj16_y_init_value;
+                float opacity_value = anim_state.obj_obj16_opacity_init_value;
+                float scale_value = anim_state.obj_obj16_scale_init_value;
+                float rotate_value = anim_state.obj_obj16_rotate_init_value;
                 
                 while (1) {
                     // keyframe #1
@@ -1314,13 +1325,13 @@ void tick_screen_screen_yuan_sheng() {
                 lv_obj_set_local_style_prop(obj, LV_STYLE_TRANSFORM_ANGLE, value, LV_PART_MAIN);
             }
             {
-                lv_obj_t *obj = objects.obj16;
+                lv_obj_t *obj = objects.obj17;
                 
-                float x_value = anim_state.obj_obj16_x_init_value;
-                float y_value = anim_state.obj_obj16_y_init_value;
-                float opacity_value = anim_state.obj_obj16_opacity_init_value;
-                float scale_value = anim_state.obj_obj16_scale_init_value;
-                float rotate_value = anim_state.obj_obj16_rotate_init_value;
+                float x_value = anim_state.obj_obj17_x_init_value;
+                float y_value = anim_state.obj_obj17_y_init_value;
+                float opacity_value = anim_state.obj_obj17_opacity_init_value;
+                float scale_value = anim_state.obj_obj17_scale_init_value;
+                float rotate_value = anim_state.obj_obj17_rotate_init_value;
                 
                 while (1) {
                     // keyframe #1
@@ -1381,13 +1392,13 @@ void tick_screen_screen_yuan_sheng() {
                 lv_obj_set_local_style_prop(obj, LV_STYLE_TRANSFORM_ANGLE, value, LV_PART_MAIN);
             }
             {
-                lv_obj_t *obj = objects.obj17;
+                lv_obj_t *obj = objects.obj18;
                 
-                float x_value = anim_state.obj_obj17_x_init_value;
-                float y_value = anim_state.obj_obj17_y_init_value;
-                float opacity_value = anim_state.obj_obj17_opacity_init_value;
-                float scale_value = anim_state.obj_obj17_scale_init_value;
-                float rotate_value = anim_state.obj_obj17_rotate_init_value;
+                float x_value = anim_state.obj_obj18_x_init_value;
+                float y_value = anim_state.obj_obj18_y_init_value;
+                float opacity_value = anim_state.obj_obj18_opacity_init_value;
+                float scale_value = anim_state.obj_obj18_scale_init_value;
+                float rotate_value = anim_state.obj_obj18_rotate_init_value;
                 
                 while (1) {
                     // keyframe #1
@@ -1472,13 +1483,13 @@ void tick_screen_screen_yuan_sheng() {
                 lv_obj_set_local_style_prop(obj, LV_STYLE_TRANSFORM_ANGLE, value, LV_PART_MAIN);
             }
             {
-                lv_obj_t *obj = objects.obj18;
+                lv_obj_t *obj = objects.obj19;
                 
-                float x_value = anim_state.obj_obj18_x_init_value;
-                float y_value = anim_state.obj_obj18_y_init_value;
-                float opacity_value = anim_state.obj_obj18_opacity_init_value;
-                float scale_value = anim_state.obj_obj18_scale_init_value;
-                float rotate_value = anim_state.obj_obj18_rotate_init_value;
+                float x_value = anim_state.obj_obj19_x_init_value;
+                float y_value = anim_state.obj_obj19_y_init_value;
+                float opacity_value = anim_state.obj_obj19_opacity_init_value;
+                float scale_value = anim_state.obj_obj19_scale_init_value;
+                float rotate_value = anim_state.obj_obj19_rotate_init_value;
                 
                 while (1) {
                     // keyframe #1
@@ -1563,12 +1574,12 @@ void tick_screen_screen_yuan_sheng() {
                 lv_obj_set_local_style_prop(obj, LV_STYLE_TRANSFORM_ANGLE, value, LV_PART_MAIN);
             }
             {
-                lv_obj_t *obj = objects.obj19;
+                lv_obj_t *obj = objects.obj20;
                 
-                float x_value = anim_state.obj_obj19_x_init_value;
-                float y_value = anim_state.obj_obj19_y_init_value;
-                float scale_value = anim_state.obj_obj19_scale_init_value;
-                float rotate_value = anim_state.obj_obj19_rotate_init_value;
+                float x_value = anim_state.obj_obj20_x_init_value;
+                float y_value = anim_state.obj_obj20_y_init_value;
+                float scale_value = anim_state.obj_obj20_scale_init_value;
+                float rotate_value = anim_state.obj_obj20_rotate_init_value;
                 
                 while (1) {
                     // keyframe #1
@@ -1625,11 +1636,11 @@ void tick_screen_screen_yuan_sheng() {
     }
 }
 
-void create_screen_mc() {
+void create_screen_system_monitor() {
     void *flowState = getFlowState(0, 3);
     (void)flowState;
     lv_obj_t *obj = lv_obj_create(0);
-    objects.mc = obj;
+    objects.system_monitor = obj;
     lv_obj_set_pos(obj, 0, 0);
     lv_obj_set_size(obj, 320, 240);
     {
@@ -1638,90 +1649,76 @@ void create_screen_mc() {
             // ui_back_1
             lv_obj_t *obj = lv_img_create(parent_obj);
             objects.ui_back_1 = obj;
-            lv_obj_set_pos(obj, 9, 208);
+            lv_obj_set_pos(obj, 10, 10);
             lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
             lv_img_set_src(obj, &img_ctrl_back);
-            lv_obj_add_event_cb(obj, event_handler_cb_mc_ui_back_1, LV_EVENT_ALL, flowState);
+            lv_obj_add_event_cb(obj, event_handler_cb_system_monitor_ui_back_1, LV_EVENT_ALL, flowState);
             lv_obj_add_flag(obj, LV_OBJ_FLAG_CLICKABLE);
             lv_obj_set_style_outline_width(obj, 1, LV_PART_MAIN | LV_STATE_PRESSED);
             lv_obj_set_style_outline_color(obj, lv_color_hex(0xff33f076), LV_PART_MAIN | LV_STATE_PRESSED);
         }
         {
-            lv_obj_t *obj = lv_img_create(parent_obj);
-            objects.obj20 = obj;
-            lv_obj_set_pos(obj, 135, 95);
+            // lv_lable_system_monitor_1
+            lv_obj_t *obj = lv_label_create(parent_obj);
+            objects.lv_lable_system_monitor_1 = obj;
+            lv_obj_set_pos(obj, 137, 17);
             lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
-            lv_img_set_src(obj, &img_img_xing_xing_1);
-            lv_obj_set_style_transform_pivot_x(obj, 25, LV_PART_MAIN | LV_STATE_DEFAULT);
-            lv_obj_set_style_transform_pivot_y(obj, 25, LV_PART_MAIN | LV_STATE_DEFAULT);
+            lv_obj_set_style_text_font(obj, &ui_font_si_yuan_16, LV_PART_MAIN | LV_STATE_DEFAULT);
+            lv_label_set_text(obj, "电池电压:20%");
         }
         {
-            // ui_back_2
-            lv_obj_t *obj = lv_img_create(parent_obj);
-            objects.ui_back_2 = obj;
-            lv_obj_set_pos(obj, 56, 108);
+            // lv_lable_system_monitor_2
+            lv_obj_t *obj = lv_label_create(parent_obj);
+            objects.lv_lable_system_monitor_2 = obj;
+            lv_obj_set_pos(obj, 23, 56);
             lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
-            lv_img_set_src(obj, &img_ctrl_back);
-            lv_obj_add_event_cb(obj, event_handler_cb_mc_ui_back_2, LV_EVENT_ALL, flowState);
-            lv_obj_add_flag(obj, LV_OBJ_FLAG_CLICKABLE);
-            lv_obj_set_style_outline_width(obj, 1, LV_PART_MAIN | LV_STATE_PRESSED);
-            lv_obj_set_style_outline_color(obj, lv_color_hex(0xff33f076), LV_PART_MAIN | LV_STATE_PRESSED);
+            lv_obj_set_style_text_font(obj, &ui_font_si_yuan_16, LV_PART_MAIN | LV_STATE_DEFAULT);
+            lv_label_set_text(obj, "WIFI:");
+        }
+        {
+            // lv_lable_system_monitor_3
+            lv_obj_t *obj = lv_label_create(parent_obj);
+            objects.lv_lable_system_monitor_3 = obj;
+            lv_obj_set_pos(obj, 23, 101);
+            lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
+            lv_obj_set_style_text_font(obj, &ui_font_si_yuan_16, LV_PART_MAIN | LV_STATE_DEFAULT);
+            lv_label_set_text(obj, "热点名称:");
+        }
+        {
+            // lv_lable_system_monitor_4
+            lv_obj_t *obj = lv_label_create(parent_obj);
+            objects.lv_lable_system_monitor_4 = obj;
+            lv_obj_set_pos(obj, 23, 76);
+            lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
+            lv_obj_set_style_text_font(obj, &ui_font_si_yuan_16, LV_PART_MAIN | LV_STATE_DEFAULT);
+            lv_label_set_text(obj, "IP:");
+        }
+        {
+            // lv_lable_system_monitor_5
+            lv_obj_t *obj = lv_label_create(parent_obj);
+            objects.lv_lable_system_monitor_5 = obj;
+            lv_obj_set_pos(obj, 23, 121);
+            lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
+            lv_obj_set_style_text_font(obj, &ui_font_si_yuan_16, LV_PART_MAIN | LV_STATE_DEFAULT);
+            lv_label_set_text(obj, "IP:");
+        }
+        {
+            // lv_lable_system_monitor_6
+            lv_obj_t *obj = lv_label_create(parent_obj);
+            objects.lv_lable_system_monitor_6 = obj;
+            lv_obj_set_pos(obj, 23, 140);
+            lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
+            lv_obj_set_style_text_font(obj, &ui_font_si_yuan_16, LV_PART_MAIN | LV_STATE_DEFAULT);
+            lv_label_set_text(obj, "连接数量:");
         }
     }
     
-    tick_screen_mc();
+    tick_screen_system_monitor();
 }
 
-void tick_screen_mc() {
+void tick_screen_system_monitor() {
     void *flowState = getFlowState(0, 3);
     (void)flowState;
-    {
-        float timeline_position = getTimelinePosition(flowState);
-        
-        static struct {
-            float last_timeline_position;
-            int32_t obj_obj20_rotate_init_value;
-        } anim_state = { -1 };
-        
-        if (anim_state.last_timeline_position == -1) {
-            anim_state.last_timeline_position = 0;
-            anim_state.obj_obj20_rotate_init_value = lv_obj_get_style_prop(objects.obj20, LV_PART_MAIN, LV_STYLE_TRANSFORM_ANGLE).num;
-        }
-        
-        if (timeline_position != anim_state.last_timeline_position) {
-            anim_state.last_timeline_position = timeline_position;
-            
-            {
-                lv_obj_t *obj = objects.obj20;
-                
-                float rotate_value = anim_state.obj_obj20_rotate_init_value;
-                
-                while (1) {
-                    // keyframe #1
-                    if (timeline_position < 0) {
-                        break;
-                    }
-                    rotate_value = 0;
-                    
-                    // keyframe #2
-                    if (timeline_position >= 0 && timeline_position < 2) {
-                        float t = (timeline_position - 0) / 2;
-                        // rotate
-                        rotate_value += eez_linear(t) * (3600 - rotate_value);
-                        break;
-                    }
-                    rotate_value = 3600;
-                    
-                    break;
-                }
-                
-                lv_style_value_t value;
-                
-                value.num = (int32_t)roundf(rotate_value);
-                lv_obj_set_local_style_prop(obj, LV_STYLE_TRANSFORM_ANGLE, value, LV_PART_MAIN);
-            }
-        }
-    }
 }
 
 void create_screen_setting() {
@@ -3340,7 +3337,7 @@ void create_screen_dorm_overview() {
             // ui_back_20
             lv_obj_t *obj = lv_img_create(parent_obj);
             objects.ui_back_20 = obj;
-            lv_obj_set_pos(obj, 12, 12);
+            lv_obj_set_pos(obj, 10, 10);
             lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
             lv_img_set_src(obj, &img_ctrl_back);
             lv_obj_add_event_cb(obj, event_handler_cb_dorm_overview_ui_back_20, LV_EVENT_ALL, flowState);
@@ -3349,10 +3346,10 @@ void create_screen_dorm_overview() {
             lv_obj_set_style_outline_color(obj, lv_color_hex(0xff33f076), LV_PART_MAIN | LV_STATE_PRESSED);
         }
         {
-            // ui_btn_dorm_overview_3
+            // ui_btn_dorm_overview_1
             lv_obj_t *obj = lv_btn_create(parent_obj);
-            objects.ui_btn_dorm_overview_3 = obj;
-            lv_obj_set_pos(obj, 186, 152);
+            objects.ui_btn_dorm_overview_1 = obj;
+            lv_obj_set_pos(obj, 26, 170);
             lv_obj_set_size(obj, 50, 50);
             lv_obj_set_style_bg_opa(obj, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
             lv_obj_set_style_outline_width(obj, 1, LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -3366,10 +3363,10 @@ void create_screen_dorm_overview() {
             lv_obj_set_style_outline_color(obj, lv_color_hex(0xffff2828), LV_PART_MAIN | LV_STATE_PRESSED);
         }
         {
-            // ui_btn_dorm_overview_4
+            // ui_btn_dorm_overview_2
             lv_obj_t *obj = lv_btn_create(parent_obj);
-            objects.ui_btn_dorm_overview_4 = obj;
-            lv_obj_set_pos(obj, 249, 152);
+            objects.ui_btn_dorm_overview_2 = obj;
+            lv_obj_set_pos(obj, 96, 170);
             lv_obj_set_size(obj, 50, 50);
             lv_obj_set_style_bg_opa(obj, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
             lv_obj_set_style_outline_width(obj, 1, LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -3386,7 +3383,7 @@ void create_screen_dorm_overview() {
             // ui_lable_dorm_overview_2
             lv_obj_t *obj = lv_label_create(parent_obj);
             objects.ui_lable_dorm_overview_2 = obj;
-            lv_obj_set_pos(obj, 118, 133);
+            lv_obj_set_pos(obj, 26, 76);
             lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
             lv_obj_set_style_text_font(obj, &ui_font_si_yuan_16, LV_PART_MAIN | LV_STATE_DEFAULT);
             lv_label_set_text(obj, "桌面灯");
@@ -3395,7 +3392,7 @@ void create_screen_dorm_overview() {
             // ui_lable_dorm_overview_1
             lv_obj_t *obj = lv_label_create(parent_obj);
             objects.ui_lable_dorm_overview_1 = obj;
-            lv_obj_set_pos(obj, 215, 130);
+            lv_obj_set_pos(obj, 48, 145);
             lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
             lv_obj_set_style_text_font(obj, &ui_font_si_yuan_16, LV_PART_MAIN | LV_STATE_DEFAULT);
             lv_label_set_text(obj, "宿舍灯");
@@ -3404,7 +3401,7 @@ void create_screen_dorm_overview() {
             // ui_lable_dorm_overview_3
             lv_obj_t *obj = lv_label_create(parent_obj);
             objects.ui_lable_dorm_overview_3 = obj;
-            lv_obj_set_pos(obj, 98, 20);
+            lv_obj_set_pos(obj, 211, 133);
             lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
             lv_obj_set_style_text_font(obj, &ui_font_si_yuan_16, LV_PART_MAIN | LV_STATE_DEFAULT);
             lv_label_set_text(obj, "室外温度12°");
@@ -3413,7 +3410,7 @@ void create_screen_dorm_overview() {
             // ui_lable_dorm_overview_4
             lv_obj_t *obj = lv_label_create(parent_obj);
             objects.ui_lable_dorm_overview_4 = obj;
-            lv_obj_set_pos(obj, 203, 20);
+            lv_obj_set_pos(obj, 207, 86);
             lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
             lv_obj_set_style_text_font(obj, &ui_font_si_yuan_16, LV_PART_MAIN | LV_STATE_DEFAULT);
             lv_label_set_text(obj, "室外湿度 66%");
@@ -3422,7 +3419,7 @@ void create_screen_dorm_overview() {
             // ui_lable_dorm_overview_5
             lv_obj_t *obj = lv_label_create(parent_obj);
             objects.ui_lable_dorm_overview_5 = obj;
-            lv_obj_set_pos(obj, 102, 55);
+            lv_obj_set_pos(obj, 217, 63);
             lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
             lv_obj_set_style_text_font(obj, &ui_font_si_yuan_16, LV_PART_MAIN | LV_STATE_DEFAULT);
             lv_label_set_text(obj, "室内温度 23°");
@@ -3431,7 +3428,7 @@ void create_screen_dorm_overview() {
             // ui_lable_dorm_overview_6
             lv_obj_t *obj = lv_label_create(parent_obj);
             objects.ui_lable_dorm_overview_6 = obj;
-            lv_obj_set_pos(obj, 203, 55);
+            lv_obj_set_pos(obj, 207, 105);
             lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
             lv_obj_set_style_text_font(obj, &ui_font_si_yuan_16, LV_PART_MAIN | LV_STATE_DEFAULT);
             lv_label_set_text(obj, "室内湿度 23°");
@@ -3440,23 +3437,16 @@ void create_screen_dorm_overview() {
             // ui_lable_dorm_overview_7
             lv_obj_t *obj = lv_label_create(parent_obj);
             objects.ui_lable_dorm_overview_7 = obj;
-            lv_obj_set_pos(obj, 183, 84);
+            lv_obj_set_pos(obj, 189, 158);
             lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
             lv_obj_set_style_text_font(obj, &ui_font_si_yuan_16, LV_PART_MAIN | LV_STATE_DEFAULT);
             lv_label_set_text(obj, "外面可能在下雨");
         }
         {
-            // ui_switch_dorm_overview_1
-            lv_obj_t *obj = lv_switch_create(parent_obj);
-            objects.ui_switch_dorm_overview_1 = obj;
-            lv_obj_set_pos(obj, 116, 165);
-            lv_obj_set_size(obj, 50, 25);
-        }
-        {
             // ui_lable_dorm_overview_8
             lv_obj_t *obj = lv_label_create(parent_obj);
             objects.ui_lable_dorm_overview_8 = obj;
-            lv_obj_set_pos(obj, 12, 74);
+            lv_obj_set_pos(obj, 98, 12);
             lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
             lv_obj_set_style_text_font(obj, &ui_font_si_yuan_16, LV_PART_MAIN | LV_STATE_DEFAULT);
             lv_label_set_text(obj, "11月22日");
@@ -3465,7 +3455,7 @@ void create_screen_dorm_overview() {
             // ui_lable_dorm_overview_9
             lv_obj_t *obj = lv_label_create(parent_obj);
             objects.ui_lable_dorm_overview_9 = obj;
-            lv_obj_set_pos(obj, 25, 100);
+            lv_obj_set_pos(obj, 178, 35);
             lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
             lv_obj_set_style_text_font(obj, &ui_font_si_yuan_16, LV_PART_MAIN | LV_STATE_DEFAULT);
             lv_label_set_text(obj, "11:22");
@@ -3474,10 +3464,110 @@ void create_screen_dorm_overview() {
             // ui_lable_dorm_overview_10
             lv_obj_t *obj = lv_label_create(parent_obj);
             objects.ui_lable_dorm_overview_10 = obj;
-            lv_obj_set_pos(obj, 27, 130);
+            lv_obj_set_pos(obj, 182, 12);
             lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
             lv_obj_set_style_text_font(obj, &ui_font_si_yuan_16, LV_PART_MAIN | LV_STATE_DEFAULT);
             lv_label_set_text(obj, "天气:晴");
+        }
+        {
+            lv_obj_t *obj = lv_obj_create(parent_obj);
+            lv_obj_set_pos(obj, 10, 95);
+            lv_obj_set_size(obj, 50, 50);
+            lv_obj_set_style_pad_left(obj, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+            lv_obj_set_style_pad_top(obj, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+            lv_obj_set_style_pad_right(obj, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+            lv_obj_set_style_pad_bottom(obj, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+            lv_obj_set_style_bg_opa(obj, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+            lv_obj_set_style_border_width(obj, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+            lv_obj_set_style_radius(obj, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+            {
+                lv_obj_t *parent_obj = obj;
+                {
+                    // ui_switch_dorm_overview_1
+                    lv_obj_t *obj = lv_switch_create(parent_obj);
+                    objects.ui_switch_dorm_overview_1 = obj;
+                    lv_obj_set_pos(obj, 0, 13);
+                    lv_obj_set_size(obj, 50, 25);
+                    lv_obj_set_style_radius(obj, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+                    lv_obj_set_style_radius(obj, 0, LV_PART_KNOB | LV_STATE_DEFAULT);
+                    lv_obj_set_style_radius(obj, 0, LV_PART_INDICATOR | LV_STATE_DEFAULT);
+                    lv_obj_set_style_bg_color(obj, lv_color_hex(0xff41d5ec), LV_PART_INDICATOR | LV_STATE_DEFAULT);
+                    lv_obj_set_style_bg_opa(obj, 255, LV_PART_INDICATOR | LV_STATE_DEFAULT);
+                    lv_obj_set_style_bg_color(obj, lv_color_hex(0xff41ec72), LV_PART_INDICATOR | LV_STATE_CHECKED);
+                    lv_obj_set_style_bg_opa(obj, 255, LV_PART_INDICATOR | LV_STATE_CHECKED);
+                }
+            }
+        }
+        {
+            lv_obj_t *obj = lv_obj_create(parent_obj);
+            objects.obj10 = obj;
+            lv_obj_set_pos(obj, 157, 185);
+            lv_obj_set_size(obj, 156, 52);
+            lv_obj_set_style_pad_left(obj, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+            lv_obj_set_style_pad_top(obj, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+            lv_obj_set_style_pad_right(obj, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+            lv_obj_set_style_pad_bottom(obj, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+            lv_obj_set_style_border_width(obj, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+            lv_obj_set_style_radius(obj, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+            lv_obj_add_event_cb(obj, event_handler_cb_dorm_overview_obj10, LV_EVENT_ALL, flowState);
+            lv_obj_set_style_bg_color(obj, lv_color_hex(0xffe5f5cc), LV_PART_MAIN | LV_STATE_DEFAULT);
+            lv_obj_set_style_bg_opa(obj, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+            {
+                lv_obj_t *parent_obj = obj;
+                {
+                    // ui_lable_dorm_overview_11
+                    lv_obj_t *obj = lv_label_create(parent_obj);
+                    objects.ui_lable_dorm_overview_11 = obj;
+                    lv_obj_set_pos(obj, 21, 25);
+                    lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
+                    lv_obj_set_style_text_font(obj, &ui_font_si_yuan_16, LV_PART_MAIN | LV_STATE_DEFAULT);
+                    lv_label_set_text(obj, "可控制设备:0个");
+                }
+            }
+        }
+        {
+            // ui_btn_dorm_overview_3
+            lv_obj_t *obj = lv_btn_create(parent_obj);
+            objects.ui_btn_dorm_overview_3 = obj;
+            lv_obj_set_pos(obj, 103, 95);
+            lv_obj_set_size(obj, 50, 50);
+            lv_obj_set_style_bg_opa(obj, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+            lv_obj_set_style_outline_width(obj, 1, LV_PART_MAIN | LV_STATE_DEFAULT);
+            lv_obj_set_style_outline_color(obj, lv_color_hex(0xff4dcaff), LV_PART_MAIN | LV_STATE_DEFAULT);
+            lv_obj_set_style_shadow_width(obj, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+            lv_obj_set_style_shadow_ofs_x(obj, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+            lv_obj_set_style_shadow_ofs_y(obj, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+            lv_obj_set_style_shadow_spread(obj, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+            lv_obj_set_style_radius(obj, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+            lv_obj_set_style_outline_width(obj, 1, LV_PART_MAIN | LV_STATE_PRESSED);
+            lv_obj_set_style_outline_color(obj, lv_color_hex(0xffff2828), LV_PART_MAIN | LV_STATE_PRESSED);
+        }
+        {
+            // ui_lable_dorm_overview_12
+            lv_obj_t *obj = lv_label_create(parent_obj);
+            objects.ui_lable_dorm_overview_12 = obj;
+            lv_obj_set_pos(obj, 96, 74);
+            lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
+            lv_obj_set_style_text_font(obj, &ui_font_si_yuan_16, LV_PART_MAIN | LV_STATE_DEFAULT);
+            lv_label_set_text(obj, "搜索设备");
+        }
+        {
+            // ui_lable_dorm_overview_13
+            lv_obj_t *obj = lv_label_create(parent_obj);
+            objects.ui_lable_dorm_overview_13 = obj;
+            lv_obj_set_pos(obj, 65, 36);
+            lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
+            lv_obj_set_style_text_font(obj, &ui_font_si_yuan_16, LV_PART_MAIN | LV_STATE_DEFAULT);
+            lv_label_set_text(obj, "室内光照度");
+        }
+        {
+            // ui_lable_dorm_overview_14
+            lv_obj_t *obj = lv_label_create(parent_obj);
+            objects.ui_lable_dorm_overview_14 = obj;
+            lv_obj_set_pos(obj, 113, 55);
+            lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
+            lv_obj_set_style_text_font(obj, &ui_font_si_yuan_16, LV_PART_MAIN | LV_STATE_DEFAULT);
+            lv_label_set_text(obj, "室外光照度");
         }
     }
     
@@ -3489,9 +3579,40 @@ void tick_screen_dorm_overview() {
     (void)flowState;
 }
 
+void create_screen_dorm_overview_devices() {
+    void *flowState = getFlowState(0, 20);
+    (void)flowState;
+    lv_obj_t *obj = lv_obj_create(0);
+    objects.dorm_overview_devices = obj;
+    lv_obj_set_pos(obj, 0, 0);
+    lv_obj_set_size(obj, 320, 240);
+    {
+        lv_obj_t *parent_obj = obj;
+        {
+            // ui_back_21
+            lv_obj_t *obj = lv_img_create(parent_obj);
+            objects.ui_back_21 = obj;
+            lv_obj_set_pos(obj, 10, 10);
+            lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
+            lv_img_set_src(obj, &img_ctrl_back);
+            lv_obj_add_event_cb(obj, event_handler_cb_dorm_overview_devices_ui_back_21, LV_EVENT_ALL, flowState);
+            lv_obj_add_flag(obj, LV_OBJ_FLAG_CLICKABLE);
+            lv_obj_set_style_outline_width(obj, 1, LV_PART_MAIN | LV_STATE_PRESSED);
+            lv_obj_set_style_outline_color(obj, lv_color_hex(0xff33f076), LV_PART_MAIN | LV_STATE_PRESSED);
+        }
+    }
+    
+    tick_screen_dorm_overview_devices();
+}
 
-static const char *screen_names[] = { "Main", "debug_toolbox", "screen_yuan_sheng", "mc", "setting", "setting_wifi_set", "setting_gpio", "mqtt_device", "wu_kong", "wu_kong_setting", "input", "input_mouse_keyboard", "input_script_controller", "input_spin", "animation", "animation_test_1", "animation_test_set_1", "animation_test_2", "animation_test_set_2", "dorm_overview" };
-static const char *object_names[] = { "main", "debug_toolbox", "screen_yuan_sheng", "mc", "setting", "setting_wifi_set", "setting_gpio", "mqtt_device", "wu_kong", "wu_kong_setting", "input", "input_mouse_keyboard", "input_script_controller", "input_spin", "animation", "animation_test_1", "animation_test_set_1", "animation_test_2", "animation_test_set_2", "dorm_overview", "obj0", "obj1", "obj2", "obj3", "ui_icon_app_setting", "ui_icon_debug_toolbox", "ui_icon_input_device_tools", "ui_icon_input_device_tools_1", "ui_uart_textarea", "ui_uart_oututsent", "ui_uart_outputclear", "ui_uart_inputclear", "ui_uart_screen_return", "ui_back", "ui_back_1", "ui_back_2", "ui_back_3", "obj4", "obj5", "obj6", "ui_back_4", "ui_back_7", "ui_back_13", "ui_back_5", "ui_wk_back_data", "ui_test_tarea_2", "ui_test_tarea_3", "ui_test_tarea_1", "ui_test_tarea_4", "ui_back_6", "ui_back_8", "ui_icon_script_mouse_keyboard", "ui_icon_script_controller", "ui_icon_script_mouse_keyboard_1", "ui_back_9", "ui_text_area_mouse_keyboard_time", "ui_text_area_mouse_keyboard_key", "obj7", "ui_back_10", "ui_back_11", "ui_back_12", "obj8", "obj9", "ui_back_14", "ui_back_15", "ui_back_16", "ui_back_17", "ui_back_18", "ui_back_19", "ui_back_20", "ui_main_bigimg", "ui_text_topbar", "ui_lable_dian_liang", "ui_img_wifi", "obj10", "ui_screen_bg_", "ui_uart_textlable", "obj11", "obj12", "obj13", "obj14", "ui_uart_udp_switch", "ui_message_add_n", "ui_uart_keboard", "ui_uart_udp_switch_1", "ui_switch_guang_bo", "ui_arction_con", "obj15", "obj16", "obj17", "obj18", "obj19", "obj20", "ui_arc_test", "ui_slider_device_temp", "ui_label_device_temp_value", "ui_label_device_temp", "ui_slider_device_humi", "ui_label_device_humi_value", "ui_label_device_humi", "ui_slider_device_gas", "ui_label_device_gas_value", "ui_label_device_gas", "ui_switch_device_human", "ui_label_device_human", "ui_switch_device_open", "ui_label_device_open", "ui_switch_device_light", "ui_label_device_light", "ui_button_device_refresh", "ui_label_device_refresh", "ui_label_device_gas_1", "ui_label_device_time_1", "ui_ys_function_1", "ui_ys_function_3", "ui_ys_function_2", "ui_ys_up", "ui_change_touch", "ui_ys_down", "ui_ys_left", "ui_ys_right", "ui_ys_function_4", "ui_ys_function_5", "ui_lable_wukong1", "ui_lable_wukong1_1", "ui_lable_wukong1_2", "ui_lable_wukong1_3", "ui_lable_wukong1_4", "ui_____________", "ui_keyboard_wu_kong", "ui_btn_mouse_keyboard_up", "ui_btn_mouse_keyboard_down", "ui_btn_mouse_keyboard_left", "ui_btn_mouse_keyboard_right", "ui_cheakbox_mouse_keyboard_left", "ui_cheakbox_mouse_keyboard_right", "ui_btn_mouse_keyboard_start", "ui_btn_mouse_keyboard_end", "ui_keboard_mouse_keyboard", "ui_lable_mouse_keyboard_tip", "ui_silder_mouse_spin_speed", "ui_btn_mouse_spin_start", "ui_btn_mouse_spin_end", "ui_btn_mouse_spin_jian", "ui_btn_mouse_spin_jia", "ui_labe_mouse_spin_speed", "ui_animation_img_1", "ui_animation_img_3", "ui_silder_animation_test1_1", "ui_btn_animation_test1_jian_1", "ui_btn_animation_test1_jia_1", "ui_lable_animation_test1_1", "ui_silder_animation_test1_2", "ui_btn_animation_test1_jian_2", "ui_btn_animation_test1_jia_2", "ui_lable_animation_test1_2", "ui_animation_img_2", "ui_silder_animation_test2_3", "ui_btn_animation_test2_jian_3", "ui_btn_animation_test2_jia_3", "ui_labe_animation_test2_3", "ui_btn_dorm_overview_3", "ui_btn_dorm_overview_4", "ui_lable_dorm_overview_2", "ui_lable_dorm_overview_1", "ui_lable_dorm_overview_3", "ui_lable_dorm_overview_4", "ui_lable_dorm_overview_5", "ui_lable_dorm_overview_6", "ui_lable_dorm_overview_7", "ui_switch_dorm_overview_1", "ui_lable_dorm_overview_8", "ui_lable_dorm_overview_9", "ui_lable_dorm_overview_10" };
+void tick_screen_dorm_overview_devices() {
+    void *flowState = getFlowState(0, 20);
+    (void)flowState;
+}
+
+
+static const char *screen_names[] = { "Main", "debug_toolbox", "screen_yuan_sheng", "system_monitor", "setting", "setting_wifi_set", "setting_gpio", "mqtt_device", "wu_kong", "wu_kong_setting", "input", "input_mouse_keyboard", "input_script_controller", "input_spin", "animation", "animation_test_1", "animation_test_set_1", "animation_test_2", "animation_test_set_2", "dorm_overview", "dorm_overview_devices" };
+static const char *object_names[] = { "main", "debug_toolbox", "screen_yuan_sheng", "system_monitor", "setting", "setting_wifi_set", "setting_gpio", "mqtt_device", "wu_kong", "wu_kong_setting", "input", "input_mouse_keyboard", "input_script_controller", "input_spin", "animation", "animation_test_1", "animation_test_set_1", "animation_test_2", "animation_test_set_2", "dorm_overview", "dorm_overview_devices", "obj0", "obj1", "obj2", "obj3", "ui_icon_app_setting", "ui_icon_debug_toolbox", "ui_icon_input_device_tools", "ui_icon_input_device_tools_1", "ui_uart_textarea", "ui_uart_oututsent", "ui_uart_outputclear", "ui_uart_inputclear", "ui_uart_screen_return", "ui_back", "ui_back_1", "ui_back_3", "obj4", "obj5", "obj6", "ui_back_4", "ui_back_7", "ui_back_13", "ui_back_5", "ui_wk_back_data", "ui_test_tarea_2", "ui_test_tarea_3", "ui_test_tarea_1", "ui_test_tarea_4", "ui_back_6", "ui_back_8", "ui_icon_script_mouse_keyboard", "ui_icon_script_controller", "ui_icon_script_mouse_keyboard_1", "ui_back_9", "ui_text_area_mouse_keyboard_time", "ui_text_area_mouse_keyboard_key", "obj7", "ui_back_10", "ui_back_11", "ui_back_12", "obj8", "obj9", "ui_back_14", "ui_back_15", "ui_back_16", "ui_back_17", "ui_back_18", "ui_back_19", "ui_back_20", "obj10", "ui_back_21", "ui_main_bigimg", "ui_text_topbar", "ui_lable_dian_liang", "ui_img_wifi", "obj11", "ui_screen_bg_", "ui_uart_textlable", "obj12", "obj13", "obj14", "obj15", "ui_uart_udp_switch", "ui_message_add_n", "ui_uart_keboard", "ui_uart_udp_switch_1", "ui_switch_guang_bo", "ui_arction_con", "obj16", "obj17", "obj18", "obj19", "obj20", "lv_lable_system_monitor_1", "lv_lable_system_monitor_2", "lv_lable_system_monitor_3", "lv_lable_system_monitor_4", "lv_lable_system_monitor_5", "lv_lable_system_monitor_6", "ui_arc_test", "ui_slider_device_temp", "ui_label_device_temp_value", "ui_label_device_temp", "ui_slider_device_humi", "ui_label_device_humi_value", "ui_label_device_humi", "ui_slider_device_gas", "ui_label_device_gas_value", "ui_label_device_gas", "ui_switch_device_human", "ui_label_device_human", "ui_switch_device_open", "ui_label_device_open", "ui_switch_device_light", "ui_label_device_light", "ui_button_device_refresh", "ui_label_device_refresh", "ui_label_device_gas_1", "ui_label_device_time_1", "ui_ys_function_1", "ui_ys_function_3", "ui_ys_function_2", "ui_ys_up", "ui_change_touch", "ui_ys_down", "ui_ys_left", "ui_ys_right", "ui_ys_function_4", "ui_ys_function_5", "ui_lable_wukong1", "ui_lable_wukong1_1", "ui_lable_wukong1_2", "ui_lable_wukong1_3", "ui_lable_wukong1_4", "ui_____________", "ui_keyboard_wu_kong", "ui_btn_mouse_keyboard_up", "ui_btn_mouse_keyboard_down", "ui_btn_mouse_keyboard_left", "ui_btn_mouse_keyboard_right", "ui_cheakbox_mouse_keyboard_left", "ui_cheakbox_mouse_keyboard_right", "ui_btn_mouse_keyboard_start", "ui_btn_mouse_keyboard_end", "ui_keboard_mouse_keyboard", "ui_lable_mouse_keyboard_tip", "ui_silder_mouse_spin_speed", "ui_btn_mouse_spin_start", "ui_btn_mouse_spin_end", "ui_btn_mouse_spin_jian", "ui_btn_mouse_spin_jia", "ui_labe_mouse_spin_speed", "ui_animation_img_1", "ui_animation_img_3", "ui_silder_animation_test1_1", "ui_btn_animation_test1_jian_1", "ui_btn_animation_test1_jia_1", "ui_lable_animation_test1_1", "ui_silder_animation_test1_2", "ui_btn_animation_test1_jian_2", "ui_btn_animation_test1_jia_2", "ui_lable_animation_test1_2", "ui_animation_img_2", "ui_silder_animation_test2_3", "ui_btn_animation_test2_jian_3", "ui_btn_animation_test2_jia_3", "ui_labe_animation_test2_3", "ui_btn_dorm_overview_1", "ui_btn_dorm_overview_2", "ui_lable_dorm_overview_2", "ui_lable_dorm_overview_1", "ui_lable_dorm_overview_3", "ui_lable_dorm_overview_4", "ui_lable_dorm_overview_5", "ui_lable_dorm_overview_6", "ui_lable_dorm_overview_7", "ui_lable_dorm_overview_8", "ui_lable_dorm_overview_9", "ui_lable_dorm_overview_10", "ui_switch_dorm_overview_1", "ui_lable_dorm_overview_11", "ui_btn_dorm_overview_3", "ui_lable_dorm_overview_12", "ui_lable_dorm_overview_13", "ui_lable_dorm_overview_14" };
 
 
 typedef void (*tick_screen_func_t)();
@@ -3499,7 +3620,7 @@ tick_screen_func_t tick_screen_funcs[] = {
     tick_screen_main,
     tick_screen_debug_toolbox,
     tick_screen_screen_yuan_sheng,
-    tick_screen_mc,
+    tick_screen_system_monitor,
     tick_screen_setting,
     tick_screen_setting_wifi_set,
     tick_screen_setting_gpio,
@@ -3516,6 +3637,7 @@ tick_screen_func_t tick_screen_funcs[] = {
     tick_screen_animation_test_2,
     tick_screen_animation_test_set_2,
     tick_screen_dorm_overview,
+    tick_screen_dorm_overview_devices,
 };
 void tick_screen(int screen_index) {
     tick_screen_funcs[screen_index]();
@@ -3535,7 +3657,7 @@ void create_screens() {
     create_screen_main();
     create_screen_debug_toolbox();
     create_screen_screen_yuan_sheng();
-    create_screen_mc();
+    create_screen_system_monitor();
     create_screen_setting();
     create_screen_setting_wifi_set();
     create_screen_setting_gpio();
@@ -3552,4 +3674,5 @@ void create_screens() {
     create_screen_animation_test_2();
     create_screen_animation_test_set_2();
     create_screen_dorm_overview();
+    create_screen_dorm_overview_devices();
 }

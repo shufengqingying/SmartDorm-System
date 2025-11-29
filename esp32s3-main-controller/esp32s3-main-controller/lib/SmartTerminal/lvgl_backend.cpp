@@ -2,6 +2,8 @@
 
 #include "LVGLBackendManager.h"
 
+// 用于向智能宿舍管理系统页面传递传感器数据
+QueueHandle_t sensorDataQueue = NULL;
 
 // 注: 正常单指触摸面积范围在0-80之间(指肚),手指贴着可以到150以下
 #if 1 // 触摸相关
@@ -369,8 +371,9 @@ void lvgl_backend_setup()
     screen_script_mouse_keyboard_init(); // 键鼠连点器
     screen_script_mouse_spin_init();     // 鼠标旋转页面
     // screen_screen_mqtt_device_init();    // MQTT测试页面
-    
-    dorm_manager_dashboard_setup();      // 智能宿舍管理系统页面
+
+    dorm_manager_dashboard_setup(); // 智能宿舍管理系统页面
+    system_monitor_setup();         // 系统监视页面
 }
 
 void lvgl_backend_update()
@@ -387,5 +390,6 @@ void lvgl_backend_update()
     screen_script_mouse_spin_loop();     // 鼠标旋转页面
     // screen_screen_mqtt_device_loop();    // MQTT测试页面
 
-    dorm_manager_dashboard_update();     // 智能宿舍管理系统页面
+    dorm_manager_dashboard_update(); // 智能宿舍管理系统页面
+    system_monitor_update();         // 系统监视页面
 }

@@ -11,7 +11,7 @@ typedef struct _objects_t {
     lv_obj_t *main;
     lv_obj_t *debug_toolbox;
     lv_obj_t *screen_yuan_sheng;
-    lv_obj_t *mc;
+    lv_obj_t *system_monitor;
     lv_obj_t *setting;
     lv_obj_t *setting_wifi_set;
     lv_obj_t *setting_gpio;
@@ -28,6 +28,7 @@ typedef struct _objects_t {
     lv_obj_t *animation_test_2;
     lv_obj_t *animation_test_set_2;
     lv_obj_t *dorm_overview;
+    lv_obj_t *dorm_overview_devices;
     lv_obj_t *obj0;
     lv_obj_t *obj1;
     lv_obj_t *obj2;
@@ -43,7 +44,6 @@ typedef struct _objects_t {
     lv_obj_t *ui_uart_screen_return;
     lv_obj_t *ui_back;
     lv_obj_t *ui_back_1;
-    lv_obj_t *ui_back_2;
     lv_obj_t *ui_back_3;
     lv_obj_t *obj4;
     lv_obj_t *obj5;
@@ -78,29 +78,36 @@ typedef struct _objects_t {
     lv_obj_t *ui_back_18;
     lv_obj_t *ui_back_19;
     lv_obj_t *ui_back_20;
+    lv_obj_t *obj10;
+    lv_obj_t *ui_back_21;
     lv_obj_t *ui_main_bigimg;
     lv_obj_t *ui_text_topbar;
     lv_obj_t *ui_lable_dian_liang;
     lv_obj_t *ui_img_wifi;
-    lv_obj_t *obj10;
+    lv_obj_t *obj11;
     lv_obj_t *ui_screen_bg_;
     lv_obj_t *ui_uart_textlable;
-    lv_obj_t *obj11;
     lv_obj_t *obj12;
     lv_obj_t *obj13;
     lv_obj_t *obj14;
+    lv_obj_t *obj15;
     lv_obj_t *ui_uart_udp_switch;
     lv_obj_t *ui_message_add_n;
     lv_obj_t *ui_uart_keboard;
     lv_obj_t *ui_uart_udp_switch_1;
     lv_obj_t *ui_switch_guang_bo;
     lv_obj_t *ui_arction_con;
-    lv_obj_t *obj15;
     lv_obj_t *obj16;
     lv_obj_t *obj17;
     lv_obj_t *obj18;
     lv_obj_t *obj19;
     lv_obj_t *obj20;
+    lv_obj_t *lv_lable_system_monitor_1;
+    lv_obj_t *lv_lable_system_monitor_2;
+    lv_obj_t *lv_lable_system_monitor_3;
+    lv_obj_t *lv_lable_system_monitor_4;
+    lv_obj_t *lv_lable_system_monitor_5;
+    lv_obj_t *lv_lable_system_monitor_6;
     lv_obj_t *ui_arc_test;
     lv_obj_t *ui_slider_device_temp;
     lv_obj_t *ui_label_device_temp_value;
@@ -169,8 +176,8 @@ typedef struct _objects_t {
     lv_obj_t *ui_btn_animation_test2_jian_3;
     lv_obj_t *ui_btn_animation_test2_jia_3;
     lv_obj_t *ui_labe_animation_test2_3;
-    lv_obj_t *ui_btn_dorm_overview_3;
-    lv_obj_t *ui_btn_dorm_overview_4;
+    lv_obj_t *ui_btn_dorm_overview_1;
+    lv_obj_t *ui_btn_dorm_overview_2;
     lv_obj_t *ui_lable_dorm_overview_2;
     lv_obj_t *ui_lable_dorm_overview_1;
     lv_obj_t *ui_lable_dorm_overview_3;
@@ -178,10 +185,15 @@ typedef struct _objects_t {
     lv_obj_t *ui_lable_dorm_overview_5;
     lv_obj_t *ui_lable_dorm_overview_6;
     lv_obj_t *ui_lable_dorm_overview_7;
-    lv_obj_t *ui_switch_dorm_overview_1;
     lv_obj_t *ui_lable_dorm_overview_8;
     lv_obj_t *ui_lable_dorm_overview_9;
     lv_obj_t *ui_lable_dorm_overview_10;
+    lv_obj_t *ui_switch_dorm_overview_1;
+    lv_obj_t *ui_lable_dorm_overview_11;
+    lv_obj_t *ui_btn_dorm_overview_3;
+    lv_obj_t *ui_lable_dorm_overview_12;
+    lv_obj_t *ui_lable_dorm_overview_13;
+    lv_obj_t *ui_lable_dorm_overview_14;
 } objects_t;
 
 extern objects_t objects;
@@ -190,7 +202,7 @@ enum ScreensEnum {
     SCREEN_ID_MAIN = 1,
     SCREEN_ID_DEBUG_TOOLBOX = 2,
     SCREEN_ID_SCREEN_YUAN_SHENG = 3,
-    SCREEN_ID_MC = 4,
+    SCREEN_ID_SYSTEM_MONITOR = 4,
     SCREEN_ID_SETTING = 5,
     SCREEN_ID_SETTING_WIFI_SET = 6,
     SCREEN_ID_SETTING_GPIO = 7,
@@ -207,6 +219,7 @@ enum ScreensEnum {
     SCREEN_ID_ANIMATION_TEST_2 = 18,
     SCREEN_ID_ANIMATION_TEST_SET_2 = 19,
     SCREEN_ID_DORM_OVERVIEW = 20,
+    SCREEN_ID_DORM_OVERVIEW_DEVICES = 21,
 };
 
 void create_screen_main();
@@ -218,8 +231,8 @@ void tick_screen_debug_toolbox();
 void create_screen_screen_yuan_sheng();
 void tick_screen_screen_yuan_sheng();
 
-void create_screen_mc();
-void tick_screen_mc();
+void create_screen_system_monitor();
+void tick_screen_system_monitor();
 
 void create_screen_setting();
 void tick_screen_setting();
@@ -268,6 +281,9 @@ void tick_screen_animation_test_set_2();
 
 void create_screen_dorm_overview();
 void tick_screen_dorm_overview();
+
+void create_screen_dorm_overview_devices();
+void tick_screen_dorm_overview_devices();
 
 void tick_screen_by_id(enum ScreensEnum screenId);
 void tick_screen(int screen_index);

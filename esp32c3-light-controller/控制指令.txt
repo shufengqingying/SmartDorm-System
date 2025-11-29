@@ -1,0 +1,19 @@
+控制和数据查询消息
+{
+  "light_control_command": {
+    "light": "off",
+    "query": "sensors"
+  }
+}
+不需要查询时可以省略query键值对，只单独使用控制键值对
+
+数据反馈JSON消息
+{
+  "light_control_data": {
+    "sensors": {
+      "temp": 25.5,
+      "humi": 60.2,
+      "lux": 320
+    }
+  }
+}

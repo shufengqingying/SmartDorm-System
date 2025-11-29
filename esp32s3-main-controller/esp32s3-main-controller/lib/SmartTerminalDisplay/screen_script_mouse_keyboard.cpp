@@ -381,9 +381,9 @@ void screen_script_mouse_keyboard_loop()
         if ((uint32_t)(millis() - time_savedata) >= SAVE_DATA_TIME)
         {
             isSaveData = 0;
-            __Save_data_flash(); // 修改数据，准备保存
-            sf_table.save();     // 保存数据到Flash
-            Serial.println("保存数据到Flash");
+            // __Save_data_flash(); // 修改数据，准备保存
+            // sf_table.save();     // 保存数据到Flash
+            // Serial.println("保存数据到Flash");
         }
     }
     else

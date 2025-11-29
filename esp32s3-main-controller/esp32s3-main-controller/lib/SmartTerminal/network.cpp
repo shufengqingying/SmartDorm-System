@@ -2,6 +2,7 @@
 //==--==|系统库|==--==//
 #include <WiFi.h>
 #include <WiFiMulti.h> // 列表WiFi连接库
+#include <Arduino_json.h>
 
 //==--==|个人工具库|==--==//
 #include "SF_HeartLink.h" //网络心跳管理库
@@ -15,31 +16,22 @@ const char *password1 = "123456789";
 const char *ssid2 = "ABCD";
 const char *password2 = "123456789";
 
-const char *ssid3 = "CMCC-ttzT-";
-const char *password3 = "usue9745-";
+const char *ssid3 = "CMCC-ttzT";
+const char *password3 = "usue9745";
 
 // 用于 AP 模式（ESP32 自建热点）
 const char *ap_ssid = "SmartDorm_Control";
 const char *ap_password = "123456789";
 
-uint16_t localPort = 54321;         // 定义端口
-IPAddress local_IP(192, 168, 1, 1); // 设置固定的IP地址
-IPAddress gateway(192, 168, 1, 1);  // 设置默认网关
-IPAddress subnet(255, 255, 255, 0); // 设置子网掩码
+uint16_t localPort = 54321;          // 定义端口
+IPAddress local_IP(10, 255, 255, 1); // 设置AP网络固定IP地址
+IPAddress gateway(10, 255, 255, 1);  // 设置AP网络默认网关
+IPAddress subnet(255, 255, 255, 0);  // 设置AP网络子网掩码
 
 WiFiMulti wifiMulti; // WiFiMulti对象，用于管理多个WiFi连接
 
 //====================|网络心跳管理设置|====================//
 
-/*
-所有模块ALL_DEVICES
-未知模块UNKNOWN
-主机Im_host_box
-无线串口模块serial_port_device
-单路灯光控制模块light_box
-四路开关模块quad_power_box
-四路开关主机Im_quad_power_box_host
-*/
 // 数据传输回调函数，用于发送心跳包和数据包
 // 当库自动发送心跳包时，type为"ALL_DEVICES"，此时需要实现广播发送，不需要广播时可以删除并且忽略
 // 当用户调用sendToDeviceType发送数据时，type为设备类型字符串，此时可能被多次调用（同一类型多个设备）
@@ -52,44 +44,52 @@ SF_HeartLink_Error onTransmit(String data, int16_t number, String type, IPAddres
   // BROADCAST_MAC = "FF:FF:FF:FF:FF:FF";
   if (type == "ALL_DEVICES")
   {
+    // 如果number等于100，表示强制广播搜索所有设备
+    if (number == 100)
+    {
+      sf_udp.sendData(localPort, data.c_str(), TCPIP_ADAPTER_IF_AP);
+      Serial.printf("强制广播数据包:->数据:%s, 设备类型:%s, 目标IP:%s, 目标MAC:%s\r\n", data.c_str(), type.c_str(), ip.toString().c_str(), mac.c_str());
+      return SF_HEARTLINK_ERROR_SEND_SUCCESS;
+    }
+
+    // 在此实现广播数据包发送逻辑，例如使用UDP向广播地址发送数据
     uint8_t is_sent_success = 0;
 
-    // 请求心跳
+    // 向无线串口工具请求心跳
     SF_HeartLink_Error sendResult = heartLink.sendToDeviceType("serial_port_device", "Im_host_box");
     if (sendResult == SF_HEARTLINK_ERROR_SEND_SUCCESS)
     {
       is_sent_success = 1;
     }
 
-    // 请求心跳
+    // 向舵机灯光控制模块请求心跳
     sendResult = heartLink.sendToDeviceType("light_box", "Im_host_box");
     if (sendResult == SF_HEARTLINK_ERROR_SEND_SUCCESS)
     {
       is_sent_success = 1;
     }
 
-    // 请求心跳
+    // 向四路开关模块请求心跳
     sendResult = heartLink.sendToDeviceType("quad_power_box", "Im_host_box");
     if (sendResult == SF_HEARTLINK_ERROR_SEND_SUCCESS)
     {
       is_sent_success = 1;
     }
 
-    // 请求心跳
+    // 向户外传感器模块请求心跳
     sendResult = heartLink.sendToDeviceType("outdoor_sensor_box", "Im_host_box");
     if (sendResult == SF_HEARTLINK_ERROR_SEND_SUCCESS)
     {
       is_sent_success = 1;
     }
 
-    // 如果没有任何设备响应，则发送到默认广播地址
+    // 如果没有发现任何已注册的设备，则发送到默认广播地址
     if (!is_sent_success)
     {
       sf_udp.sendData(localPort, "Im_host_box", TCPIP_ADAPTER_IF_AP);
       Serial.printf("广播数据包:->数据:%s, 设备类型:%s, 目标IP:%s, 目标MAC:%s\r\n", data.c_str(), type.c_str(), ip.toString().c_str(), mac.c_str());
     }
 
-    // 在此实现广播数据包发送逻辑，例如使用UDP向广播地址发送数据
     // Serial.printf("广播数据包:->数据:%s, 设备类型:%s, 目标IP:%s, 目标MAC:%s\r\n", data.c_str(), type.c_str(), ip.toString().c_str(), mac.c_str());
     return SF_HEARTLINK_ERROR_SEND_SUCCESS; // 或者发送失败SF_HEARTLINK_ERROR_SEND_FAIL
   }
@@ -110,41 +110,74 @@ SF_HeartLink_Error onTransmit(String data, int16_t number, String type, IPAddres
 
 //====================|UDP通讯设置|====================//
 // UDP接收到数据后的回调函数
+// data:接收到的数据内容 remoteIp:发送方IP localIp:发送方目标IP,定向发送时为本机IP，广播时为255.255.255.255
 void udpDataCallback(String data, String remoteIp, String localIp)
 {
   Serial.print("Recive UDP message Success: ");
+  Serial.print("From IP: ");
+  Serial.print(remoteIp);
+  Serial.print(" To IP: ");
+  Serial.print(localIp);
+  Serial.print(" Data: ");
   Serial.println(data);
   // sf_parse.pushCircularBuffer(data); // 将数据放入环形缓冲区
 
-  IPAddress ip_;
-  ip_.fromString(remoteIp);
-  String mac = "0"; // UDP信息不包含MAC地址，置0
+  // IP地址粗判断：只接受10.255.255.xxx网段的数据
+  if (!remoteIp.startsWith("10.255.255.")) // 检查是否以"10.255.255."开头
+  {
+    Serial.printf("拒绝非AP网段(10.255.255.xxx)的IP: %s\n", remoteIp.c_str());
+    return;
+  }
 
-  // 如果收到设备心跳请求
+  // 临时变量声明
+  IPAddress senderIpAddress; // 发送方IP地址对象
+  senderIpAddress.fromString(remoteIp);
+  // IPAddress targetIpAddress;        // 目标IP地址对象
+  // targetIpAddress.fromString(localIp);
+
+  String senderMacAddress = "0"; // UDP信息不包含MAC地址，置0
+
+  // 通过向本机建立的AP网络发送请求心跳的UDP数据后,传感器会通过连接的本机建立的AP网络向本机发送心跳请求字符串
+  // 接收到特定字符串后，调用心跳库的inspectDevice函数添加或更新设备列表
+  SF_HeartLink_Error err;
   if (data == "serial_port_device")
   {
-    heartLink.inspectDevice(data, ip_, mac); // 添加或者更新设备列表
+    err = heartLink.inspectDevice(data, senderIpAddress, senderMacAddress); // 添加或者更新设备心跳列表
     Serial.printf("发现无线串口模块，IP:%s\r\n", remoteIp.c_str());
-    return;
   }
   else if (data == "light_box")
   {
-    heartLink.inspectDevice(data, ip_, mac); // 添加或者更新设备列表
+    err = heartLink.inspectDevice(data, senderIpAddress, senderMacAddress); // 添加或者更新设备心跳列表
     Serial.printf("发现单路灯光控制模块，IP:%s\r\n", remoteIp.c_str());
-    return;
   }
   else if (data == "quad_power_box")
   {
-    heartLink.inspectDevice(data, ip_, mac); // 添加或者更新设备列表
+    err = heartLink.inspectDevice(data, senderIpAddress, senderMacAddress); // 添加或者更新设备心跳列表
     Serial.printf("发现四路开关模块，IP:%s\r\n", remoteIp.c_str());
-    return;
   }
   else if (data == "outdoor_sensor_box")
   {
-    heartLink.inspectDevice(data, ip_, mac); // 添加或者更新设备列表
-    Serial.printf("发现户外传感器模块，IP:%s\r\n", remoteIp.c_str());
-    return;
+    err = heartLink.inspectDevice(data, senderIpAddress, senderMacAddress); // 添加或者更新设备心跳列表
+    Serial.printf("发现户外传感器模块,IP:%s\r\n", remoteIp.c_str());
   }
+  // 心跳错误码处理打印
+  if (err == SF_HEARTLINK_ERROR_NEW_DEVICE_ADDED)
+  {
+    Serial.print("新设备已添加到心跳列表,");
+    Serial.printf("设备类型:%s,IP:%s,Mac:%s\r\n", data.c_str(), remoteIp.c_str(), senderMacAddress.c_str());
+  }
+  else if (err == SF_HEARTLINK_ERROR_NONE)
+  {
+    Serial.print("设备心跳已更新,");
+    Serial.printf("设备类型:%s,IP:%s,Mac:%s\r\n", data.c_str(), remoteIp.c_str(), senderMacAddress.c_str());
+  }
+  else if (err == SF_HEARTLINK_ERROR_DEVICE_LIST_FULL)
+  {
+    Serial.println("心跳列表已满,无法添加新活跃设备,请等待其他设备超时或在头文件新增HeartLinkNumber宏定义的数量");
+  }
+  return; // 心跳获取后直接返回
+
+  // 其他UDP数据处理逻辑可以放在这里
 }
 
 void network_setup()
