@@ -27,6 +27,9 @@
 // 用于向智能宿舍管理系统页面传递传感器数据
 extern QueueHandle_t sensorDataQueue;
 
+// 户外传感器数据队列
+extern QueueHandle_t outdoorSensorDataQueue;
+
 // 储存触摸点的信息
 struct TouchPoint
 {

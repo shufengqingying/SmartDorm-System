@@ -13101,8 +13101,8 @@
             {
               "objID": "52106ea4-f3a7-4b5a-e0e2-7ac2d7436a05",
               "type": "LVGLLabelWidget",
-              "left": 178,
-              "top": 35,
+              "left": 245,
+              "top": 17,
               "width": 41,
               "height": 19,
               "customInputs": [],
@@ -13519,7 +13519,7 @@
             {
               "objID": "b67f9784-275c-4dcc-9fd9-0d3c32f77c3f",
               "type": "LVGLLabelWidget",
-              "left": 65,
+              "left": 11,
               "top": 36,
               "width": 80,
               "height": 19,
@@ -13569,8 +13569,8 @@
             {
               "objID": "39160067-ed24-4149-8dca-c5971ef6ac69",
               "type": "LVGLLabelWidget",
-              "left": 113,
-              "top": 55,
+              "left": 48,
+              "top": 57,
               "width": 80,
               "height": 19,
               "customInputs": [],

@@ -3455,7 +3455,7 @@ void create_screen_dorm_overview() {
             // ui_lable_dorm_overview_9
             lv_obj_t *obj = lv_label_create(parent_obj);
             objects.ui_lable_dorm_overview_9 = obj;
-            lv_obj_set_pos(obj, 178, 35);
+            lv_obj_set_pos(obj, 245, 17);
             lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
             lv_obj_set_style_text_font(obj, &ui_font_si_yuan_16, LV_PART_MAIN | LV_STATE_DEFAULT);
             lv_label_set_text(obj, "11:22");
@@ -3555,7 +3555,7 @@ void create_screen_dorm_overview() {
             // ui_lable_dorm_overview_13
             lv_obj_t *obj = lv_label_create(parent_obj);
             objects.ui_lable_dorm_overview_13 = obj;
-            lv_obj_set_pos(obj, 65, 36);
+            lv_obj_set_pos(obj, 11, 36);
             lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
             lv_obj_set_style_text_font(obj, &ui_font_si_yuan_16, LV_PART_MAIN | LV_STATE_DEFAULT);
             lv_label_set_text(obj, "室内光照度");
@@ -3564,7 +3564,7 @@ void create_screen_dorm_overview() {
             // ui_lable_dorm_overview_14
             lv_obj_t *obj = lv_label_create(parent_obj);
             objects.ui_lable_dorm_overview_14 = obj;
-            lv_obj_set_pos(obj, 113, 55);
+            lv_obj_set_pos(obj, 48, 57);
             lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
             lv_obj_set_style_text_font(obj, &ui_font_si_yuan_16, LV_PART_MAIN | LV_STATE_DEFAULT);
             lv_label_set_text(obj, "室外光照度");

@@ -5,6 +5,9 @@
 // 用于向智能宿舍管理系统页面传递传感器数据
 QueueHandle_t sensorDataQueue = NULL;
 
+// 户外传感器数据队列
+QueueHandle_t outdoorSensorDataQueue = NULL;
+
 // 注: 正常单指触摸面积范围在0-80之间(指肚),手指贴着可以到150以下
 #if 1 // 触摸相关
 

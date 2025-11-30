@@ -107,6 +107,78 @@ SF_HeartLink_Error onTransmit(String data, int16_t number, String type, IPAddres
   // 回调函数被调用时，请确保在任何情况下都有返回值，否则会导致程序崩溃。
   return SF_HEARTLINK_ERROR_SEND_SUCCESS; // 或者发送失败SF_HEARTLINK_ERROR_SEND_FAIL
 }
+/**
+ * @brief 解析传感器数据并通过队列发送
+ * @param jsonString 要解析的JSON字符串
+ */
+void parseSensorDataAndSendToQueue(String jsonString)
+{
+  // 尝试解析JSON数据
+  JSONVar jsonData = JSON.parse(jsonString);
+
+  // 检查JSON解析是否成功
+  if (JSON.typeof(jsonData) == "undefined")
+  {
+    // 不是有效的JSON格式，直接返回
+    return;
+  }
+
+  // 检查是否存在light_control_data对象（灯光控制传感器回传信息）
+  if (jsonData.hasOwnProperty("light_control_data"))
+  {
+    Serial.println("[队列] 检测到灯光控制传感器数据，发送到队列");
+
+    // 将整个data信息发送到队列
+    if (sensorDataQueue != NULL)
+    {
+      char queueData[256];
+      strncpy(queueData, jsonString.c_str(), sizeof(queueData) - 1);
+      queueData[sizeof(queueData) - 1] = '\0'; // 确保字符串终止
+
+      // 发送到队列（如果队列满则覆盖旧数据）
+      if (xQueueOverwrite(sensorDataQueue, queueData) == pdTRUE)
+      {
+        Serial.println("[队列] 传感器数据成功发送到队列");
+      }
+      else
+      {
+        Serial.println("[队列] 发送到队列失败");
+      }
+    }
+    else
+    {
+      Serial.println("[队列] 错误：传感器数据队列未初始化");
+    }
+  }
+  // 检查是否存在sensor_data对象（户外传感器回传信息）
+  else if (jsonData.hasOwnProperty("sensor_data"))
+  {
+    Serial.println("[队列] 检测到户外传感器数据，发送到队列");
+
+    // 将整个data信息发送到队列
+    if (outdoorSensorDataQueue != NULL)
+    {
+      char queueData[256];
+      strncpy(queueData, jsonString.c_str(), sizeof(queueData) - 1);
+      queueData[sizeof(queueData) - 1] = '\0'; // 确保字符串终止
+
+      // 发送到队列（如果队列满则覆盖旧数据）
+      if (xQueueOverwrite(outdoorSensorDataQueue, queueData) == pdTRUE)
+      {
+        Serial.println("[队列] 户外传感器数据成功发送到队列");
+      }
+      else
+      {
+        Serial.println("[队列] 发送到队列失败");
+      }
+    }
+    else
+    {
+      Serial.println("[队列] 错误：户外传感器数据队列未初始化");
+    }
+  }
+  // 可以在这里添加其他JSON数据类型的检测
+}
 
 //====================|UDP通讯设置|====================//
 // UDP接收到数据后的回调函数
@@ -175,9 +247,13 @@ void udpDataCallback(String data, String remoteIp, String localIp)
   {
     Serial.println("心跳列表已满,无法添加新活跃设备,请等待其他设备超时或在头文件新增HeartLinkNumber宏定义的数量");
   }
-  return; // 心跳获取后直接返回
+  else
+  {
+    // 如果不是心跳消息，调用JSON解析函数
+    parseSensorDataAndSendToQueue(data);
+  }
 
-  // 其他UDP数据处理逻辑可以放在这里
+  return; // 心跳获取后直接返回
 }
 
 void network_setup()

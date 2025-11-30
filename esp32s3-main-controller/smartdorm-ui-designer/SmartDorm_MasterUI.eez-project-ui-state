@@ -1516,14 +1516,17 @@
             "0": {}
           },
           "14": {}
+        },
+        "2": {
+          "$selected": true
         }
       },
       "transform": {
         "translate": {
-          "x": -310.69118652343747,
-          "y": -243.017176436755
+          "x": -286.9020506887724,
+          "y": -233.57569120092506
         },
-        "scale": 2
+        "scale": 1.75
       },
       "timeline": {
         "isEditorActive": false,
@@ -1646,7 +1649,7 @@
           "x": -160,
           "y": -120
         },
-        "scale": 2
+        "scale": 1.75
       },
       "timeline": {
         "isEditorActive": false,
@@ -1884,6 +1887,6 @@
   ],
   "showInactiveFlowsInDebugger": true,
   "globalFlowZoom": true,
-  "flowZoom": 2,
+  "flowZoom": 1.75,
   "implementationLanguage": "C"
 }
