@@ -6,7 +6,6 @@
 
 */
 
-
 /*
 io19  舵机
 io4   SDA
@@ -23,10 +22,12 @@ PA3   RX2
 #include "light_controller.h"
 void setup()
 {
+  Serial.begin(115200);
   light_controller_steup();
 }
 
 void loop()
 {
-  light_controller_update();
+  vTaskDelay(pdMS_TO_TICKS(30000)); // 延时30秒
+  light_controller_update();        // 打印系统任务栈最高水位信息
 }

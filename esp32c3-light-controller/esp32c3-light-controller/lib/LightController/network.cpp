@@ -8,14 +8,16 @@
 #include <Arduino_json.h>
 
 //==--==|个人工具库|==--==//
-#include "SF_HeartLink.h" //网络心跳管理库
-#include "SF_UDP_ESP32.h" //UDP通讯库
+#include "SF_HeartLink.h"  //网络心跳管理库
+#include "SF_UDP_ESP32.h"  //UDP通讯库
+#include "SF_FlashTable.h" //Flash储存库
 
 #define DEFAULT_PIN_STATE LOW // 开机默认引脚电平
 #define PWM_MAX_VALUE 1023    // PWM最大值限制
 
 //====================|WiFi网络设置|====================//
 
+// 点灯科技 默认设备密钥,可在app长按复制
 const char *ssid1 = "ABCD";
 const char *password1 = "123456789";
 
@@ -25,8 +27,8 @@ const char *password2 = "123456789";
 const char *ssid3 = "CMCC-ttzT——";
 const char *password3 = "usue9745——";
 
-uint16_t localPort = 54321; // 定义端口
-WiFiMulti wifiMulti;        // WiFiMulti对象，用于管理多个WiFi连接
+uint16_t localPort = 54321;      // 定义端口
+WiFiMulti smart_dorm_wifi_multi; // 智能宿舍WiFi连接管理器 WiFiMulti对象，用于管理多个WiFi连接
 //====================|网络心跳管理设置|====================//
 
 /**
@@ -34,10 +36,35 @@ WiFiMulti wifiMulti;        // WiFiMulti对象，用于管理多个WiFi连接
  */
 void sendSensorDataResponse()
 {
-    // 读取传感器数据
-    float temperature = sht40_read_temperature();
-    float humidity = sht40_read_humidity();
-    float light_level = bh1750_read_light_level();
+    // 实时读取光照数据
+    float light_level;
+    sensor_status_t status = bh1750_get_light_level(&light_level);
+    if (status != SENSOR_OK)
+    {
+        Serial.println("光照传感器数据获取失败，结束发送");
+        return;
+    }
+    Serial.printf("光照强度: %.0f lux\n", light_level);
+
+    // 实时读取温度数据
+    float temperature;
+    status = sht40_get_temperature(&temperature);
+    if (status != SENSOR_OK)
+    {
+        Serial.println("温度传感器数据获取失败，结束发送");
+        return;
+    }
+    Serial.printf("温度: %.1f°C\n", temperature);
+
+    // 实时读取湿度数据
+    float humidity;
+    status = sht40_get_humidity(&humidity);
+    if (status != SENSOR_OK)
+    {
+        Serial.println("湿度传感器数据获取失败，结束发送");
+        return;
+    }
+    Serial.printf("湿度: %.1f%%\n", humidity);
 
     // 构建JSON回复消息
     String response = "{";
@@ -45,34 +72,13 @@ void sendSensorDataResponse()
     response += "\"sensors\":{";
 
     // 温度数据
-    if (temperature > -100.0)
-    {
-        response += "\"temp\":" + String(temperature, 1) + ",";
-    }
-    else
-    {
-        response += "\"temp\":null,";
-    }
+    response += "\"temp\":" + String(temperature, 1) + ",";
 
     // 湿度数据
-    if (humidity > -100.0)
-    {
-        response += "\"humi\":" + String(humidity, 1) + ",";
-    }
-    else
-    {
-        response += "\"humi\":null,";
-    }
+    response += "\"humi\":" + String(humidity, 1) + ",";
 
     // 光照数据
-    if (light_level > -100.0)
-    {
-        response += "\"lux\":" + String(light_level, 0);
-    }
-    else
-    {
-        response += "\"lux\":null";
-    }
+    response += "\"lux\":" + String(light_level, 0);
 
     response += "}";
     response += "}";
@@ -85,6 +91,7 @@ void sendSensorDataResponse()
     // 使用heartLink发送回复到所有Im_host_box设备
     heartLink.sendToDeviceType("Im_host_box", response.c_str());
 }
+
 /**
  * @brief 解析和处理JSON控制指令
  * @param jsonString 要解析的JSON字符串
@@ -307,23 +314,93 @@ void ota_init()
     ArduinoOTA.begin();
 }
 
+/**
+ * @brief 使能Blinker任务运行
+ * @note 给出信号量，允许Blinker任务初始化并运行
+ */
+void enable_blinker_task()
+{
+    if (blinker_enable_semaphore != NULL)
+    {
+        BaseType_t result = xSemaphoreGive(blinker_enable_semaphore);
+        if (result == pdTRUE)
+        {
+            Serial.println("[Blinker] 使能信号已发出，任务将开始运行");
+        }
+        else
+        {
+            Serial.println("[Blinker] 警告: 使能信号发出失败");
+        }
+    }
+    else
+    {
+        Serial.println("[Blinker] 错误: 使能信号量未创建");
+    }
+}
+// 内部变量，用于决定是否启用点灯科技
+static uint8_t enable_blinker = false;
 void network_setup()
 {
-    Serial.begin(115200);
+    Serial.println("[WiFi网络服务] 开始初始化...");
+
+    // 等待存储初始化完成事件
+    if (system_events != NULL)
+    {
+        EventBits_t bits = xEventGroupWaitBits(
+            system_events,
+            EVENT_STORAGE_INIT_DONE,
+            pdFALSE,        // 不清除事件位
+            pdTRUE,         // 等待所有指定位置位
+            portMAX_DELAY); // 无限期等待
+
+        if (bits & EVENT_STORAGE_INIT_DONE)
+        {
+            Serial.println("[WiFi网络服务] 存储系统已就绪，开始初始化WiFi网络服务...");
+        }
+    }
+    else
+    {
+        Serial.println("[WiFi网络服务] 事件组未创建，直接初始化...");
+        // 原有的传感器初始化代码
+    }
 
     //==--==|初始化WiFi|==--==//
-    wifiMulti.addAP(ssid1, password1);
-    wifiMulti.addAP(ssid2, password2);
-    wifiMulti.addAP(ssid3, password3);
+
+    // 获取Flash储存的设置
+    int blinker_enable_setting = sf_table.readInt(STORAGE_BLINKER_ENABLE);
+    if (blinker_enable_setting == 1)
+    {
+        // 启用点灯科技
+        enable_blinker = 1;
+    }
+    else
+    {
+        // 值为0或其他，不启用点灯科技
+        // 点灯科技任务将保持阻塞状态
+
+        smart_dorm_wifi_multi.addAP(ssid1, password1);
+        smart_dorm_wifi_multi.addAP(ssid2, password2);
+        smart_dorm_wifi_multi.addAP(ssid3, password3);
+    }
 
     WiFi.mode(WIFI_STA);
-    // WiFi.begin(ssid, password);//警告：由wifiMulti.run()负责连接WiFi和保持连接，所以不使用这句，不能共存
+    // WiFi.begin(ssid, password);//警告：由wifi_multi.run()负责连接WiFi和保持连接，所以不使用这句，不能共存
 
-    Serial.println("Connecting Wifi...");
-    while (wifiMulti.run() != WL_CONNECTED)
+    if (enable_blinker)
     {
-        Serial.print(".");
-        delay(500);
+        // 启用点灯科技时，由点灯科技管理WiFi连接
+        // 启用阻塞并且挂起点灯科技任务的信号量
+        enable_blinker_task();
+    }
+    else
+    {
+        // 未启用点灯科技，则手动管理WiFi连接
+        Serial.println("Connecting Wifi...");
+        while (smart_dorm_wifi_multi.run() != WL_CONNECTED)
+        {
+            Serial.print(".");
+            delay(500);
+        }
     }
 
     Serial.println("");
@@ -337,15 +414,31 @@ void network_setup()
     sf_udp.begin(localPort, udpDataCallback); // UDP通讯库
     Serial.println("Ready");
     Serial.printf("   UDP服务在 %d 端口开启\n", localPort);
+
+    // 初始化完成，设置事件标志
+    if (system_events != NULL)
+    {
+        xEventGroupSetBits(system_events, EVENT_NETWORK_CONNECTED);
+        Serial.println("[WiFi网络服务] 初始化完成，已通知系统");
+    }
+    else
+    {
+        Serial.println("[WiFi网络服务] 初始化完成，但事件组未创建");
+    }
 }
 
 void network_update()
 {
     ArduinoOTA.handle();
-    if (wifiMulti.run() != WL_CONNECTED)
+
+    // 如果点灯科技运行未启用，则自己维护WiFi连接
+    if (!enable_blinker)
     {
-        Serial.println("WiFi not connected!");
-        delay(1000);
+        if (smart_dorm_wifi_multi.run() != WL_CONNECTED)
+        {
+            Serial.println("WiFi not connected!");
+            delay(1000);
+        }
     }
 
     // 心跳软件定时器，时间太长会导致更新不及时，太短会导致CPU占用过高

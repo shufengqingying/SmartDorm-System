@@ -16,6 +16,9 @@
 #define TASK_CORE_1 1
 #define TASK_NO_AFFINITY tskNO_AFFINITY
 
+// 初始化事件组
+EventGroupHandle_t system_events = NULL;
+
 // 网络任务
 #define TASK_NAME_NETWORK "Network_Task"
 #define NETWORK_STACK_SIZE TASK_STACK_SIZE_MEDIUM
@@ -36,6 +39,25 @@ TaskHandle_t task_lvgl_backend = NULL;
 #define PERIPHERAL_TASK_PRIORITY TASK_PRIORITY_MEDIUM
 #define PERIPHERAL_TASK_CORE TASK_CORE_0 // 外设任务运行在核心0
 TaskHandle_t task_peripheral = NULL;
+
+// 在现有任务配置后面添加存储任务配置
+// 存储服务任务
+#define TASK_NAME_STORAGE "Storage_Task"
+#define STORAGE_STACK_SIZE TASK_STACK_SIZE_SMALL
+#define STORAGE_TASK_PRIORITY TASK_PRIORITY_LOW
+#define STORAGE_TASK_CORE TASK_CORE_0 // 存储任务运行在核心0
+TaskHandle_t task_storage = NULL;
+
+// 存储任务处理函数
+void storage_handler(void *parameter)
+{
+    storage_setup();
+    while (1)
+    {
+        storage_update();
+        vTaskDelay(pdMS_TO_TICKS(100)); // 100ms更新周期
+    }
+}
 
 // 外设任务处理函数
 void peripheral_handler(void *parameter)
@@ -91,6 +113,13 @@ void printTaskStackInfo(const char *taskName, TaskHandle_t taskHandle, size_t to
 // 初始化
 void smart_terminal_init()
 {
+    // 创建系统事件组
+    system_events = xEventGroupCreate();
+    if (system_events == NULL)
+    {
+        Serial.println("ERROR: Failed to create system event group!");
+    }
+
     BaseType_t ret;
 
     // 创建LVGL后端任务
@@ -135,6 +164,20 @@ void smart_terminal_init()
         Serial.println("ERROR: Failed to create peripheral task!");
     }
 
+    // 创建存储任务
+    ret = xTaskCreatePinnedToCore(
+        storage_handler,
+        TASK_NAME_STORAGE,
+        STORAGE_STACK_SIZE,
+        NULL,
+        STORAGE_TASK_PRIORITY,
+        &task_storage,
+        STORAGE_TASK_CORE);
+    if (ret != pdPASS)
+    {
+        Serial.println("ERROR: Failed to create storage task!");
+    }
+
     Serial.println("All tasks created successfully");
 }
 
@@ -151,5 +194,6 @@ void smart_terminal_loop()
     //     printTaskStackInfo(TASK_NAME_LVGL_BACKEND, task_lvgl_backend, LVGL_BACKEND_STACK_SIZE);
     //     printTaskStackInfo(TASK_NAME_NETWORK, task_network, NETWORK_STACK_SIZE);
     //     printTaskStackInfo(TASK_NAME_PERIPHERAL, task_peripheral, PERIPHERAL_STACK_SIZE);
+    //     printTaskStackInfo(TASK_NAME_STORAGE, task_storage, STORAGE_STACK_SIZE);
     // }
 }

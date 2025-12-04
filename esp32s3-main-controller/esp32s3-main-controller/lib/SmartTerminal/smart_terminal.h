@@ -2,6 +2,12 @@
 #define _smart_terminal_H_
 #include <Arduino.h>
 
+// 事件组定义
+#define EVENT_FLAG_STORAGE_INIT_DONE  (1 << 0)  // 存储初始化完成
+// 可以添加更多事件标志...
+
+extern EventGroupHandle_t system_events;
+
 extern uint16_t localPort; // 定义端口
 
 // 用于向智能宿舍管理系统页面传递传感器数据
@@ -23,6 +29,11 @@ extern void lvgl_backend_update();
 //=--==|外设相关|==--==//
 void peripheral_setup();
 void peripheral_update();
+
+//=--==|Flash数据储存管理|==--==//
+void storage_setup(void);
+void storage_update(void);
+
 
 
 

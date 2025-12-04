@@ -1,6 +1,6 @@
 {
   "navigation": {
-    "selectedUserPageObject": "[SmartDorm_MasterUI.eez-project]:/userPages/19",
+    "selectedUserPageObject": "[SmartDorm_MasterUI.eez-project]:/userPages/3",
     "selectedFontObject": "[SmartDorm_MasterUI.eez-project]:/fonts/0",
     "subnavigationSelectedItems": {
       "variables-tab/sub-navigation/selected-item": "Actions"
@@ -212,17 +212,16 @@
               "type": "tabset",
               "id": "EDITORS",
               "weight": 48.89000061023836,
-              "selected": 1,
               "enableDeleteWhenEmpty": false,
               "enableClose": false,
               "children": [
                 {
                   "type": "tab",
                   "id": "#cb4cc910-35ce-4c01-bb1f-b4f971206df3",
-                  "name": "mqtt_device",
+                  "name": "system_monitor",
                   "component": "editor",
                   "config": {
-                    "objectPath": "[SmartDorm_MasterUI.eez-project]:/userPages/7",
+                    "objectPath": "[SmartDorm_MasterUI.eez-project]:/userPages/3",
                     "permanent": false
                   },
                   "icon": "svg:page"
@@ -1517,9 +1516,7 @@
           },
           "14": {}
         },
-        "2": {
-          "$selected": true
-        }
+        "2": {}
       },
       "transform": {
         "translate": {
@@ -1579,7 +1576,7 @@
           "x": -266.48265075683605,
           "y": -144.05520676071134
         },
-        "scale": 1.5
+        "scale": 1.75
       },
       "timeline": {
         "isEditorActive": false,
@@ -1595,7 +1592,7 @@
           "x": -290.72314453125,
           "y": -105.39407348632812
         },
-        "scale": 1.5
+        "scale": 1.75
       },
       "timeline": {
         "isEditorActive": false,

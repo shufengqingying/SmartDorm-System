@@ -1,6 +1,8 @@
 #include "smart_terminal.h" // 智能终端头文件
 //==--==|系统库|==--==//
 #include <WiFi.h>
+#include "esp_wifi.h"
+#include <esp_now.h>
 #include <WiFiMulti.h> // 列表WiFi连接库
 #include <Arduino_json.h>
 
@@ -30,6 +32,7 @@ IPAddress subnet(255, 255, 255, 0);  // 设置AP网络子网掩码
 
 WiFiMulti wifiMulti; // WiFiMulti对象，用于管理多个WiFi连接
 
+uint8_t broadcastAddr[] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF}; // 广播地址
 //====================|网络心跳管理设置|====================//
 
 // 数据传输回调函数，用于发送心跳包和数据包
@@ -256,6 +259,47 @@ void udpDataCallback(String data, String remoteIp, String localIp)
   return; // 心跳获取后直接返回
 }
 
+//====================|ESPNWO通讯设置|====================//
+// 发送回调函数
+void OnDataSent(const uint8_t *mac_addr, esp_now_send_status_t status)
+{
+  Serial.print("ESP-NOW发送状态: ");
+  Serial.print(status == ESP_NOW_SEND_SUCCESS ? "成功" : "失败");
+  Serial.print("，目标MAC: ");
+  for (int i = 0; i < 6; i++)
+  {
+    Serial.printf("%02X", mac_addr[i]);
+    if (i < 5)
+      Serial.print(":");
+  }
+  Serial.println();
+}
+
+// 接收回调函数
+void OnDataRecv(const uint8_t *mac_addr, const uint8_t *data, int data_len)
+{
+  Serial.print("ESP-NOW收到数据，来自MAC: ");
+  for (int i = 0; i < 6; i++)
+  {
+    Serial.printf("%02X", mac_addr[i]);
+    if (i < 5)
+      Serial.print(":");
+  }
+  Serial.print("，数据长度: ");
+  Serial.print(data_len);
+  Serial.print("，内容: ");
+  Serial.write(data, data_len);
+  Serial.println();
+
+  // 使用String构造函数直接转换，避免内存碎片
+  String receivedData = String((const char *)data, data_len);
+
+  // 目前只有户外模块可以发送来信息，直接解析即可
+  parseSensorDataAndSendToQueue(receivedData);
+
+  // 这里可以添加其他数据处理逻辑
+}
+
 void network_setup()
 {
   //==--==|初始化WiFi|==--==//
@@ -269,6 +313,58 @@ void network_setup()
   // WiFi.begin(ssid, password);//警告：由wifiMulti.run()负责连接WiFi和保持连接，所以不使用这句，不能共存
 
   WiFi.softAP(ap_ssid, ap_password); // 使用专门为AP定义的SSID和密码
+
+  // 先设置默认信道，连接WiFi后会同步为WiFi路由器信道，AP共用信道
+  esp_err_t ret = esp_wifi_set_channel(1, WIFI_SECOND_CHAN_NONE);
+  if (ret != ESP_OK)
+  {
+    Serial.printf("WiFi信道设置失败，错误代码: 0x%x\n", ret);
+  }
+
+  // 初始化ESP-NOW
+  ret = esp_now_init();
+  if (ret != ESP_OK)
+  {
+    switch (ret)
+    {
+    case ESP_ERR_ESPNOW_NOT_INIT:
+      Serial.println("ESP-NOW初始化失败: WiFi未初始化");
+      break;
+    case ESP_ERR_ESPNOW_INTERNAL:
+      Serial.println("ESP-NOW初始化失败: 内部错误");
+      break;
+    case ESP_ERR_ESPNOW_NO_MEM:
+      Serial.println("ESP-NOW初始化失败: 内存不足");
+      break;
+    case ESP_ERR_ESPNOW_IF:
+      Serial.println("ESP-NOW初始化失败: 接口错误");
+      break;
+    default:
+      Serial.printf("ESP-NOW初始化失败，未知错误: 0x%x\n", ret);
+      break;
+    }
+    return; // 或者根据实际情况处理错误
+  }
+
+  Serial.println("ESP-NOW初始化成功");
+
+  // 注册发送回调函数
+  ret = esp_now_register_send_cb(OnDataSent);
+  if (ret != ESP_OK)
+  {
+    Serial.printf("发送回调函数注册失败，错误代码: 0x%x\n", ret);
+    // 可以选择继续执行或处理错误
+  }
+
+  // 注册接收回调函数
+  ret = esp_now_register_recv_cb(OnDataRecv);
+  if (ret != ESP_OK)
+  {
+    Serial.printf("接收回调函数注册失败，错误代码: 0x%x\n", ret);
+    // 可以选择继续执行或处理错误
+  }
+
+  Serial.println("ESP-NOW回调函数注册完成");
 
   Serial.println("Connecting Wifi...");
   if (wifiMulti.run() == WL_CONNECTED)
@@ -285,6 +381,27 @@ void network_setup()
   //==--==|初始化工具库|==--==//
   heartLink.begin(onTransmit);
   sf_udp.begin(localPort, udpDataCallback); // UDP通讯库
+
+  // 添加对等设备（广播地址）
+  esp_now_peer_info_t peerInfo = {};
+  memcpy(peerInfo.peer_addr, broadcastAddr, 6);
+  peerInfo.channel = 1;
+  peerInfo.encrypt = false;
+  esp_now_add_peer(&peerInfo);
+  Serial.println("ESP-NOW广播设备配置完成");
+
+  // 获取AP模式信道
+  Serial.printf("AP模式信道: %d\n", WiFi.channel());
+
+  // 获取STA模式信道（如果已连接）
+  if (WiFi.status() == WL_CONNECTED)
+  {
+    Serial.printf("STA模式信道: %d\n", WiFi.channel());
+  }
+  else
+  {
+    Serial.println("STA模式: 未连接");
+  }
 }
 
 void network_update()

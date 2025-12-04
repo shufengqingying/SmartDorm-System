@@ -281,7 +281,7 @@ void requestAllSensorData()
 {
     Serial.println("[请求] 发送所有传感器数据查询指令");
     requestLightBoxSensorData();
-    requestOutdoorSensorData();
+    // requestOutdoorSensorData();
 }
 
 /**

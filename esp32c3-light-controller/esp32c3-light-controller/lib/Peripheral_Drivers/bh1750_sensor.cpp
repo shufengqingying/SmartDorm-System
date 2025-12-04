@@ -2,21 +2,21 @@
 
 //====================|BH1750全局变量|====================//
 BH1750 bh1750_sensor;
-bh1750_status_t bh1750_status = {false, 0.0, 0};
+bh1750_status_t bh1750_status = {
+    .is_initialized = false,
+    .light_level = 0.0
+};
 
 /**
  * @brief 初始化BH1750传感器
- * @return bool 初始化是否成功
+ * @return sensor_status_t 初始化状态枚举
  */
-bool bh1750_init()
+sensor_status_t bh1750_init()
 {
     if (bh1750_status.is_initialized)
     {
-        Serial.println("[BH1750] 已经初始化过了");
-        return true;
+        return SENSOR_ALREADY_INITIALIZED;
     }
-
-    Serial.println("[BH1750] 开始初始化...");
 
     // 根据地址选择初始化
     uint8_t address = (BH1750_ADDRESS == 0) ? 0x23 : 0x5C;
@@ -24,26 +24,23 @@ bool bh1750_init()
     if (bh1750_sensor.begin(BH1750::CONTINUOUS_HIGH_RES_MODE, address, &Wire))
     {
         bh1750_status.is_initialized = true;
-        Serial.printf("[BH1750] 初始化成功，地址: 0x%02X\n", address);
-        return true;
+        return SENSOR_INIT_OK;
     }
     else
     {
-        Serial.println("[BH1750] 初始化失败");
-        return false;
+        return SENSOR_INIT_FAILED;
     }
 }
 
 /**
- * @brief 读取BH1750光照强度
- * @return float 光照强度(lux)
+ * @brief 更新BH1750传感器数据到结构体
+ * @return sensor_status_t 错误枚举
  */
-float bh1750_read_light_level()
+sensor_status_t bh1750_update_data()
 {
     if (!bh1750_status.is_initialized)
     {
-        Serial.println("[BH1750] 错误: 传感器未初始化");
-        return -999.0;
+        return SENSOR_NOT_INITIALIZED;
     }
 
     if (bh1750_sensor.measurementReady())
@@ -52,19 +49,39 @@ float bh1750_read_light_level()
         if (light_level >= 0)
         {
             bh1750_status.light_level = light_level;
-            bh1750_status.read_error_count = 0;
-            return light_level;
+            return SENSOR_OK;
         }
         else
         {
-            bh1750_status.read_error_count++;
-            Serial.printf("[BH1750] 读取光照失败，错误码: %.0f\n", light_level);
-            return -999.0;
+            bh1750_status.light_level = 0.0;
+            return SENSOR_READ_FAILURE;
         }
     }
     else
     {
-        // 数据未就绪，返回上次的有效值
-        return bh1750_status.light_level;
+        // 数据未就绪，保持原值
+        return SENSOR_OK;
     }
+}
+
+/**
+ * @brief 查询BH1750光照强度
+ * @param light_level 光照强度指针，成功时写入光照强度值
+ * @return sensor_status_t 错误枚举
+ */
+sensor_status_t bh1750_get_light_level(float *light_level)
+{
+    if (light_level == NULL)
+    {
+        return SENSOR_PARAM_ERROR;
+    }
+
+    *light_level = bh1750_status.light_level;
+
+    if (!bh1750_status.is_initialized)
+    {
+        return SENSOR_NOT_INITIALIZED;
+    }
+
+    return SENSOR_OK;
 }

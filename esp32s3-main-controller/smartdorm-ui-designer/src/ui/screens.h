@@ -108,6 +108,7 @@ typedef struct _objects_t {
     lv_obj_t *lv_lable_system_monitor_4;
     lv_obj_t *lv_lable_system_monitor_5;
     lv_obj_t *lv_lable_system_monitor_6;
+    lv_obj_t *lv_lable_system_monitor_7;
     lv_obj_t *ui_arc_test;
     lv_obj_t *ui_slider_device_temp;
     lv_obj_t *ui_label_device_temp_value;

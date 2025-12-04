@@ -3,7 +3,7 @@
 
 //====================|全局变量|====================//
 unsigned long last_sensor_update_time = 0;
-const unsigned long SENSOR_UPDATE_INTERVAL = 1000; // 1秒更新间隔
+const unsigned long SENSOR_UPDATE_INTERVAL = 5000; // 1秒更新间隔
 
 //====================|I2C初始化|====================//
 

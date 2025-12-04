@@ -31,20 +31,39 @@ typedef enum
     LIGHT_CMD_TURN_OFF = 1
 } light_control_cmd_t;
 
+//====================|传感器状态枚举|====================//
+typedef enum
+{
+    // 操作成功状态
+    SENSOR_OK = 0, // 操作成功
+
+    // 初始化相关状态
+    SENSOR_INIT_OK,             // 初始化成功
+    SENSOR_ALREADY_INITIALIZED, // 已经初始化过
+
+    // 错误状态
+    SENSOR_NOT_INITIALIZED, // 传感器未初始化
+    SENSOR_READ_FAILURE,    // 读取失败
+    SENSOR_INVALID_DATA,    // 无效数据
+    SENSOR_PARAM_ERROR,     // 参数错误
+    SENSOR_INIT_FAILED,     // 初始化失败
+    SENSOR_INVALID_PARAM    // 无效参数
+} sensor_status_t;
+
 //====================|传感器状态结构体|====================//
 typedef struct
 {
     bool is_initialized;      // 是否已初始化
     float temperature;        // 温度值
     float humidity;           // 湿度值
-    uint8_t read_error_count; // 读取错误计数
+    uint8_t read_error_count; // 读取错误计数（可选）
 } sht40_status_t;
 
 typedef struct
 {
     bool is_initialized;      // 是否已初始化
     float light_level;        // 光照强度
-    uint8_t read_error_count; // 读取错误计数
+    uint8_t read_error_count; // 读取错误计数（可选）
 } bh1750_status_t;
 
 //====================|舵机状态结构体|====================//
@@ -55,25 +74,35 @@ typedef struct
     bool is_initialized;      // 是否已初始化
 } servo_status_t;
 
+extern servo_status_t g_servo_status;
+
+//====================|语音助手数据结构体|====================//
+typedef struct
+{
+    bool enable_power_on_announcement; // 是否启用上电播报
+    uint8_t volume_level;              // 音量等级
+} voice_assistant_data_t;
+
+extern voice_assistant_data_t g_voice_assistant_data;
+
 //====================|函数声明|====================//
 // I2C初始化函数
-void i2c_init();
+extern void i2c_init();
 
 // 舵机控制函数
-void servo_control_light(light_control_cmd_t cmd);
-bool servo_init();
-void servo_set_angle(servo_angle_t angle);
+extern void servo_control_light(light_control_cmd_t cmd);
+extern bool servo_init();
+extern void servo_set_angle(servo_angle_t angle);
 
-// 传感器初始化函数
-bool sht40_init();
-bool bh1750_init();
+// SHT40传感器函数
+extern sensor_status_t sht40_init();
+extern sensor_status_t sht40_update_data();
+extern sensor_status_t sht40_get_temperature(float *temperature);
+extern sensor_status_t sht40_get_humidity(float *humidity);
 
-// 传感器数据读取函数
-float sht40_read_temperature();
-float sht40_read_humidity();
-float bh1750_read_light_level();
-
-// 外设控制函数
-void control_light_with_servo(String state);
+// BH1750传感器函数
+extern sensor_status_t bh1750_init();
+extern sensor_status_t bh1750_update_data();
+extern sensor_status_t bh1750_get_light_level(float *light_level);
 
 #endif

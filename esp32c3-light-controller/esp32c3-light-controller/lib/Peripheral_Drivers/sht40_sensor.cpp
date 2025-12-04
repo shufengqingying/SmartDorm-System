@@ -2,46 +2,44 @@
 
 //====================|SHT40全局变量|====================//
 SHT4x_7semi sht40_sensor;
-sht40_status_t sht40_status = {false, 0.0, 0.0, 0};
+sht40_status_t sht40_status = {
+    .is_initialized = false,
+    .temperature = 0.0,
+    .humidity = 0.0 //
+};
 
+//====================|函数实现|====================//
 /**
  * @brief 初始化SHT40传感器
- * @return bool 初始化是否成功
+ * @return sensor_status_t 初始化状态枚举
  */
-bool sht40_init()
+sensor_status_t sht40_init()
 {
     if (sht40_status.is_initialized)
     {
-        Serial.println("[SHT40] 已经初始化过了");
-        return true;
+        return SENSOR_ALREADY_INITIALIZED;
     }
-
-    Serial.println("[SHT40] 开始初始化...");
-
     if (sht40_sensor.begin())
     {
         sht40_status.is_initialized = true;
         sht40_sensor.setPrecision(REPEATABILITY_HIGH);
-        Serial.println("[SHT40] 初始化成功");
-        return true;
+        return SENSOR_INIT_OK;
     }
     else
     {
-        Serial.println("[SHT40] 初始化失败");
-        return false;
+        return SENSOR_INIT_FAILED;
     }
 }
 
 /**
- * @brief 读取SHT40温度值
- * @return float 温度值(摄氏度)
+ * @brief 更新SHT40传感器数据到结构体
+ * @return sensor_status_t 错误枚举
  */
-float sht40_read_temperature()
+sensor_status_t sht40_update_data()
 {
     if (!sht40_status.is_initialized)
     {
-        Serial.println("[SHT40] 错误: 传感器未初始化");
-        return -999.0;
+        return SENSOR_NOT_INITIALIZED;
     }
 
     float temp, hum;
@@ -49,47 +47,56 @@ float sht40_read_temperature()
     {
         sht40_status.temperature = temp;
         sht40_status.humidity = hum;
-        sht40_status.read_error_count = 0;
-        return temp;
+        return SENSOR_OK;
     }
     else
     {
-        sht40_status.read_error_count++;
-        Serial.println("[SHT40] 读取温度失败");
-        return -999.0;
+        sht40_status.temperature = 0.0;
+        sht40_status.humidity = 0.0;
+        return SENSOR_READ_FAILURE;
     }
 }
 
 /**
- * @brief 读取SHT40湿度值
- * @return float 湿度值(%RH)
+ * @brief 查询SHT40温度值
+ * @param temperature 温度值指针，成功时写入温度值
+ * @return sensor_status_t 错误枚举
  */
-float sht40_read_humidity()
+sensor_status_t sht40_get_temperature(float *temperature)
 {
+    if (temperature == NULL)
+    {
+        return SENSOR_PARAM_ERROR;
+    }
+
+    *temperature = sht40_status.temperature;
+
     if (!sht40_status.is_initialized)
     {
-        Serial.println("[SHT40] 错误: 传感器未初始化");
-        return -999.0;
+        return SENSOR_NOT_INITIALIZED;
     }
 
-    // 如果已经有有效数据，直接返回
-    if (sht40_status.read_error_count == 0 && sht40_status.humidity > -100.0)
+    return SENSOR_OK;
+}
+
+/**
+ * @brief 查询SHT40湿度值
+ * @param humidity 湿度值指针，成功时写入湿度值
+ * @return sensor_status_t 错误枚举
+ */
+sensor_status_t sht40_get_humidity(float *humidity)
+{
+    if (humidity == NULL)
     {
-        return sht40_status.humidity;
+        return SENSOR_PARAM_ERROR;
     }
 
-    float temp, hum;
-    if (sht40_sensor.readTemperatureHumidity(temp, hum))
+    *humidity = sht40_status.humidity;
+
+    if (!sht40_status.is_initialized)
     {
-        sht40_status.temperature = temp;
-        sht40_status.humidity = hum;
-        sht40_status.read_error_count = 0;
-        return hum;
+        return SENSOR_NOT_INITIALIZED;
     }
-    else
-    {
-        sht40_status.read_error_count++;
-        Serial.println("[SHT40] 读取湿度失败");
-        return -999.0;
-    }
+
+    return SENSOR_OK;
 }

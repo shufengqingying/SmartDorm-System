@@ -2,7 +2,6 @@
 
 //====================|舵机控制定义|====================//
 #define SERVO_PIN 19         // 舵机控制引脚
-#define SERVO_CHANNEL 0      // LEDC通道0
 #define SERVO_FREQ 50        // 50Hz频率
 #define SERVO_RESOLUTION 14  // 14位分辨率
 #define SERVO_PULSE_MIN 500  // 0.5ms - 0度
@@ -16,7 +15,11 @@
 
 //====================|全局变量|====================//
 bool servo_initialized = false;
-servo_status_t g_servo_status = {0, 90, false}; // 默认不反转，当前角度90度，未初始化
+servo_status_t g_servo_status = {
+    .invert_direction = 0,
+    .current_angle = 90,
+    .is_initialized = false //
+}; // 默认不反转，当前角度90度，未初始化
 
 //====================|舵机控制函数实现|====================//
 
@@ -35,8 +38,7 @@ bool servo_init()
     Serial.println("[舵机] 开始初始化...");
 
     // 配置LEDC PWM
-    ledcSetup(SERVO_CHANNEL, SERVO_FREQ, SERVO_RESOLUTION);
-    ledcAttachPin(SERVO_PIN, SERVO_CHANNEL);
+    ledcAttach(SERVO_PIN, SERVO_FREQ, SERVO_RESOLUTION);
 
     servo_initialized = true;
     g_servo_status.is_initialized = true;
@@ -46,8 +48,8 @@ bool servo_init()
     Serial.println("[舵机] 舵机连接成功，初始化为90度中点");
     Serial.println("[舵机] 初始化完成");
     // 关闭舵机输出
-    servo_set_angle(SERVO_OFF);
 
+    ledcWrite(SERVO_PIN, 0);
     return true;
 }
 
@@ -66,7 +68,7 @@ void servo_set_angle(servo_angle_t angle)
     // 检查是否为关闭命令
     if (angle == SERVO_OFF)
     {
-        ledcWrite(SERVO_CHANNEL, 0);
+        ledcWrite(SERVO_PIN, 0);
         Serial.println("[舵机] 关闭舵机输出");
         return;
     }
@@ -92,7 +94,7 @@ void servo_set_angle(servo_angle_t angle)
     uint32_t duty = (pulse_width * max_duty) / SERVO_PERIOD;
 
     // 设置舵机角度
-    ledcWrite(SERVO_CHANNEL, duty);
+    ledcWrite(SERVO_PIN, duty);
     g_servo_status.current_angle = target_angle;
     Serial.printf("[舵机] 设置角度: %d度, 脉冲宽度: %dμs\n", target_angle, pulse_width);
 }
@@ -123,7 +125,6 @@ void servo_control_light(light_control_cmd_t cmd)
         // 反转方向：开灯=0度，关灯=180度
         target_angle = (cmd == LIGHT_CMD_TURN_ON) ? SERVO_ANGLE_0 : SERVO_ANGLE_180;
     }
-
     // 执行开关灯动作序列
     servo_set_angle(target_angle); // 转到目标角度
     delay(SERVO_DELAY_MS);         // 保持一段时间
@@ -131,7 +132,7 @@ void servo_control_light(light_control_cmd_t cmd)
     servo_set_angle(SERVO_ANGLE_90); // 转回中间位置
     delay(SERVO_DELAY_MS);           // 保持一段时间
 
-    servo_set_angle(SERVO_OFF); // 关闭舵机输出
+    ledcWrite(SERVO_PIN, 0); // 关闭舵机输出
 
     Serial.println("[舵机] 开关灯操作完成");
 }
