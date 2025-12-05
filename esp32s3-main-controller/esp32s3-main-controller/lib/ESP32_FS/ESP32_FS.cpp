@@ -205,7 +205,6 @@ void testFileIO(fs::FS &fs, const char *path)
 
 #endif
 
-//原版程序示例
 #if 0 // SPIFFS
 void setup() {
   Serial.begin(115200);

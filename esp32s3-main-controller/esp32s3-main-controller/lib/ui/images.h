@@ -39,7 +39,11 @@ extern const lv_img_dsc_t img_icon_app_animation_1;
 extern const lv_img_dsc_t img_icon_app_animation_2;
 extern const lv_img_dsc_t img_img_jv_xing_8080;
 extern const lv_img_dsc_t img_icon_mqtt_device;
-extern const lv_img_dsc_t img_img_arc_test;
+extern const lv_img_dsc_t img_img_line_bg;
+extern const lv_img_dsc_t img_img_illuminance_01;
+extern const lv_img_dsc_t img_img_illuminance_02;
+extern const lv_img_dsc_t img_img_temperature;
+extern const lv_img_dsc_t img_img_humidity;
 
 #ifndef EXT_IMG_DESC_T
 #define EXT_IMG_DESC_T
@@ -49,7 +53,7 @@ typedef struct _ext_img_desc_t {
 } ext_img_desc_t;
 #endif
 
-extern const ext_img_desc_t images[33];
+extern const ext_img_desc_t images[37];
 
 
 #ifdef __cplusplus

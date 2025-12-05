@@ -29,6 +29,7 @@ typedef struct _objects_t {
     lv_obj_t *animation_test_set_2;
     lv_obj_t *dorm_overview;
     lv_obj_t *dorm_overview_devices;
+    lv_obj_t *dorm_overview_more;
     lv_obj_t *obj0;
     lv_obj_t *obj1;
     lv_obj_t *obj2;
@@ -79,7 +80,9 @@ typedef struct _objects_t {
     lv_obj_t *ui_back_19;
     lv_obj_t *ui_back_20;
     lv_obj_t *obj10;
+    lv_obj_t *ui_back_22;
     lv_obj_t *ui_back_21;
+    lv_obj_t *ui_back_23;
     lv_obj_t *ui_main_bigimg;
     lv_obj_t *ui_text_topbar;
     lv_obj_t *ui_lable_dian_liang;
@@ -109,7 +112,8 @@ typedef struct _objects_t {
     lv_obj_t *lv_lable_system_monitor_5;
     lv_obj_t *lv_lable_system_monitor_6;
     lv_obj_t *lv_lable_system_monitor_7;
-    lv_obj_t *ui_arc_test;
+    lv_obj_t *obj21;
+    lv_obj_t *obj22;
     lv_obj_t *ui_slider_device_temp;
     lv_obj_t *ui_label_device_temp_value;
     lv_obj_t *ui_label_device_temp;
@@ -177,24 +181,28 @@ typedef struct _objects_t {
     lv_obj_t *ui_btn_animation_test2_jian_3;
     lv_obj_t *ui_btn_animation_test2_jia_3;
     lv_obj_t *ui_labe_animation_test2_3;
-    lv_obj_t *ui_btn_dorm_overview_1;
-    lv_obj_t *ui_btn_dorm_overview_2;
+    lv_obj_t *obj23;
     lv_obj_t *ui_lable_dorm_overview_2;
-    lv_obj_t *ui_lable_dorm_overview_1;
-    lv_obj_t *ui_lable_dorm_overview_3;
-    lv_obj_t *ui_lable_dorm_overview_4;
+    lv_obj_t *ui_switch_dorm_overview_1;
+    lv_obj_t *ui_lable_dorm_overview_7;
+    lv_obj_t *ui_lable_dorm_overview_10;
+    lv_obj_t *obj24;
+    lv_obj_t *ui_lable_dorm_overview_13;
     lv_obj_t *ui_lable_dorm_overview_5;
     lv_obj_t *ui_lable_dorm_overview_6;
-    lv_obj_t *ui_lable_dorm_overview_7;
     lv_obj_t *ui_lable_dorm_overview_8;
+    lv_obj_t *obj25;
+    lv_obj_t *ui_lable_dorm_overview_14;
+    lv_obj_t *ui_lable_dorm_overview_3;
+    lv_obj_t *ui_lable_dorm_overview_4;
     lv_obj_t *ui_lable_dorm_overview_9;
-    lv_obj_t *ui_lable_dorm_overview_10;
-    lv_obj_t *ui_switch_dorm_overview_1;
-    lv_obj_t *ui_lable_dorm_overview_11;
+    lv_obj_t *obj26;
+    lv_obj_t *ui_lable_dorm_overview_1;
+    lv_obj_t *ui_btn_dorm_overview_1;
+    lv_obj_t *ui_btn_dorm_overview_2;
     lv_obj_t *ui_btn_dorm_overview_3;
     lv_obj_t *ui_lable_dorm_overview_12;
-    lv_obj_t *ui_lable_dorm_overview_13;
-    lv_obj_t *ui_lable_dorm_overview_14;
+    lv_obj_t *ui_lable_dorm_overview_11;
 } objects_t;
 
 extern objects_t objects;
@@ -221,6 +229,7 @@ enum ScreensEnum {
     SCREEN_ID_ANIMATION_TEST_SET_2 = 19,
     SCREEN_ID_DORM_OVERVIEW = 20,
     SCREEN_ID_DORM_OVERVIEW_DEVICES = 21,
+    SCREEN_ID_DORM_OVERVIEW_MORE = 22,
 };
 
 void create_screen_main();
@@ -285,6 +294,9 @@ void tick_screen_dorm_overview();
 
 void create_screen_dorm_overview_devices();
 void tick_screen_dorm_overview_devices();
+
+void create_screen_dorm_overview_more();
+void tick_screen_dorm_overview_more();
 
 void tick_screen_by_id(enum ScreensEnum screenId);
 void tick_screen(int screen_index);

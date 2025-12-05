@@ -350,15 +350,15 @@ void processIndoorSensorData(char *sensorData)
             char displayText[50];
 
             // 更新室内温度显示
-            snprintf(displayText, sizeof(displayText), "室内温度: %.1f°C", temperature);
+            snprintf(displayText, sizeof(displayText), "%.1f°", temperature);
             lv_label_set_text(objects.ui_lable_dorm_overview_5, displayText);
 
             // 更新室内湿度显示
-            snprintf(displayText, sizeof(displayText), "室内湿度: %.1f%%", humidity);
+            snprintf(displayText, sizeof(displayText), "%.1f%%", humidity);
             lv_label_set_text(objects.ui_lable_dorm_overview_6, displayText);
 
             // 更新室内光照度显示
-            snprintf(displayText, sizeof(displayText), "室内光照度: %.0flux", lux);
+            snprintf(displayText, sizeof(displayText), "%.0flux", lux);
             lv_label_set_text(objects.ui_lable_dorm_overview_13, displayText);
 
             Serial.println("[处理] 室内传感器UI显示已更新");
@@ -420,15 +420,15 @@ void processOutdoorSensorData(char *sensorData)
             char displayText[50];
 
             // 更新室外温度显示
-            snprintf(displayText, sizeof(displayText), "室外温度: %.1f°C", temperature);
+            snprintf(displayText, sizeof(displayText), "%.1f°", temperature);
             lv_label_set_text(objects.ui_lable_dorm_overview_3, displayText);
 
             // 更新室外湿度显示
-            snprintf(displayText, sizeof(displayText), "室外湿度: %.1f%%", humidity);
+            snprintf(displayText, sizeof(displayText), "%.1f%%", humidity);
             lv_label_set_text(objects.ui_lable_dorm_overview_4, displayText);
 
             // 更新室外光照度显示
-            snprintf(displayText, sizeof(displayText), "室外光照度: %.0flux", lux);
+            snprintf(displayText, sizeof(displayText), "%.0flux", lux);
             lv_label_set_text(objects.ui_lable_dorm_overview_14, displayText);
 
             // 更新下雨提示
@@ -438,7 +438,7 @@ void processOutdoorSensorData(char *sensorData)
             }
             else
             {
-                lv_label_set_text(objects.ui_lable_dorm_overview_7, "");
+                lv_label_set_text(objects.ui_lable_dorm_overview_7, "天气晴朗空气清新");
             }
 
             Serial.println("[处理] 户外传感器UI显示已更新");

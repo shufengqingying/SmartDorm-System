@@ -13,7 +13,6 @@ void setup() {
   Mouse.begin();
 }
 
-
 void loop() {
   if(Keyboard.isConnected()) {
     Serial.println("Sending 'Hello world'");

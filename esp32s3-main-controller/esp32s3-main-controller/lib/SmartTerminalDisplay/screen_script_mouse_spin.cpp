@@ -24,10 +24,10 @@ void screen_script_mouse_spin_loop()
         if ((uint32_t)(millis() - time_5) >= 5)
         {
             time_5 = millis();
-            if (Keyboard.isConnected())
-            {
-                Mouse.move(speed_mouse, 0); // 鼠标旋转
-            }
+            // if (Keyboard.isConnected())
+            // {
+                // Mouse.move(speed_mouse, 0); // 鼠标旋转
+            // }
         }
     }
 }

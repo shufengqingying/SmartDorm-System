@@ -203,7 +203,7 @@
 // The hardware SPI can be mapped to any pins
 
 //==--==|原来的|==--==//
-#define TFT_MISO 15 // SDO,引脚并未画在板子上
+#define TFT_MISO -1 // SDO,引脚并未画在板子上
 
 #define TFT_MOSI 47 // SDA
 #define TFT_SCLK 1
@@ -220,8 +220,6 @@
 // #define TFT_DC   10   // GPIO10（引脚18）可用作普通GPIO
 // #define TFT_RST  9    // GPIO9（引脚17）可用作普通GPIO
 // #define TFT_BL   21   // GPIO21（引脚21）可用作普通GPIO
-
-
 
 // #define TFT_RST  -1  // Set TFT_RST to -1 if display RESET is connected to ESP32 board RST
 
@@ -367,7 +365,7 @@
 // #define SPI_FREQUENCY   5000000
 // #define SPI_FREQUENCY  10000000
 // #define SPI_FREQUENCY  20000000
-#define SPI_FREQUENCY 120000000
+#define SPI_FREQUENCY    120000000//似乎做了内部限制，80mhz时刷新率最高，但是往大了定义也可以，会限制到某一固定最大值，暂时不知道是多少
 // #define SPI_FREQUENCY  40000000
 // #define SPI_FREQUENCY  55000000 // STM32 SPI1 only (SPI2 maximum is 27MHz)
 // #define SPI_FREQUENCY  80000000

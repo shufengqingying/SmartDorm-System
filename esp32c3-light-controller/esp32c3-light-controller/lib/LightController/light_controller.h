@@ -33,10 +33,10 @@ enum VoiceAssistantCmd
     VOICE_CMD_MAIN = 21, // 主功能指令通道，具体功能由value值区分
 
     // ===== 参数设置指令 (独立指令码) =====
-    VOICE_SET_TIMER_BASE = 22,    // 设置定时基础分钟
-    VOICE_ADD_TIMER_EXTRA = 23,   // 增加定时额外分钟
-    VOICE_SET_BOOT_ANNOUNCE = 24, // 开关上电播报
-    VOICE_SET_VOLUME_DIRECT = 25, // 直接设置音量
+    VOICE_SET_TIMER_BASE = 22,     // 设置定时基础分钟
+    VOICE_ADD_TIMER_EXTRA = 23,    // 增加定时额外分钟
+    VOICE_SET_BOOT_ANNOUNCE = 24,  // 开关上电播报
+    VOICE_SET_VOLUME_DIRECT = 25,  // 直接设置音量
     VOICE_SET_BLINKER_ENABLE = 26, // 设置点灯科技开关
 };
 /**

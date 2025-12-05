@@ -10,7 +10,7 @@
 #include <TFT_eSPI.h>
 #include <bb_captouch.h> // GT911触摸芯片库
 
-#include <BleCombo.h>          //蓝牙键鼠
+// #include <BleCombo.h>          //蓝牙键鼠
 #include <PubSubClient.h>      // MQTT协议库
 #include "Adafruit_MAX1704X.h" // 电量检测芯片库
 #include <Arduino_JSON.h>

@@ -302,7 +302,6 @@ void lvgl_init()
 
     tft.begin();        /* TFT init */
     tft.setRotation(3); /* Landscape orientation, flipped */
-    tft.initDMA();      // 启用DMA加速
 
     // 储存句柄,缓存1,缓存2,储存大小
     // lv_disp_draw_buf_init(&draw_buf, buf_1, buf_2, screenWidth * screenHeight / 10);//RAM双刷
@@ -311,7 +310,7 @@ void lvgl_init()
     static lv_disp_drv_t disp_drv;
     lv_disp_drv_init(&disp_drv);
 
-    // disp_drv.full_refresh = 1; // 告诉LVGL我们的程序可以进行全像素刷新
+    disp_drv.full_refresh = 0; // 是否开启全屏刷新，这需要很高的新能+dam开启才行，这里使用默认的局部刷新
 
     disp_drv.hor_res = screenWidth;
     disp_drv.ver_res = screenHeight;
@@ -354,12 +353,38 @@ void lvgl_init()
     indev_drv5.read_cb = my_touchpad_read5;  // 要绑定的触摸回调函数
     lv_indev_drv_register(&indev_drv5);
 
+    // LVGL刷新缓冲区在内部时才能启用，如果定义在外部psram，启用会报错
+    // S3的内部RAM仅为512kb 追求极致速率可以启用双十分之一刷新+dma传输 本程序使用psram+双全刷，画面稳定性更好
+    // tft.initDMA(); // 启用DMA加速
+
     ui_init();
 }
 #endif
 
 void lvgl_backend_setup()
 {
+    Serial.println("[LVGL服务] 开始初始化...");
+
+    // 等待存储初始化完成事件
+    if (system_events != NULL)
+    {
+        EventBits_t bits = xEventGroupWaitBits(
+            system_events,
+            EVENT_STORAGE_INIT_DONE,
+            pdFALSE,        // 不清除事件位
+            pdTRUE,         // 等待所有指定位置位
+            portMAX_DELAY); // 无限期等待
+
+        if (bits & EVENT_STORAGE_INIT_DONE)
+        {
+            Serial.println("[LVGL服务] 存储系统已就绪，开始初始化WiFi网络服务...");
+        }
+    }
+    else
+    {
+        // Serial.println("[LVGL服务] 事件组未创建，直接初始化...");
+    }
+
     lvgl_init(); // 初始化LVGL
 
     //=-=|触摸屏初始化|=-=//
@@ -377,6 +402,17 @@ void lvgl_backend_setup()
 
     dorm_manager_dashboard_setup(); // 智能宿舍管理系统页面
     system_monitor_setup();         // 系统监视页面
+
+    // 初始化完成，设置事件标志
+    if (system_events != NULL)
+    {
+        xEventGroupSetBits(system_events, EVENT_UI_INIT_DONE);
+        Serial.println("[LVGL服务] 初始化完成，已通知系统");
+    }
+    else
+    {
+        // Serial.println("[LVGL服务] 初始化完成，但事件组未创建");
+    }
 }
 
 void lvgl_backend_update()

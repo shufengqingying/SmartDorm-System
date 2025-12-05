@@ -276,8 +276,39 @@ void OnDataSent(const uint8_t *mac_addr, esp_now_send_status_t status)
 }
 
 // 接收回调函数
-void OnDataRecv(const uint8_t *mac_addr, const uint8_t *data, int data_len)
+void OnDataRecv(const esp_now_recv_info_t *recv_info, const uint8_t *data, int data_len)
 {
+
+  // 发送方MAC地址
+  const uint8_t *src_mac = recv_info->src_addr;
+
+  // 目标MAC地址
+  const uint8_t *des_mac = recv_info->des_addr;
+
+  // 判断是否是广播消息
+  bool is_broadcast = memcmp(des_mac, broadcastAddr, 6) == 0;
+
+  Serial.print("ESP-NOW收到数据，来自MAC: ");
+  for (int i = 0; i < 6; i++)
+  {
+    Serial.printf("%02X", src_mac[i]);
+    if (i < 5)
+      Serial.print(":");
+  }
+
+  Serial.print("，目标MAC: ");
+  for (int i = 0; i < 6; i++)
+  {
+    Serial.printf("%02X", des_mac[i]);
+    if (i < 5)
+      Serial.print(":");
+  }
+
+  Serial.print(is_broadcast ? " (广播)" : " (单播)");
+
+  // 从 recv_info 中提取 MAC 地址
+  const uint8_t *mac_addr = recv_info->src_addr;
+
   Serial.print("ESP-NOW收到数据，来自MAC: ");
   for (int i = 0; i < 6; i++)
   {
@@ -302,6 +333,29 @@ void OnDataRecv(const uint8_t *mac_addr, const uint8_t *data, int data_len)
 
 void network_setup()
 {
+  Serial.println("[WiFi网络服务] 开始初始化...");
+
+  // 等待存储初始化完成事件
+  if (system_events != NULL)
+  {
+    EventBits_t bits = xEventGroupWaitBits(
+        system_events,
+        EVENT_STORAGE_INIT_DONE,
+        pdFALSE,        // 不清除事件位
+        pdTRUE,         // 等待所有指定位置位
+        portMAX_DELAY); // 无限期等待
+
+    if (bits & EVENT_STORAGE_INIT_DONE)
+    {
+      Serial.println("[WiFi网络服务] 存储系统已就绪，开始初始化WiFi网络服务...");
+    }
+  }
+  else
+  {
+    // Serial.println("[WiFi网络服务] 事件组未创建，直接初始化...");
+    // 原有的传感器初始化代码
+  }
+
   //==--==|初始化WiFi|==--==//
   wifiMulti.addAP(ssid1, password1);
   wifiMulti.addAP(ssid2, password2);
@@ -402,11 +456,21 @@ void network_setup()
   {
     Serial.println("STA模式: 未连接");
   }
+
+      // 初始化完成，设置事件标志
+    if (system_events != NULL)
+    {
+        xEventGroupSetBits(system_events, EVENT_NETWORK_CONNECTED);
+        Serial.println("[WiFi网络服务] 初始化完成，已通知系统");
+    }
+    else
+    {
+        Serial.println("[WiFi网络服务] 初始化完成，但事件组未创建");
+    }
 }
 
 void network_update()
 {
-
   // 心跳软件定时器，时间太长会导致更新不及时，太短会导致CPU占用过高
   static uint32_t errorPrintTimer;
   // 每隔1秒运行一次心跳管理系统,(uint32_t)(millis() - errorPrintTimer)作用为防止millis()溢出

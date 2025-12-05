@@ -1,6 +1,5 @@
 #include "LVGLBackendManager.h"
 
-
 // 按钮状态
 struct State
 {
@@ -52,16 +51,16 @@ void screen_script_mouse_keyboard_move_mose(uint8_t dire)
         switch (old_dire)
         {
         case 1: // up
-            Mouse.move(0, -1);
+            // Mouse.move(0, -1);
             break;
         case 2: // down
-            Mouse.move(0, 1);
+            // Mouse.move(0, 1);
             break;
         case 3: // left
-            Mouse.move(-1, 0);
+            // Mouse.move(-1, 0);
             break;
         case 4: // right
-            Mouse.move(1, 0);
+            // Mouse.move(1, 0);
             break;
         }
     }
@@ -263,131 +262,131 @@ void __Save_data_flash()
 // 初始化
 void screen_script_mouse_keyboard_init()
 {
-    // 键鼠初始化
-    Keyboard.begin();
-    Mouse.begin();
+    //     // 键鼠初始化
+    //     Keyboard.begin();
+    //     Mouse.begin();
 
-    // 上下左右按钮
-    lv_obj_add_event_cb(objects.ui_btn_mouse_keyboard_up, lv_event_cb_screen_script_mouse_keyboard_btn_1, LV_EVENT_ALL, NULL);
-    lv_obj_add_event_cb(objects.ui_btn_mouse_keyboard_down, lv_event_cb_screen_script_mouse_keyboard_btn_2, LV_EVENT_ALL, NULL);
-    lv_obj_add_event_cb(objects.ui_btn_mouse_keyboard_left, lv_event_cb_screen_script_mouse_keyboard_btn_3, LV_EVENT_ALL, NULL);
-    lv_obj_add_event_cb(objects.ui_btn_mouse_keyboard_right, lv_event_cb_screen_script_mouse_keyboard_btn_4, LV_EVENT_ALL, NULL);
-    // 开启和关闭
-    lv_obj_add_event_cb(objects.ui_btn_mouse_keyboard_start, lv_event_cb_screen_script_mouse_keyboard_btn_5, LV_EVENT_ALL, NULL);
-    lv_obj_add_event_cb(objects.ui_btn_mouse_keyboard_end, lv_event_cb_screen_script_mouse_keyboard_btn_6, LV_EVENT_ALL, NULL);
-    // 选择左右鼠标按键
-    lv_obj_add_event_cb(objects.ui_cheakbox_mouse_keyboard_left, lv_event_cb_screen_script_mouse_keyboard_CheckBox_1, LV_EVENT_ALL, NULL);
-    lv_obj_add_event_cb(objects.ui_cheakbox_mouse_keyboard_right, lv_event_cb_screen_script_mouse_keyboard_CheckBox_2, LV_EVENT_ALL, NULL);
-    // 输入框变化触发保存
-    lv_obj_add_event_cb(objects.ui_text_area_mouse_keyboard_time, lv_event_cb_screen_script_mouse_keyboard_text_area_1, LV_EVENT_ALL, NULL);
-    lv_obj_add_event_cb(objects.ui_text_area_mouse_keyboard_key, lv_event_cb_screen_script_mouse_keyboard_text_area_2, LV_EVENT_ALL, NULL);
+    //     // 上下左右按钮
+    //     lv_obj_add_event_cb(objects.ui_btn_mouse_keyboard_up, lv_event_cb_screen_script_mouse_keyboard_btn_1, LV_EVENT_ALL, NULL);
+    //     lv_obj_add_event_cb(objects.ui_btn_mouse_keyboard_down, lv_event_cb_screen_script_mouse_keyboard_btn_2, LV_EVENT_ALL, NULL);
+    //     lv_obj_add_event_cb(objects.ui_btn_mouse_keyboard_left, lv_event_cb_screen_script_mouse_keyboard_btn_3, LV_EVENT_ALL, NULL);
+    //     lv_obj_add_event_cb(objects.ui_btn_mouse_keyboard_right, lv_event_cb_screen_script_mouse_keyboard_btn_4, LV_EVENT_ALL, NULL);
+    //     // 开启和关闭
+    //     lv_obj_add_event_cb(objects.ui_btn_mouse_keyboard_start, lv_event_cb_screen_script_mouse_keyboard_btn_5, LV_EVENT_ALL, NULL);
+    //     lv_obj_add_event_cb(objects.ui_btn_mouse_keyboard_end, lv_event_cb_screen_script_mouse_keyboard_btn_6, LV_EVENT_ALL, NULL);
+    //     // 选择左右鼠标按键
+    //     lv_obj_add_event_cb(objects.ui_cheakbox_mouse_keyboard_left, lv_event_cb_screen_script_mouse_keyboard_CheckBox_1, LV_EVENT_ALL, NULL);
+    //     lv_obj_add_event_cb(objects.ui_cheakbox_mouse_keyboard_right, lv_event_cb_screen_script_mouse_keyboard_CheckBox_2, LV_EVENT_ALL, NULL);
+    //     // 输入框变化触发保存
+    //     lv_obj_add_event_cb(objects.ui_text_area_mouse_keyboard_time, lv_event_cb_screen_script_mouse_keyboard_text_area_1, LV_EVENT_ALL, NULL);
+    //     lv_obj_add_event_cb(objects.ui_text_area_mouse_keyboard_key, lv_event_cb_screen_script_mouse_keyboard_text_area_2, LV_EVENT_ALL, NULL);
 
-#if 1 // 恢复保存在Flash的历史记录状态
-    // 时间框恢复
-    uint32_t ___t = sf_table.readInt(1);
-    if (___t < 5)
-    {
-        lv_textarea_set_text(objects.ui_text_area_mouse_keyboard_time, "1000"); // time
-    }
-    else
-    {
-        lv_textarea_set_text(objects.ui_text_area_mouse_keyboard_time, sf_table.readString(1).c_str()); // time
-    }
-    // key框恢复
-    lv_textarea_set_text(objects.ui_text_area_mouse_keyboard_key, sf_table.readString(2).c_str()); // key
+    // #if 1 // 恢复保存在Flash的历史记录状态
+    //     // 时间框恢复
+    //     uint32_t ___t = sf_table.readInt(1);
+    //     if (___t < 5)
+    //     {
+    //         lv_textarea_set_text(objects.ui_text_area_mouse_keyboard_time, "1000"); // time
+    //     }
+    //     else
+    //     {
+    //         lv_textarea_set_text(objects.ui_text_area_mouse_keyboard_time, sf_table.readString(1).c_str()); // time
+    //     }
+    //     // key框恢复
+    //     lv_textarea_set_text(objects.ui_text_area_mouse_keyboard_key, sf_table.readString(2).c_str()); // key
 
-    // 恢复复选框状态
-    uint8_t i = sf_table.readInt(3);
-    if (i)
-    {
-        state.chk1 = 1;
-        lv_obj_add_state(objects.ui_cheakbox_mouse_keyboard_left, LV_STATE_CHECKED); /* 让复选框处于勾选 */
-    }
-    else
-    {
-        state.chk1 = 0;
-        lv_obj_clear_state(objects.ui_cheakbox_mouse_keyboard_left, LV_STATE_CHECKED); // 取消勾选
-    }
-    i = sf_table.readInt(4);
-    if (i)
-    {
-        state.chk2 = 1;
-        lv_obj_add_state(objects.ui_cheakbox_mouse_keyboard_right, LV_STATE_CHECKED); /* 让复选框处于勾选 */
-    }
-    else
-    {
-        state.chk2 = 0;
-        lv_obj_clear_state(objects.ui_cheakbox_mouse_keyboard_right, LV_STATE_CHECKED); // 取消勾选
-    }
-#endif
+    //     // 恢复复选框状态
+    //     uint8_t i = sf_table.readInt(3);
+    //     if (i)
+    //     {
+    //         state.chk1 = 1;
+    //         lv_obj_add_state(objects.ui_cheakbox_mouse_keyboard_left, LV_STATE_CHECKED); /* 让复选框处于勾选 */
+    //     }
+    //     else
+    //     {
+    //         state.chk1 = 0;
+    //         lv_obj_clear_state(objects.ui_cheakbox_mouse_keyboard_left, LV_STATE_CHECKED); // 取消勾选
+    //     }
+    //     i = sf_table.readInt(4);
+    //     if (i)
+    //     {
+    //         state.chk2 = 1;
+    //         lv_obj_add_state(objects.ui_cheakbox_mouse_keyboard_right, LV_STATE_CHECKED); /* 让复选框处于勾选 */
+    //     }
+    //     else
+    //     {
+    //         state.chk2 = 0;
+    //         lv_obj_clear_state(objects.ui_cheakbox_mouse_keyboard_right, LV_STATE_CHECKED); // 取消勾选
+    //     }
+    // #endif
 }
 
 // 循环 1mstask
 void screen_script_mouse_keyboard_loop()
 {
-    static uint32_t time_x;
-    if (state.btn5)
-    {
-        if (state.time != 0)
-        {
-            if ((uint32_t)(millis() - time_x) >= state.time)
-            {
-                time_x = millis();
-                Serial.printf("节拍器时间为%d\n", state.time);
-                if (Keyboard.isConnected())
-                {
-                    if (state.chk1)
-                    {
-                        Mouse.click(MOUSE_LEFT); // 左键
-                    }
-                    if (state.chk2)
-                    {
-                        Mouse.click(MOUSE_RIGHT); // 右键
-                    }
-                    if (state.key != "")
-                    {
-                        Keyboard.print(state.key); // 按键
-                    }
-                }
-            }
-        }
-    }
+    // static uint32_t time_x;
+    // if (state.btn5)
+    // {
+    //     if (state.time != 0)
+    //     {
+    //         if ((uint32_t)(millis() - time_x) >= state.time)
+    //         {
+    //             time_x = millis();
+    //             Serial.printf("节拍器时间为%d\n", state.time);
+    //             if (Keyboard.isConnected())
+    //             {
+    //                 if (state.chk1)
+    //                 {
+    //                     Mouse.click(MOUSE_LEFT); // 左键
+    //                 }
+    //                 if (state.chk2)
+    //                 {
+    //                     Mouse.click(MOUSE_RIGHT); // 右键
+    //                 }
+    //                 if (state.key != "")
+    //                 {
+    //                     Keyboard.print(state.key); // 按键
+    //                 }
+    //             }
+    //         }
+    //     }
+    // }
 
-    // 按键被按下后持续触发1秒
-    static uint32_t time_1000;
-    static uint8_t stt;
-    if (state.btn1 == 1 || state.btn2 == 1 || state.btn3 == 1 || state.btn4 == 1)
-    {
-        stt = 1;
-        time_1000 = millis();
-        // Serial.printf("按键被触发");
-    }
+    // // 按键被按下后持续触发1秒
+    // static uint32_t time_1000;
+    // static uint8_t stt;
+    // if (state.btn1 == 1 || state.btn2 == 1 || state.btn3 == 1 || state.btn4 == 1)
+    // {
+    //     stt = 1;
+    //     time_1000 = millis();
+    //     // Serial.printf("按键被触发");
+    // }
 
-    if (stt)
-    {
-        if ((uint32_t)(millis() - time_1000) >= 500)
-        {
-            time_1000 = millis();
-            stt = 0;
-            Serial.printf("时间归零");
-        }
-        screen_script_mouse_keyboard_move_mose(0);
-    }
+    // if (stt)
+    // {
+    //     if ((uint32_t)(millis() - time_1000) >= 500)
+    //     {
+    //         time_1000 = millis();
+    //         stt = 0;
+    //         Serial.printf("时间归零");
+    //     }
+    //     screen_script_mouse_keyboard_move_mose(0);
+    // }
 
-    // 一段时间后保存数据到Flash
-    static uint32_t time_savedata;
-    if (isSaveData)
-    {
-        if ((uint32_t)(millis() - time_savedata) >= SAVE_DATA_TIME)
-        {
-            isSaveData = 0;
-            // __Save_data_flash(); // 修改数据，准备保存
-            // sf_table.save();     // 保存数据到Flash
-            // Serial.println("保存数据到Flash");
-        }
-    }
-    else
-    {
-        time_savedata = millis();
-    }
+    // // 一段时间后保存数据到Flash
+    // static uint32_t time_savedata;
+    // if (isSaveData)
+    // {
+    //     if ((uint32_t)(millis() - time_savedata) >= SAVE_DATA_TIME)
+    //     {
+    //         isSaveData = 0;
+    //         // __Save_data_flash(); // 修改数据，准备保存
+    //         // sf_table.save();     // 保存数据到Flash
+    //         // Serial.println("保存数据到Flash");
+    //     }
+    // }
+    // else
+    // {
+    //     time_savedata = millis();
+    // }
 }

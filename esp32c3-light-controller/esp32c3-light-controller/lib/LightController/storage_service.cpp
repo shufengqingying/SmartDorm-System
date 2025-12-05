@@ -322,7 +322,7 @@ void storage_setup(void)
     }
     else
     {
-        Serial.println("[存储服务] 初始化完成，但事件组未创建");
+        // Serial.println("[存储服务] 初始化完成，但事件组未创建");
     }
 }
 

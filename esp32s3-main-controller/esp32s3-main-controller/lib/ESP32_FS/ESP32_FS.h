@@ -4,6 +4,8 @@
 #include "FS.h"
 #include "FFat.h"
 
+// 这些接口修改自arduino ESP32库示例
+
 // 查询目录
 void listDir(fs::FS &fs, const char *dirname, uint8_t levels);
 // 读取文件,重写为返回字符串

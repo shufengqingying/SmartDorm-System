@@ -296,26 +296,45 @@ void sf_parse_Data_Read()
 }
 #endif
 
-
-
 // 外设初始化
 void peripheral_setup()
 {
+  Serial.println("[外设服务] 开始初始化...");
 
-    //==--==--==|疏风的库函数初始化|==--==--//
+  // 等待存储初始化完成事件
+  if (system_events != NULL)
+  {
+    EventBits_t bits = xEventGroupWaitBits(
+        system_events,
+        EVENT_STORAGE_INIT_DONE,
+        pdFALSE,        // 不清除事件位
+        pdTRUE,         // 等待所有指定位置位
+        portMAX_DELAY); // 无限期等待
+
+    if (bits & EVENT_STORAGE_INIT_DONE)
+    {
+      Serial.println("[外设服务] 存储系统已就绪，开始初始化传感器...");
+    }
+  }
+  else
+  {
+    Serial.println("[外设服务] 事件组未创建，直接初始化...");
+    // 原有的传感器初始化代码
+  }
+
+  //==--==--==|疏风的库函数初始化|==--==--//
   sf_parse.begin(sf_parse_Data_Read, sf_parse_Callback, true); // 传入获取数据的回调函数和数据接收完成的回调函数
   sf_table.begin();
-
 
   delay(100); // 等待屏幕稳定
   pinMode(21, OUTPUT);
   digitalWrite(21, HIGH); // 打开背光
+
+  Serial.println("[外设服务] 初始化完成");
 }
 
 // 外设更新处理
 void peripheral_update()
 {
   sf_parse.run(); // 监听和解析
-
-
 }
