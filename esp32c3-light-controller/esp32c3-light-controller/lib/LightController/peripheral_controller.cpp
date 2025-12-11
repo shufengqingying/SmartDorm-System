@@ -410,11 +410,11 @@ void handleVoiceCommand(VoiceAssistantCmd commandId, String commandSign)
         // 修改Flash储存的设置
         sf_table.write(STORAGE_BLINKER_ENABLE, enable);
         sf_table.save(); // 保存修改到Flash
+        Serial.printf("设置点灯科技开关: %s 正在重启\n", enable ? "开启" : "关闭");
 
-        // 这里可以根据需要添加实际的Blinker开关逻辑
-        // 例如：if (enable) { blinker_enable(); } else { blinker_disable(); }
-
-        Serial.printf("设置点灯科技开关: %s\n", enable ? "开启" : "关闭");
+        delay(100);
+        // 重启
+        ESP.restart();
       }
       else
       {
@@ -547,17 +547,17 @@ void sf_parse_Callback(uint16_t commandId, String commandSign)
 void sf_parse_Data_Read()
 {
   // 检测默认的硬件串口Serial
-  // static uint32_t time;
-  // static String data_rcive;
-  // static uint8_t rc_state = false;
+  static uint32_t time;
+  static String data_rcive;
+  static uint8_t rc_state = false;
   if (Serial.available() > 0)
   {
     uint8_t i = Serial.read();
     sf_parse.get(i); // 传入信息，开始识别
 
-    // rc_state = true;       // 表示开始接收信息
-    // time = millis();       // 更新时间戳
-    // data_rcive += (char)i; //
+    rc_state = true;       // 表示开始接收信息
+    time = millis();       // 更新时间戳
+    data_rcive += (char)i; //
   }
 
   if (Serial1.available() > 0)
@@ -578,20 +578,20 @@ void sf_parse_Data_Read()
   }
 
   //==--==|处理空闲接收|==--==//
-  // if (rc_state)
-  // {
-  //   // 10ms空闲后结算串口数据
-  //   if ((uint32_t)(millis() - time) >= 10)
-  //   {
-  //     rc_state = false; // 接收完成
-  //     Serial.println(data_rcive);
-  //     data_rcive = ""; // 清空,准备下一次接收
-  //   }
-  // }
-  // else
-  // {
-  //   time = millis();
-  // }
+  if (rc_state)
+  {
+    // 10ms空闲后结算串口数据
+    if ((uint32_t)(millis() - time) >= 10)
+    {
+      rc_state = false; // 接收完成
+      Serial.println(data_rcive);
+      data_rcive = ""; // 清空,准备下一次接收
+    }
+  }
+  else
+  {
+    time = millis();
+  }
 }
 
 //====================|传感器初始化调用|====================//
@@ -664,22 +664,22 @@ void read_sensor_data(void)
       status = sht40_get_temperature(&sensor_value);
       if (status == SENSOR_OK)
       {
-        Serial.printf("[SHT40] 温度: %.1f°C\n", sensor_value);
+        // Serial.printf("[SHT40] 温度: %.1f°C\n", sensor_value);
       }
       else
       {
-        Serial.printf("[SHT40] 获取温度失败: %d\n", status);
+        // Serial.printf("[SHT40] 获取温度失败: %d\n", status);
       }
 
       // 获取并打印湿度
       status = sht40_get_humidity(&sensor_value);
       if (status == SENSOR_OK)
       {
-        Serial.printf("[SHT40] 湿度: %.1f%%\n", sensor_value);
+        // Serial.printf("[SHT40] 湿度: %.1f%%\n", sensor_value);
       }
       else
       {
-        Serial.printf("[SHT40] 获取湿度失败: %d\n", status);
+        // Serial.printf("[SHT40] 获取湿度失败: %d\n", status);
       }
       break;
 
@@ -705,11 +705,11 @@ void read_sensor_data(void)
       status = bh1750_get_light_level(&sensor_value);
       if (status == SENSOR_OK)
       {
-        Serial.printf("[BH1750] 光照强度: %.0f lux\n", sensor_value);
+        // Serial.printf("[BH1750] 光照强度: %.0f lux\n", sensor_value);
       }
       else
       {
-        Serial.printf("[BH1750] 获取光照强度失败: %d\n", status);
+        // Serial.printf("[BH1750] 获取光照强度失败: %d\n", status);
       }
       break;
 
@@ -725,8 +725,6 @@ void read_sensor_data(void)
       Serial.printf("[BH1750] 未知错误: %d\n", status);
       break;
     }
-
-    Serial.println("---------------------------");
   }
 }
 
@@ -839,6 +837,8 @@ void voice_assistant_init()
   // 执行上电播报（使用默认音量5）
   if (g_voice_assistant_data.enable_power_on_announcement)
   {
+    // 等待800ms确保模块准备好接收指令
+    vTaskDelay(pdMS_TO_TICKS(800));
     Serial.println("[语音助手] 执行上电播报...");
     Serial1.print("FF"); // 上电播报指令
 

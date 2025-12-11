@@ -3,19 +3,21 @@
 
 #include <Arduino.h>
 
-#define BLINKER_ENABLE_DEFAULT 1 // 点灯科技默认状态：0=不启用
+#define BLINKER_ENABLE_DEFAULT 1 // 点灯科技功能默认使能标志：1=启用点灯科技，0=禁用点灯科技
+#define CONNECT_WIFI_DEFAULT 0   // WiFi连接功能默认使能标志：1=启用WiFi连接，0=禁用WiFi连接
+#define CONNECT_TO_AP_DEFAULT 1  // 主机AP连接模式默认值：1=连接主机AP热点，0=连接路由器WiFi
 
 // 事件组系统事件
 typedef enum
 {
-    EVENT_STORAGE_INIT_DONE = (1 << 0),     // 存储初始化完成
-    EVENT_NETWORK_CONNECTED = (1 << 1),     // WiFi网络初始化完成
-    EVENT_BLINKER_CONNECTED = (1 << 10),    // Blinker连接上了
-    EVENT_BLINKER_DISCONNECTED = (1 << 11), // Blinker断开连接
-    // EVENT_MQTT_READY = (1 << 2),        // MQTT服务就绪
-    // EVENT_SENSOR_DATA_READY = (1 << 3), // 传感器数据就绪
-    // EVENT_UI_INIT_DONE = (1 << 4),      // 用户界面初始化完成
-    // 可以继续添加，最多32个事件
+    EVENT_STORAGE_INIT_DONE = (1 << 0), // 存储服务模块初始化完成
+    EVENT_NETWORK_CONNECTED = (1 << 1), // WiFi网络服务模块初始化完成
+    EVENT_WIFI_ENABLED = (1 << 2),      // WiFi连接已启用
+    EVENT_WIFI_HOST_AP = (1 << 3),      // WiFi连接为主机AP网络
+
+    EVENT_BLINKER_CONNECTED = (1 << 10),    // Blinker服务器心跳建立
+    EVENT_BLINKER_DISCONNECTED = (1 << 11), // Blinker服务器心跳断开
+
     EVENT_MAX = (1 << 31) // 最大事件位（可选）
 } SystemEvent_t;
 
@@ -88,6 +90,9 @@ typedef enum
     // 点灯科技设置 (26-35)
     STORAGE_BLINKER_ENABLE = 26, // 是否启用点灯科技
 
+    // 网络相关设置 (36-39)
+    STORAGE_NETWORK_CONNECT_TO_AP = 36, // 是否连接主控模块的AP热点进行通讯
+    STORAGE_NETWORK_CONNECT_WIFI = 37,  // 是否连接WiFi
 } storage_address_t;
 
 /**

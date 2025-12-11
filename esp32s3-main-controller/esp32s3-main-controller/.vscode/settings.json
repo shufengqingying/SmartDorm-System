@@ -8,5 +8,6 @@
         "bsp_i2c.h": "c"
     },
     "idf.portWin": "COM3",
-    "cmake.sourceDirectory": "D:/ALLFiles/Desktop/SmartDorm-System/esp32s3-main-controller/esp32s3-main-controller/lib/Adafruit_BusIO"
+    "cmake.sourceDirectory": "D:/ALLFiles/Desktop/SmartDorm-System/esp32s3-main-controller/esp32s3-main-controller/lib/Adafruit_BusIO",
+    "git.ignoreLimitWarning": true
 }

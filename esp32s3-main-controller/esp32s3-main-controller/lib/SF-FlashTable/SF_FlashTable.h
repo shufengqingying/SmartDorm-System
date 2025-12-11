@@ -9,13 +9,18 @@
 // 格式化选项，只需要在第一次运行时开启  true和false
 #define FORMAT_SPIFFS_IF_FAILED false
 
+// 文件系统接口宏定义 这些接口定义在ESP32_FS.h中
+#define SFFLASH_WRITE_FILE(fs, path, data) writeFile(fs, (path).c_str(), (data).c_str())
+#define SFFLASH_READ_FILE(fs, path) readFile(fs, (path).c_str())
+#define SFFLASH_RENAME_FILE(fs, src, dst) renameFile(fs, (src).c_str(), (dst).c_str())
+#define SFFLASH_DELETE_FILE(fs, path) deleteFile(fs, (path).c_str())
+
 class SFFlashTable
 {
 
 private:                                                      // 私有
     String fine_head_TipText = "System Configuration File\n"; // 新建文件时插入头部的提示词，用于校验文件是否损坏
-    String BufferData[flash_table_tabuffer_long + 1];                       // 用于储存临时数据，作为程序和csv文件之间的缓冲区,其中0为用于储存校验信息
-
+    String BufferData[flash_table_tabuffer_long + 1];         // 用于储存临时数据，作为程序和csv文件之间的缓冲区,其中0为用于储存校验信息
 public:
     String csv_document_root = "/";                      // 文件系统根目录
     String csv_filename_data = "/SF_data.csv";           // 数据文件
@@ -60,6 +65,13 @@ extern SFFlashTable sf_table;
     重新命名库.单独分离并且重构了数据接口,使用FFat示例的接口,更方便管理
     2025-8-26
     修改了指令表，增加了独立指令函数,修改对象为sf_table
+    2025-8-27
+    增加了两条指令,可以保存数据到文件,并且从Flash刷新数据到本地
+    2025-12-2
+    添加事件枚举，更改了两个库的控制字符为D和S
+    2025-12-3
+    添加事件枚举，更改了控制语句的名称
+
 
     B站主页链接：【疏风轻影的个人空间-哔哩哔哩】 https://b23.tv/c9Fy7Dj 按住Ctrl+单击打开
     QQ群：疏风的嵌入式交流群【378338535】 答案：疏风

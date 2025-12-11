@@ -151,6 +151,7 @@ void SFFlashTable::creat_file()
     }
     // 向文件系统写入初始信息
     writeFileString(csv_filename_data.c_str(), data.c_str());
+
     Serial.println("SFFlashTable -> data file creat success");
 }
 
@@ -250,7 +251,6 @@ uint8_t SFFlashTable::write(uint16_t number, String data)
         BufferData[number] = data;
         Serial.print("替换后的字符为:");
         Serial.println(BufferData[number]);
-
     }
     else
     {
@@ -298,15 +298,15 @@ uint8_t SFFlashTable::write(uint16_t number, int data)
 
 void SFFlashTable::format()
 {
-    Serial.println("正在格式化 SPIFFS...");
-    if (FFat.format())
-    {
-        Serial.println("SPIFFS格式化成功！");
-    }
-    else
-    {
-        Serial.println("SPIFFS格式化失败！");
-    }
+    // Serial.println("正在格式化 SPIFFS...");
+    // if (FFat.format())
+    // {
+    //     Serial.println("SPIFFS格式化成功！");
+    // }
+    // else
+    // {
+    //     Serial.println("SPIFFS格式化失败！");
+    // }
 }
 
 void SFFlashTable::save()
@@ -363,20 +363,20 @@ void SFFlashTable::save()
 
 void SFFlashTable::writeFileString(String path, String message)
 {
-    writeFile(FFat, path.c_str(), message.c_str());
+    SFFLASH_WRITE_FILE(FFat, path, message);
 }
 
 String SFFlashTable::readFileString(String path)
 {
-    return readFile(FFat, path.c_str());
+    return SFFLASH_READ_FILE(FFat, path);
 }
 
 void SFFlashTable::renameFileString(String path1, String path2)
 {
-    renameFile(FFat, path1.c_str(), path2.c_str());
+    SFFLASH_RENAME_FILE(FFat, path1, path2);
 }
 
 void SFFlashTable::deleteFileString(String path)
 {
-    deleteFile(FFat, path.c_str());
+    SFFLASH_DELETE_FILE(FFat, path);
 }

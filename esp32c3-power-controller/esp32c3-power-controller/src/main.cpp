@@ -18,8 +18,8 @@
 #include "SF_HeartLink.h" //网络心跳管理库
 #include "SF_UDP_ESP32.h" //UDP通讯库
 
-#define DEFAULT_PIN_STATE LOW // 开机默认引脚电平
-#define PWM_MAX_VALUE 1023    // PWM最大值限制
+#define DEFAULT_PIN_STATE 1023 // 开机默认引脚电平
+#define PWM_MAX_VALUE 1023     // PWM最大值限制
 
 //====================|WiFi网络设置|====================//
 

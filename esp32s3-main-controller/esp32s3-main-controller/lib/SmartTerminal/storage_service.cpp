@@ -1,17 +1,10 @@
 #include "smart_terminal.h"
+
 #include "SF_FlashTable.h"
 #include "SF_Parsing.h"
 
 /* 灯控模块数据储存位置表 需要在头文件同步添加
-语音模块设置数据 1-10
-1    是否执行上电播报 值: 1 0
-2    语音助手音量     值: 1-7
 
-外设模块设置数据 11-25
-11   是否翻转舵机开关时的控制方向 值: 0 1
-
-点灯科技设置  26-35
-26   是否启用点灯科技
 
 其他数据...
 */
@@ -283,8 +276,7 @@ bool ffat_begin()
         // 重启系统，让格式化生效
         ESP.restart();
 
-        // ESP.restart()不会返回，这里只是为了让编译器满意
-        return false;
+        return false; // 不加这句会报错
     }
     else
     {
@@ -303,12 +295,15 @@ void storage_setup(void)
 {
     Serial.println("[存储服务] 开始初始化...");
 
-    // 1. 初始化FFat文件系统
+    // 初始化FFat文件系统
     if (!ffat_begin())
     {
         Serial.println("[存储服务] 文件系统初始化失败！");
     }
-    Serial.println("[存储服务] 文件系统初始化完成");
+    else
+    {
+        Serial.println("[存储服务] 文件系统初始化完成");
+    }
 
     // 初始化SF_FlashTable数据表格
     Serial.println("[存储服务] 正在初始化数据表格...");
@@ -322,7 +317,7 @@ void storage_setup(void)
     }
     else
     {
-        Serial.println("[存储服务] 初始化完成，但事件组未创建");
+        // Serial.println("[存储服务] 初始化完成，但事件组未创建");
     }
 }
 

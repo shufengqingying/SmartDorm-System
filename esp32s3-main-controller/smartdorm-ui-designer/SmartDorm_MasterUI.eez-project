@@ -12959,9 +12959,9 @@
                 {
                   "objID": "5c00c7bb-bc53-42ef-aa4d-545fac82e557",
                   "type": "LVGLSwitchWidget",
-                  "left": 24,
+                  "left": 39,
                   "top": 35,
-                  "width": 79,
+                  "width": 55,
                   "height": 26,
                   "customInputs": [],
                   "customOutputs": [],
@@ -13039,7 +13039,7 @@
                   "MAIN": {
                     "DEFAULT": {
                       "bg_color": "#d8fed5",
-                      "bg_opa": 255,
+                      "bg_opa": 220,
                       "radius": 7
                     }
                   }
@@ -13197,7 +13197,7 @@
                   "MAIN": {
                     "DEFAULT": {
                       "bg_color": "#effad7",
-                      "bg_opa": 255,
+                      "bg_opa": 220,
                       "radius": 7
                     }
                   }
@@ -13590,7 +13590,7 @@
                 "definition": {
                   "MAIN": {
                     "DEFAULT": {
-                      "bg_opa": 255,
+                      "bg_opa": 220,
                       "radius": 7,
                       "shadow_opa": 0,
                       "border_opa": 0,
@@ -13981,7 +13981,7 @@
                   "MAIN": {
                     "DEFAULT": {
                       "bg_color": "#caf3ff",
-                      "bg_opa": 255,
+                      "bg_opa": 220,
                       "radius": 7,
                       "border_opa": 0
                     }
@@ -14199,7 +14199,8 @@
                     "DEFAULT": {
                       "radius": 7,
                       "border_opa": 0,
-                      "bg_color": "#dafff2"
+                      "bg_color": "#dafff2",
+                      "bg_opa": 220
                     }
                   }
                 }
@@ -14278,7 +14279,14 @@
           "disabledStateType": "literal",
           "states": "",
           "localStyles": {
-            "objID": "d6e58c13-c679-43f3-d2cc-b1542f4253f9"
+            "objID": "d6e58c13-c679-43f3-d2cc-b1542f4253f9",
+            "definition": {
+              "MAIN": {
+                "DEFAULT": {
+                  "bg_img_src": "bg_yunyun"
+                }
+              }
+            }
           },
           "groupIndex": 0
         },

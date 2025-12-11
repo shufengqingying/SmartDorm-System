@@ -35,6 +35,36 @@ WiFiMulti wifiMulti; // WiFiMulti对象，用于管理多个WiFi连接
 uint8_t broadcastAddr[] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF}; // 广播地址
 //====================|网络心跳管理设置|====================//
 
+/**
+ * 将MAC地址字符串转换为字节数组
+ * @param macStr MAC地址字符串，格式如 "A1:B2:C3:D4:E5:F6"
+ * @param macBytes 输出：字节数组（6字节）
+ * @return 转换成功返回true，失败返回false
+ */
+bool parseMacString(const String &macStr, uint8_t *macBytes)
+{
+  if (macStr.length() != 17)
+    return false; // "XX:XX:XX:XX:XX:XX" 格式
+
+  const char *str = macStr.c_str();
+  int values[6];
+
+  if (sscanf(str, "%x:%x:%x:%x:%x:%x",
+             &values[0], &values[1], &values[2],
+             &values[3], &values[4], &values[5]) == 6)
+  {
+    for (int i = 0; i < 6; i++)
+    {
+      if (values[i] > 0xFF)
+        return false;
+      macBytes[i] = (uint8_t)values[i];
+    }
+    return true;
+  }
+
+  return false;
+}
+
 // 数据传输回调函数，用于发送心跳包和数据包
 // 当库自动发送心跳包时，type为"ALL_DEVICES"，此时需要实现广播发送，不需要广播时可以删除并且忽略
 // 当用户调用sendToDeviceType发送数据时，type为设备类型字符串，此时可能被多次调用（同一类型多个设备）
@@ -51,6 +81,9 @@ SF_HeartLink_Error onTransmit(String data, int16_t number, String type, IPAddres
     if (number == 100)
     {
       sf_udp.sendData(localPort, data.c_str(), TCPIP_ADAPTER_IF_AP);
+      vTaskDelay(50);
+      esp_now_send(broadcastAddr, (uint8_t *)"Im_host_box", strlen("Im_host_box"));
+
       Serial.printf("强制广播数据包:->数据:%s, 设备类型:%s, 目标IP:%s, 目标MAC:%s\r\n", data.c_str(), type.c_str(), ip.toString().c_str(), mac.c_str());
       return SF_HEARTLINK_ERROR_SEND_SUCCESS;
     }
@@ -90,6 +123,10 @@ SF_HeartLink_Error onTransmit(String data, int16_t number, String type, IPAddres
     if (!is_sent_success)
     {
       sf_udp.sendData(localPort, "Im_host_box", TCPIP_ADAPTER_IF_AP);
+      vTaskDelay(50);
+      // 发送ESPNOW广播
+      esp_now_send(broadcastAddr, (uint8_t *)"Im_host_box", strlen("Im_host_box"));
+
       Serial.printf("广播数据包:->数据:%s, 设备类型:%s, 目标IP:%s, 目标MAC:%s\r\n", data.c_str(), type.c_str(), ip.toString().c_str(), mac.c_str());
     }
 
@@ -100,10 +137,62 @@ SF_HeartLink_Error onTransmit(String data, int16_t number, String type, IPAddres
   // 其他情况直接向指定IP和MAC地址发送数据包,对于向多个同类型设备发送信息，回调函数会无延时调用多次，请自行处理发送间隔
   else
   {
-    sf_udp.sendData(localPort, data.c_str(), TCPIP_ADAPTER_IF_AP, ip.toString());
-    Serial.printf("发送数据包->数据:%s, 设备类型:%s, 目标IP:%s, 目标MAC:%s\r\n", data.c_str(), type.c_str(), ip.toString().c_str(), mac.c_str());
+    // 检查IP地址是否为0.0.0.0
+    if (ip != IPAddress(0, 0, 0, 0))
+    {
+      // IP不为0.0.0.0，通过UDP发送数据
+      sf_udp.sendData(localPort, data.c_str(), TCPIP_ADAPTER_IF_AP, ip.toString());
+      Serial.printf("UDP发送->数据:%s, 设备类型:%s, 目标IP:%s, 目标MAC:%s\r\n",
+                    data.c_str(), type.c_str(), ip.toString().c_str(), mac.c_str());
 
-    vTaskDelay(pdMS_TO_TICKS(50));          // 避免发送过快导致数据包丢失
+      vTaskDelay(pdMS_TO_TICKS(50)); // 避免发送过快导致数据包丢失
+      return SF_HEARTLINK_ERROR_SEND_SUCCESS;
+    }
+    else
+    {
+      //   // IP为0.0.0.0，检查MAC地址是否为"0"
+      //   if (mac != "0")
+      //   {
+      //     // MAC不为"0"，通过ESP-NOW发送数据
+      //     // 首先将MAC字符串转换为uint8_t数组
+      //     uint8_t macBytes[6];
+      //     if (parseMacString(mac, macBytes))
+      //     {
+      //       // 调用ESP-NOW发送函数
+      //       esp_err_t result = esp_now_send(macBytes, (uint8_t *)data.c_str(), data.length());
+
+      //       if (result == ESP_OK)
+      //       {
+      //         Serial.printf("ESP-NOW发送成功->数据:%s, 设备类型:%s, 目标MAC:%s\r\n",
+      //                       data.c_str(), type.c_str(), mac.c_str());
+
+      //         vTaskDelay(pdMS_TO_TICKS(50)); // 避免发送过快导致数据包丢失
+      //         return SF_HEARTLINK_ERROR_SEND_SUCCESS;
+      //       }
+      //       else
+      //       {
+      //         Serial.printf("ESP-NOW发送失败->数据:%s, 设备类型:%s, 目标MAC:%s, 错误码:%d\r\n",
+      //                       data.c_str(), type.c_str(), mac.c_str(), result);
+      //         return SF_HEARTLINK_ERROR_SEND_FAIL;
+      //       }
+      //     }
+      //     else
+      //     {
+      //       // MAC地址解析失败
+      //       Serial.printf("MAC地址解析失败->数据:%s, 设备类型:%s, 目标MAC:%s\r\n",
+      //                     data.c_str(), type.c_str(), mac.c_str());
+      //       return SF_HEARTLINK_ERROR_SEND_FAIL;
+      //     }
+      //   }
+      //   else
+      //   {
+      //     // IP为0.0.0.0且MAC为"0"，什么都不做
+      //     Serial.printf("跳过发送->数据:%s, 设备类型:%s, IP为0.0.0.0且MAC为0\r\n",
+      //                   data.c_str(), type.c_str());
+      //     // 返回一个特殊的成功状态，表示已处理但未实际发送
+      //     return SF_HEARTLINK_ERROR_NONE;
+      //   }
+    }
     return SF_HEARTLINK_ERROR_SEND_SUCCESS; // 或者SF_HEARTLINK_ERROR_SEND_FAIL
   }
 
@@ -274,21 +363,18 @@ void OnDataSent(const uint8_t *mac_addr, esp_now_send_status_t status)
   }
   Serial.println();
 }
-
 // 接收回调函数
 void OnDataRecv(const esp_now_recv_info_t *recv_info, const uint8_t *data, int data_len)
 {
-
   // 发送方MAC地址
   const uint8_t *src_mac = recv_info->src_addr;
-
   // 目标MAC地址
   const uint8_t *des_mac = recv_info->des_addr;
 
   // 判断是否是广播消息
   bool is_broadcast = memcmp(des_mac, broadcastAddr, 6) == 0;
 
-  Serial.print("ESP-NOW收到数据，来自MAC: ");
+  Serial.print("ESP-NOW收到数据,来自MAC: ");
   for (int i = 0; i < 6; i++)
   {
     Serial.printf("%02X", src_mac[i]);
@@ -296,7 +382,7 @@ void OnDataRecv(const esp_now_recv_info_t *recv_info, const uint8_t *data, int d
       Serial.print(":");
   }
 
-  Serial.print("，目标MAC: ");
+  Serial.print(",目标MAC: ");
   for (int i = 0; i < 6; i++)
   {
     Serial.printf("%02X", des_mac[i]);
@@ -306,29 +392,120 @@ void OnDataRecv(const esp_now_recv_info_t *recv_info, const uint8_t *data, int d
 
   Serial.print(is_broadcast ? " (广播)" : " (单播)");
 
-  // 从 recv_info 中提取 MAC 地址
-  const uint8_t *mac_addr = recv_info->src_addr;
-
-  Serial.print("ESP-NOW收到数据，来自MAC: ");
-  for (int i = 0; i < 6; i++)
-  {
-    Serial.printf("%02X", mac_addr[i]);
-    if (i < 5)
-      Serial.print(":");
-  }
   Serial.print("，数据长度: ");
   Serial.print(data_len);
   Serial.print("，内容: ");
   Serial.write(data, data_len);
-  Serial.println();
+  Serial.print('\n');
 
-  // 使用String构造函数直接转换，避免内存碎片
-  String receivedData = String((const char *)data, data_len);
+  // 将数据转换为String
+  String receivedDataStr = String((const char *)data, data_len);
 
-  // 目前只有户外模块可以发送来信息，直接解析即可
-  parseSensorDataAndSendToQueue(receivedData);
+  // 如果是广播消息，直接进行数据解析
+  if (is_broadcast)
+  {
+    Serial.println("收到广播消息，进行数据解析");
+    parseSensorDataAndSendToQueue(receivedDataStr);
+    return; // 广播消息只做数据解析，不处理心跳
+  }
 
-  // 这里可以添加其他数据处理逻辑
+  // 单播消息处理（心跳消息或传感器数据）
+
+  // 将MAC地址格式化为字符串 (如: "A1:B2:C3:D4:E5:F6")
+  char macStr[18]; // MAC地址字符串长度：6*2 + 5个冒号 + 1个终止符 = 18
+  snprintf(macStr, sizeof(macStr), "%02X:%02X:%02X:%02X:%02X:%02X",
+           src_mac[0], src_mac[1], src_mac[2], src_mac[3], src_mac[4], src_mac[5]);
+  String senderMacAddress = String(macStr);
+
+  // 创建固定IP地址 0.0.0.0（用于心跳列表）
+  IPAddress senderIpAddress(0, 0, 0, 0);
+
+  // 当从机传来心跳请求时，调用心跳库的inspectDevice函数添加或更新设备列表
+  SF_HeartLink_Error err = SF_HEARTLINK_ERROR_NONE; // 初始化错误码
+
+  // 判断是否是心跳消息
+  if (receivedDataStr == "serial_port_device")
+  {
+    err = heartLink.inspectDevice(receivedDataStr, senderIpAddress, senderMacAddress);
+    Serial.printf("发现无线串口模块，MAC:%s\r\n", senderMacAddress.c_str());
+  }
+  else if (receivedDataStr == "light_box")
+  {
+    err = heartLink.inspectDevice(receivedDataStr, senderIpAddress, senderMacAddress);
+    Serial.printf("发现单路灯光控制模块，MAC:%s\r\n", senderMacAddress.c_str());
+    err = heartLink.inspectDevice(receivedDataStr, senderIpAddress, senderMacAddress);
+    Serial.printf("发现单路灯光控制模块，MAC:%s\r\n", senderMacAddress.c_str());
+
+    // 直接使用src_mac指针，不需要解析字符串
+    // 检查是否已经存在这个对等设备
+    if (!esp_now_is_peer_exist(src_mac))
+    {
+      // 新建临时对等设备信息
+      esp_now_peer_info_t tempPeerInfo = {};
+      memcpy(tempPeerInfo.peer_addr, src_mac, 6);
+      tempPeerInfo.channel = 0; // 使用当前信道
+      tempPeerInfo.encrypt = false;
+
+      // 尝试添加对等设备
+      esp_err_t result = esp_now_add_peer(&tempPeerInfo);
+      if (result == ESP_OK)
+      {
+        Serial.printf("[ESPNOW] 已添加对等设备: %s\n", senderMacAddress.c_str());
+      }
+      else if (result == ESP_ERR_ESPNOW_EXIST)
+      {
+        Serial.printf("[ESPNOW] 对等设备已存在: %s\n", senderMacAddress.c_str());
+      }
+      else
+      {
+        Serial.printf("[ESPNOW] 添加对等设备失败: %s, 错误码: 0x%x\n", senderMacAddress.c_str(), result);
+      }
+    }
+    else
+    {
+      Serial.printf("[ESPNOW] 对等设备已存在，无需重复添加: %s\n", senderMacAddress.c_str());
+    }
+  }
+  else if (receivedDataStr == "quad_power_box")
+  {
+    err = heartLink.inspectDevice(receivedDataStr, senderIpAddress, senderMacAddress);
+    Serial.printf("发现四路开关模块，MAC:%s\r\n", senderMacAddress.c_str());
+  }
+  else if (receivedDataStr == "outdoor_sensor_box")
+  {
+    err = heartLink.inspectDevice(receivedDataStr, senderIpAddress, senderMacAddress);
+    Serial.printf("发现户外传感器模块，MAC:%s\r\n", senderMacAddress.c_str());
+  }
+  else
+  {
+    // 如果不是心跳消息，调用JSON解析函数
+    // 解析传感器信息（单播的传感器数据）
+    Serial.println("收到单播传感器数据，进行解析");
+    parseSensorDataAndSendToQueue(receivedDataStr);
+    return; // 如果不是心跳消息，直接返回，不执行下面的错误处理
+  }
+
+  // 心跳错误码处理打印（仅当是心跳消息时才执行）
+  if (err == SF_HEARTLINK_ERROR_NEW_DEVICE_ADDED)
+  {
+    Serial.print("新设备已添加到心跳列表,");
+    Serial.printf("设备类型:%s,IP:%s,Mac:%s\r\n",
+                  receivedDataStr.c_str(),
+                  "0.0.0.0",
+                  senderMacAddress.c_str());
+  }
+  else if (err == SF_HEARTLINK_ERROR_NONE)
+  {
+    Serial.print("设备心跳已更新,");
+    Serial.printf("设备类型:%s,IP:%s,Mac:%s\r\n",
+                  receivedDataStr.c_str(),
+                  "0.0.0.0",
+                  senderMacAddress.c_str());
+  }
+  else if (err == SF_HEARTLINK_ERROR_DEVICE_LIST_FULL)
+  {
+    Serial.println("心跳列表已满,无法添加新活跃设备,请等待其他设备超时或在头文件新增HeartLinkNumber宏定义的数量");
+  }
 }
 
 void network_setup()
@@ -457,16 +634,16 @@ void network_setup()
     Serial.println("STA模式: 未连接");
   }
 
-      // 初始化完成，设置事件标志
-    if (system_events != NULL)
-    {
-        xEventGroupSetBits(system_events, EVENT_NETWORK_CONNECTED);
-        Serial.println("[WiFi网络服务] 初始化完成，已通知系统");
-    }
-    else
-    {
-        Serial.println("[WiFi网络服务] 初始化完成，但事件组未创建");
-    }
+  // 初始化完成，设置事件标志
+  if (system_events != NULL)
+  {
+    xEventGroupSetBits(system_events, EVENT_NETWORK_CONNECTED);
+    Serial.println("[WiFi网络服务] 初始化完成，已通知系统");
+  }
+  else
+  {
+    Serial.println("[WiFi网络服务] 初始化完成，但事件组未创建");
+  }
 }
 
 void network_update()
@@ -498,7 +675,7 @@ void network_update()
     // 把这个也放这里吧
     if (wifiMulti.run() != WL_CONNECTED)
     {
-      Serial.println("WiFi not connected!");
+      // Serial.println("WiFi not connected!");
     }
   }
 }

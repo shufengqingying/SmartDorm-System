@@ -254,10 +254,10 @@ void lv_event_cb_screen_script_mouse_keyboard_text_area_2(lv_event_t *e)
 // 写入要修改的数据
 void __Save_data_flash()
 {
-    sf_table.write(1, state.time); // time
-    sf_table.write(2, state.key);  // key
-    sf_table.write(3, state.chk1); // 左键
-    sf_table.write(4, state.chk2); // 右键
+    // sf_table.write(1, state.time); // time
+    // sf_table.write(2, state.key);  // key
+    // sf_table.write(3, state.chk1); // 左键
+    // sf_table.write(4, state.chk2); // 右键
 }
 // 初始化
 void screen_script_mouse_keyboard_init()

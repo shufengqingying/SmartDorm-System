@@ -8,6 +8,10 @@
 #include "SF_Parsing.h"
 #include "peripheral_manager.h" // 外设控制头文件
 
+/*
+    注：由于点灯科技特殊的库文件架构，所有东西都得在单一文件内使用
+    所以只能单独连接和管理WiFi，而不能集中到 network.cpp 文件内
+*/
 char auth[] = "d46059c12697";
 
 // const char *ssid_ = "CMCC-ttzT";
@@ -629,6 +633,7 @@ void blinker_setup()
 }
 
 uint32_t time_data = 0;
+// 10ms
 void blinker_update()
 {
     // 定时上传传感器

@@ -55,7 +55,7 @@ void storage_handler(void *parameter)
     while (1)
     {
         storage_update();
-        vTaskDelay(pdMS_TO_TICKS(100)); // 100ms更新周期
+        vTaskDelay(pdMS_TO_TICKS(100)); 
     }
 }
 
@@ -66,7 +66,7 @@ void peripheral_handler(void *parameter)
     while (1)
     {
         peripheral_update();
-        vTaskDelay(pdMS_TO_TICKS(5)); // 10ms更新周期
+        vTaskDelay(pdMS_TO_TICKS(5)); 
     }
 }
 

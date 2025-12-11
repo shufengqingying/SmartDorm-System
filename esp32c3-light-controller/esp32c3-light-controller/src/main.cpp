@@ -28,6 +28,6 @@ void setup()
 
 void loop()
 {
-  vTaskDelay(pdMS_TO_TICKS(30000)); // 延时30秒
+  vTaskDelay(pdMS_TO_TICKS(60000)); // 延时60秒
   light_controller_update();        // 打印系统任务栈最高水位信息
 }

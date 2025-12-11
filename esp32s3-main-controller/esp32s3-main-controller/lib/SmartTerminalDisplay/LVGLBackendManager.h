@@ -16,11 +16,11 @@
 #include <Arduino_JSON.h>
 
 //=-=|疏风的工具链|=-=//
-#include "SF_Parsing.h"    //数据解析库
-#include "SF_UDP_ESP32.h"  //UDP通讯库
-#include "SF_HeartLink.h"  //网络心跳管理库
-#include "ESP32_FS.h"      //文件系统操作
-#include "SF_FlashTable.h" //Flash表格操作
+#include "SF_Parsing.h"   //数据解析库
+#include "SF_UDP_ESP32.h" //UDP通讯库
+#include "SF_HeartLink.h" //网络心跳管理库
+// #include "ESP32_FS.h"     //文件系统操作
+// #include "SF_FlashTable.h" //Flash表格操作
 
 #define SAVE_DATA_TIME 10000 // 保存数据到Flash的间隔时间(毫秒)
 

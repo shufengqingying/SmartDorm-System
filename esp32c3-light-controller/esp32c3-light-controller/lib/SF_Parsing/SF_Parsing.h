@@ -2,7 +2,7 @@
 #define SF_Parsing_H_
 #include <arduino.h>
 
-#define DataNumber 50            // 数据缓冲区的长度，每一位只能储存一种数据
+#define DataNumber 100            // 数据缓冲区的长度，每一位只能储存一种数据
 #define interrupt_time_set 10    // 定义中断的无响应跳出时间，单位ms
 #define Text_Maximum_Length 100  // 定义接收的字符串最大长度
 #define Number_Maximum_Length 10 // 定义接收的数值数据最大长度
