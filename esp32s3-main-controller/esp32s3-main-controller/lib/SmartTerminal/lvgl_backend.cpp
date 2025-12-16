@@ -1,5 +1,4 @@
 #include "smart_terminal.h" // 智能终端头文件
-
 #include "LVGLBackendManager.h"
 
 // 用于向智能宿舍管理系统页面传递传感器数据
@@ -361,9 +360,11 @@ void lvgl_init()
 }
 #endif
 
-void lvgl_backend_setup()
+void lvgl_backend_init()
 {
     Serial.println("[LVGL服务] 开始初始化...");
+
+    // ==========|初始化准备|=========
 
     // 等待存储初始化完成事件
     if (system_events != NULL)
@@ -385,23 +386,27 @@ void lvgl_backend_setup()
         // Serial.println("[LVGL服务] 事件组未创建，直接初始化...");
     }
 
-    lvgl_init(); // 初始化LVGL
+    // ==========|初始化开始|=========
 
-    //=-=|触摸屏初始化|=-=//
-    // Wire.end();
+    // LVGL初始化
+    lvgl_init();
+
+    // 触摸屏初始化
     bbct.init(TOUCH_SDA, TOUCH_SCL, TOUCH_RST, TOUCH_INT);
 
-    screen_main_init();                  // 主页
-    uart_screen_init();                  // 串口助手
-    screen_animation_test_init();        // 动画测试
-    screen_yuan_shen_init();             // 原神图标页面
-    screen_wu_kong_init();               // 悟空图标页面
-    screen_script_mouse_keyboard_init(); // 键鼠连点器
-    screen_script_mouse_spin_init();     // 鼠标旋转页面
-    // screen_screen_mqtt_device_init();    // MQTT测试页面
+    // LVGL后端页面初始化
+    Main_init();
+    com_tools_uart_init();          // 通讯工具 -> 串口通讯工具
+    animation_test_init();          // 动画测试
+    album_init();                   // 相册
+    control_panel_init();           // 控制器
+    dev_ctrl_mouse_keyboard_init(); // 键鼠连点器
+    dev_ctrl_mouse_spin_init();     // 原神龙王高速鼠标视角旋转器
+    settings_onenet_init();         // 设置 -> OneNet物联网平台设置
+    dorm_manager_dashboard_setup(); // 智能宿舍控制管理系统
+    system_monitor_init();          // 系统资源监视
 
-    dorm_manager_dashboard_setup(); // 智能宿舍管理系统页面
-    system_monitor_setup();         // 系统监视页面
+    // ==========|初始化结束通知|=========
 
     // 初始化完成，设置事件标志
     if (system_events != NULL)
@@ -409,26 +414,40 @@ void lvgl_backend_setup()
         xEventGroupSetBits(system_events, EVENT_UI_INIT_DONE);
         Serial.println("[LVGL服务] 初始化完成，已通知系统");
     }
-    else
-    {
-        // Serial.println("[LVGL服务] 初始化完成，但事件组未创建");
-    }
 }
 
-void lvgl_backend_update()
+void lvgl_backend_loop()
 {
-    lv_timer_handler(); // GUI操作
-    ui_tick();          // 时钟更新
+    /*==--==|系统底层核心调度|==--==
+     *注意：以下两行是系统基础设施，必须先于所有页面循环执行
+     *负责界面渲染引擎的心跳和事件处理*/
 
-    screen_main_loop();                  // 主页
-    uart_screen_loop();                  // 串口助手
-    screen_animation_test_loop();        // 动画测试
-    screen_yuan_shen_loop();             // 原神图标页面
-    screen_wu_kong_loop();               // 悟空图标页面
-    screen_script_mouse_keyboard_loop(); // 键鼠连点器
-    screen_script_mouse_spin_loop();     // 鼠标旋转页面
-    // screen_screen_mqtt_device_loop();    // MQTT测试页面
+    // 执行LVGL主循环，处理所有定时器和事件（应在loop中周期性调用）
+    lv_timer_handler();
+    // 执行EEZ界面系统定时任务
+    ui_tick();
 
-    dorm_manager_dashboard_update(); // 智能宿舍管理系统页面
-    system_monitor_update();         // 系统监视页面
+    /*==--==|页面主循环调度|==--==
+     *说明：每个页面的loop()函数处理该页面的状态更新、动画和用户交互
+     *执行顺序按页面优先级排列，高优先级页面先执行*/
+
+    // 主页面
+    Main_loop(); // 主页面循环
+
+    // 工具页面
+    com_tools_uart_loop(); // 串口通讯工具页面循环
+    animation_test_loop(); // 动画测试页面循环
+    album_loop();          // 相册页面循环
+    control_panel_loop();  // 控制器页面循环
+
+    // 设备控制脚本页面
+    dev_ctrl_mouse_keyboard_loop(); // 键鼠连点器页面循环
+    dev_ctrl_mouse_spin_loop();     // 原神龙王高速鼠标视角旋转器页面循环
+
+    // 设置页面
+    settings_onenet_loop(); // OneNet物联网平台设置页面循环
+
+    // 监控页面
+    dorm_manager_dashboard_update(); // 智能宿舍控制管理系统页面更新
+    system_monitor_loop();           // 系统资源监视页面循环
 }

@@ -112,7 +112,7 @@ void sf_parse_Data_Read()
 #endif
 
 // 外设初始化
-void peripheral_setup()
+void peripheral_init()
 {
   Serial.println("[外设服务] 等待储存系统初始化...");
 
@@ -148,7 +148,7 @@ void peripheral_setup()
 }
 
 // 5ms
-void peripheral_update()
+void peripheral_loop()
 {
   sf_parse.run(); // 监听和解析
 }

@@ -132,14 +132,14 @@ void Battery_level_monitoring()
     lv_label_set_text(objects.lv_lable_system_monitor_1, voltage_text);
 }
 
-void system_monitor_setup()
+void system_monitor_init()
 {
     maxlipo.begin(); // 电量监测
 }
 
-void system_monitor_update()
+void system_monitor_loop()
 {
-    //=-=|二级时间轮 1000ms|=-=//
+    //=-=|二级时间轮 1000ms|=-=
     static uint32_t time_1000;
     if ((uint32_t)(millis() - time_1000) >= 3000)
     {

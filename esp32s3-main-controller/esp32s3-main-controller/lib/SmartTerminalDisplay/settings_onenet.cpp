@@ -409,9 +409,9 @@
 //     // lv_obj_clear_flag(objects.ui_switch_device_light, LV_OBJ_FLAG_CLICKABLE);
 // }
 
-// // setup中调用的初始化函数
-// void screen_screen_mqtt_device_init()
-// {
+// setup中调用的初始化函数
+void settings_onenet_init()
+{
 //     Serial.println("MQTT Device Initializing...");
 
 //     // 记录启动时间
@@ -436,11 +436,11 @@
 
 //     // 初始化倒计时显示为20
 //     lv_label_set_text(objects.ui_label_device_time_1, "20");
-// }
+}
 
-// // 放在LOOP的无延时非阻塞循环函数中
-// void screen_screen_mqtt_device_loop()
-// {
+// 放在LOOP的无延时非阻塞循环函数中
+void settings_onenet_loop()
+{
 //     // 检查是否已初始化
 //     if (!mqttInitialized)
 //     {
@@ -518,4 +518,4 @@
 //         // 重置倒计时显示为20
 //         lv_label_set_text_fmt(objects.ui_label_device_time_1, "20");
 //     }
-// }
+}

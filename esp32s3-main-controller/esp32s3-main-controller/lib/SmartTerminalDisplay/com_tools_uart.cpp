@@ -6,30 +6,6 @@ uint8_t state_udp_sent_recive;       // 判断是否启用UDP功能
 uint8_t state_udp_sent_recive_gb;    // 判断是否启用UDP广播功能
 uint8_t state_uart_message_n = true; // 判断是否添加换行
 
-// 初始化
-void uart_screen_init()
-{
-    // 清除输入框显示
-    lv_obj_add_event_cb(objects.ui_uart_outputclear, lv_event_clear_arc_text, LV_EVENT_ALL, NULL);
-    // 发送输入框内容
-    lv_obj_add_event_cb(objects.ui_uart_oututsent, lv_event_sent_arc_text, LV_EVENT_ALL, NULL);
-    // 清除接收lable内容
-    lv_obj_add_event_cb(objects.ui_uart_inputclear, lv_event_clear_lable_text, LV_EVENT_ALL, NULL);
-    // 决定是否启用UDP功能
-    lv_obj_add_event_cb(objects.ui_uart_udp_switch, lv_event_UDP_switch, LV_EVENT_ALL, NULL);
-    // 决定是否启用UDP广播功能
-    lv_obj_add_event_cb(objects.ui_switch_guang_bo, lv_event_UDP_switch_gb, LV_EVENT_ALL, NULL);
-    // 发送串口数据是否添加换行
-    lv_obj_add_event_cb(objects.ui_message_add_n, lv_event_switch_message_add_n, LV_EVENT_ALL, NULL);
-
-    // 使用全字库
-    //  lv_obj_set_style_text_font(objects.ui_uart_textlable, &ui_font_ui_font_16_chinese_all, LV_PART_MAIN | LV_STATE_DEFAULT);
-}
-
-// 运行
-void uart_screen_loop()
-{
-}
 
 // 发送输入框内容
 void lv_event_sent_arc_text(lv_event_t *e)
@@ -142,4 +118,30 @@ void lv_event_switch_message_add_n(lv_event_t *e)
         bool i = lv_obj_has_state(objects.ui_message_add_n, LV_STATE_CHECKED);
         state_uart_message_n = i;
     }
+}
+
+
+// 初始化
+void com_tools_uart_init()
+{
+    // 清除输入框显示
+    lv_obj_add_event_cb(objects.ui_uart_outputclear, lv_event_clear_arc_text, LV_EVENT_ALL, NULL);
+    // 发送输入框内容
+    lv_obj_add_event_cb(objects.ui_uart_oututsent, lv_event_sent_arc_text, LV_EVENT_ALL, NULL);
+    // 清除接收lable内容
+    lv_obj_add_event_cb(objects.ui_uart_inputclear, lv_event_clear_lable_text, LV_EVENT_ALL, NULL);
+    // 决定是否启用UDP功能
+    lv_obj_add_event_cb(objects.ui_uart_udp_switch, lv_event_UDP_switch, LV_EVENT_ALL, NULL);
+    // 决定是否启用UDP广播功能
+    lv_obj_add_event_cb(objects.ui_switch_guang_bo, lv_event_UDP_switch_gb, LV_EVENT_ALL, NULL);
+    // 发送串口数据是否添加换行
+    lv_obj_add_event_cb(objects.ui_message_add_n, lv_event_switch_message_add_n, LV_EVENT_ALL, NULL);
+
+    // 使用全字库
+    //  lv_obj_set_style_text_font(objects.ui_uart_textlable, &ui_font_ui_font_16_chinese_all, LV_PART_MAIN | LV_STATE_DEFAULT);
+}
+
+// 运行
+void com_tools_uart_loop()
+{
 }

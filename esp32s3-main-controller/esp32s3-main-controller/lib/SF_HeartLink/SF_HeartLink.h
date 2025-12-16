@@ -3,7 +3,7 @@
 #include <Arduino.h>
 #include "WiFi.h" //esp32
 
-#define HeartSentTime 15000   // 自动发送心跳包的时间
+#define HeartSentTime 15000  // 自动发送心跳包的时间
 #define ActiveTimeSet 120000 // 定义设备活跃心跳时间
 
 // 12个设备大概需要1.12kb内存，可以将预分配大小改成0，节省内存但可能导致碎片
@@ -12,6 +12,24 @@
 // 预分配大小定义
 #define DEVICE_TYPE_RESERVE_SIZE 32 // 设备类型预分配大小 (足够容纳最长设备名)
 #define MAC_ADDRESS_RESERVE_SIZE 18 // MAC地址预分配大小 (标准MAC格式: "XX:XX:XX:XX:XX:XX" + '\0')
+
+// 所有模块定义
+// 所有设备（广播）
+#define DEVICE_ALL_DEVICES "ALL_DEVICES"
+// 未知模块
+#define DEVICE_UNKNOWN "UNKNOWN"
+// 主机
+#define DEVICE_HOST_BOX "Im_host_box"
+// 无线串口模块
+#define DEVICE_SERIAL_PORT_DEVICE "serial_port_device"
+// 单路灯光控制模块
+#define DEVICE_LIGHT_BOX "light_box"
+// 四路开关模块
+#define DEVICE_QUAD_POWER_BOX "quad_power_box"
+// 户外传感器模块
+#define DEVICE_OUTDOOR_SENSOR_BOX "outdoor_sensor_box"
+// 临时四路开关主机
+#define DEVICE_QUAD_POWER_BOX_HOST "Im_quad_power_box_host"
 
 typedef enum
 {

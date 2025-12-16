@@ -1,8 +1,8 @@
 {
   "navigation": {
-    "selectedUserPageObject": "[SmartDorm_MasterUI.eez-project]:/userPages/2",
-    "selectedFontObject": "[SmartDorm_MasterUI.eez-project]:/fonts/0",
-    "selectedBitmapObject": "[SmartDorm_MasterUI.eez-project]:/bitmaps/36",
+    "selectedUserPageObject": "[SmartDorm_MasterUI.eez-project]:/userPages/0",
+    "selectedFontObject": "[SmartDorm_MasterUI.eez-project]:/fonts/3",
+    "selectedBitmapObject": "[SmartDorm_MasterUI.eez-project]:/bitmaps/3",
     "subnavigationSelectedItems": {
       "variables-tab/sub-navigation/selected-item": "Widgets"
     }
@@ -197,10 +197,10 @@
                     {
                       "type": "tab",
                       "id": "#11993662-87f0-4a6f-a9b6-a41621b30a12",
-                      "name": "si_yuan_16",
+                      "name": "icon_si_yuan_14",
                       "component": "editor",
                       "config": {
-                        "objectPath": "[SmartDorm_MasterUI.eez-project]:/fonts/0",
+                        "objectPath": "[SmartDorm_MasterUI.eez-project]:/fonts/3",
                         "permanent": false
                       },
                       "icon": "material:font_download"
@@ -219,10 +219,10 @@
                 {
                   "type": "tab",
                   "id": "#1580c46a-daaf-4c0f-87a8-1428e8d40c1d",
-                  "name": "screen_yuan_sheng",
+                  "name": "Main",
                   "component": "editor",
                   "config": {
-                    "objectPath": "[SmartDorm_MasterUI.eez-project]:/userPages/2",
+                    "objectPath": "[SmartDorm_MasterUI.eez-project]:/userPages/0",
                     "permanent": false
                   },
                   "icon": "svg:page"
@@ -1479,17 +1479,16 @@
     "[SmartDorm_MasterUI.eez-project]:/userPages/0[flow-state]": {
       "selection": {
         "0": {
-          "7": {
-            "$selected": true
-          }
+          "5": {},
+          "7": {}
         }
       },
       "transform": {
         "translate": {
-          "x": -218.4237060546875,
-          "y": -186.45700073242188
+          "x": -270.8542432512554,
+          "y": -173.02287641252795
         },
-        "scale": 1.75
+        "scale": 1.5
       },
       "timeline": {
         "isEditorActive": false,

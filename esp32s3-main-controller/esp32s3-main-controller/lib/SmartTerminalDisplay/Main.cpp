@@ -5,10 +5,10 @@
 // lv_label_set_text_fmt(objects.ui_lable_dian_liang, "%d", battery);
 
 // 初始化
-void screen_main_init()
+void Main_init()
 {
 }
 // 循环
-void screen_main_loop()
+void Main_loop()
 {
 }

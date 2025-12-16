@@ -5,32 +5,7 @@
 int16_t speed_mouse = 383; // 鼠标旋转速度
 
 uint8_t state_spin; //
-void screen_script_mouse_spin_init()
-{
-    lv_obj_add_event_cb(objects.ui_btn_mouse_spin_jian, lv_event_cb_screen_script_mouse_spin_btn_1, LV_EVENT_ALL, NULL);
-    lv_obj_add_event_cb(objects.ui_btn_mouse_spin_jia, lv_event_cb_screen_script_mouse_spin_btn_2, LV_EVENT_ALL, NULL);
-    lv_obj_add_event_cb(objects.ui_btn_mouse_spin_start, lv_event_cb_screen_script_mouse_spin_btn_3_on, LV_EVENT_ALL, NULL);
-    lv_obj_add_event_cb(objects.ui_btn_mouse_spin_end, lv_event_cb_screen_script_mouse_spin_btn_4_off, LV_EVENT_ALL, NULL);
-    lv_obj_add_event_cb(objects.ui_silder_mouse_spin_speed, lv_event_cb_screen_script_mouse_spin_slider_1, LV_EVENT_ALL, NULL);
 
-    lv_label_set_text_fmt(objects.ui_labe_mouse_spin_speed, "旋转速度: %d", speed_mouse);
-}
-// 循环 1mstask
-void screen_script_mouse_spin_loop()
-{
-    if (state_spin)
-    {
-        uint32_t time_5;
-        if ((uint32_t)(millis() - time_5) >= 5)
-        {
-            time_5 = millis();
-            // if (Keyboard.isConnected())
-            // {
-                // Mouse.move(speed_mouse, 0); // 鼠标旋转
-            // }
-        }
-    }
-}
 
 // 减少
 void lv_event_cb_screen_script_mouse_spin_btn_1(lv_event_t *e)
@@ -96,5 +71,32 @@ void lv_event_cb_screen_script_mouse_spin_slider_1(lv_event_t *e)
         speed_mouse = lv_slider_get_value(objects.ui_silder_mouse_spin_speed);
         lv_label_set_text_fmt(objects.ui_labe_mouse_spin_speed, "旋转速度: %d", speed_mouse);
         Serial.println("当前鼠标旋转速度: " + String(speed_mouse));
+    }
+}
+
+void dev_ctrl_mouse_spin_init()
+{
+    lv_obj_add_event_cb(objects.ui_btn_mouse_spin_jian, lv_event_cb_screen_script_mouse_spin_btn_1, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(objects.ui_btn_mouse_spin_jia, lv_event_cb_screen_script_mouse_spin_btn_2, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(objects.ui_btn_mouse_spin_start, lv_event_cb_screen_script_mouse_spin_btn_3_on, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(objects.ui_btn_mouse_spin_end, lv_event_cb_screen_script_mouse_spin_btn_4_off, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(objects.ui_silder_mouse_spin_speed, lv_event_cb_screen_script_mouse_spin_slider_1, LV_EVENT_ALL, NULL);
+
+    lv_label_set_text_fmt(objects.ui_labe_mouse_spin_speed, "旋转速度: %d", speed_mouse);
+}
+// 循环 1mstask
+void dev_ctrl_mouse_spin_loop()
+{
+    if (state_spin)
+    {
+        uint32_t time_5;
+        if ((uint32_t)(millis() - time_5) >= 5)
+        {
+            time_5 = millis();
+            // if (Keyboard.isConnected())
+            // {
+                // Mouse.move(speed_mouse, 0); // 鼠标旋转
+            // }
+        }
     }
 }

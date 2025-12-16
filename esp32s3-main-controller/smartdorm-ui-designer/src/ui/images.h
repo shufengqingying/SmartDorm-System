@@ -10,7 +10,7 @@ extern "C" {
 extern const lv_img_dsc_t img_bg_nahida;
 extern const lv_img_dsc_t img_icon_mc;
 extern const lv_img_dsc_t img_icon_taptap;
-extern const lv_img_dsc_t img_icon_animastion;
+extern const lv_img_dsc_t img_icon_app_animastion;
 extern const lv_img_dsc_t img_icon_dmkj;
 extern const lv_img_dsc_t img_icon_jmc;
 extern const lv_img_dsc_t img_icon_teerl;
@@ -44,6 +44,10 @@ extern const lv_img_dsc_t img_img_illuminance_01;
 extern const lv_img_dsc_t img_img_illuminance_02;
 extern const lv_img_dsc_t img_img_temperature;
 extern const lv_img_dsc_t img_img_humidity;
+extern const lv_img_dsc_t img_icon_app_dorm;
+extern const lv_img_dsc_t img_icon_app_monitor;
+extern const lv_img_dsc_t img_icon_app_control;
+extern const lv_img_dsc_t img_icon_app_album;
 
 #ifndef EXT_IMG_DESC_T
 #define EXT_IMG_DESC_T
@@ -53,7 +57,7 @@ typedef struct _ext_img_desc_t {
 } ext_img_desc_t;
 #endif
 
-extern const ext_img_desc_t images[37];
+extern const ext_img_desc_t images[41];
 
 
 #ifdef __cplusplus

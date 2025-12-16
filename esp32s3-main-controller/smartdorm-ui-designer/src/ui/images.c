@@ -1,10 +1,10 @@
 #include "images.h"
 
-const ext_img_desc_t images[37] = {
+const ext_img_desc_t images[41] = {
     { "bg_nahida", &img_bg_nahida },
     { "icon_mc", &img_icon_mc },
     { "icon_taptap", &img_icon_taptap },
-    { "icon_animastion", &img_icon_animastion },
+    { "icon_app_animastion", &img_icon_app_animastion },
     { "icon_dmkj", &img_icon_dmkj },
     { "icon_jmc", &img_icon_jmc },
     { "icon_teerl", &img_icon_teerl },
@@ -38,4 +38,8 @@ const ext_img_desc_t images[37] = {
     { "img_illuminance_02", &img_img_illuminance_02 },
     { "img_temperature", &img_img_temperature },
     { "img_humidity", &img_img_humidity },
+    { "icon_app_dorm", &img_icon_app_dorm },
+    { "icon_app_monitor", &img_icon_app_monitor },
+    { "icon_app_control", &img_icon_app_control },
+    { "icon_app_album", &img_icon_app_album },
 };

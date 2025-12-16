@@ -48,52 +48,47 @@ TaskHandle_t task_peripheral = NULL;
 #define STORAGE_TASK_CORE TASK_CORE_0 // 存储任务运行在核心0
 TaskHandle_t task_storage = NULL;
 
-// 存储任务处理函数
 void storage_handler(void *parameter)
 {
-    storage_setup();
+    storage_init();
     while (1)
     {
-        storage_update();
-        vTaskDelay(pdMS_TO_TICKS(100)); 
+        storage_loop();
+        vTaskDelay(pdMS_TO_TICKS(100));
     }
 }
 
-// 外设任务处理函数
 void peripheral_handler(void *parameter)
 {
-    peripheral_setup();
+    peripheral_init();
     while (1)
     {
-        peripheral_update();
-        vTaskDelay(pdMS_TO_TICKS(5)); 
+        peripheral_loop();
+        vTaskDelay(pdMS_TO_TICKS(5));
     }
 }
 
-// 网络任务处理函数
 void network_handler(void *param)
 {
-    network_setup();
+    network_init();
     while (1)
     {
         // 网络状态监控
-        network_update();
-        vTaskDelay(5 / portTICK_PERIOD_MS);
+        network_loop();
+        vTaskDelay(pdMS_TO_TICKS(5));
     }
 }
 
-// LVGL后端任务处理函数
 void lvgl_backend_handler(void *parameter)
 {
-    lvgl_backend_setup();
+    lvgl_backend_init();
     while (1)
     {
-        lvgl_backend_update();
-        vTaskDelay(pdMS_TO_TICKS(5)); // 推荐这种 5节拍
+        lvgl_backend_loop();
+        vTaskDelay(pdMS_TO_TICKS(5));
     }
 }
 
-// 打印任务栈最高水位信息
 void printTaskStackInfo(const char *taskName, TaskHandle_t taskHandle, size_t totalStack)
 {
     // 获取高水位标记（以字为单位）
@@ -110,7 +105,6 @@ void printTaskStackInfo(const char *taskName, TaskHandle_t taskHandle, size_t to
                   taskName, highWaterBytes, maxStackUsed, (maxStackUsed * 100.0) / totalStack);
 }
 
-// 初始化
 void smart_terminal_init()
 {
     // 创建系统事件组
@@ -181,12 +175,11 @@ void smart_terminal_init()
     Serial.println("All tasks created successfully");
 }
 
-// 循环运行
 void smart_terminal_loop()
 {
     // 可以在这里添加周期性的栈信息打印
     // static uint32_t last_stack_info_time = 0;
-    // if ((uint32_t)(millis() - last_stack_info_time) >= 15000) // 每5秒打印一次
+    // if ((uint32_t)(millis() - last_stack_info_time) >= 15000) // 每15秒打印一次
     // {
     //     last_stack_info_time = millis();
 

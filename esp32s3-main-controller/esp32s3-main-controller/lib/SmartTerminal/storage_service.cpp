@@ -291,7 +291,7 @@ bool ffat_begin()
 }
 
 // 存储服务初始化
-void storage_setup(void)
+void storage_init(void)
 {
     Serial.println("[存储服务] 开始初始化...");
 
@@ -322,7 +322,7 @@ void storage_setup(void)
 }
 
 // 存储服务更新 100ms任务
-void storage_update(void)
+void storage_loop(void)
 {
     // 更新存储功能
 }

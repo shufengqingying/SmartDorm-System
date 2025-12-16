@@ -260,7 +260,7 @@ void __Save_data_flash()
     // sf_table.write(4, state.chk2); // 右键
 }
 // 初始化
-void screen_script_mouse_keyboard_init()
+void dev_ctrl_mouse_keyboard_init()
 {
     //     // 键鼠初始化
     //     Keyboard.begin();
@@ -322,7 +322,7 @@ void screen_script_mouse_keyboard_init()
 }
 
 // 循环 1mstask
-void screen_script_mouse_keyboard_loop()
+void dev_ctrl_mouse_keyboard_loop()
 {
     // static uint32_t time_x;
     // if (state.btn5)

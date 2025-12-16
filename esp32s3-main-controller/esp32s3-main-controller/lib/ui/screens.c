@@ -739,7 +739,7 @@ void create_screen_main() {
             objects.obj0 = obj;
             lv_obj_set_pos(obj, 10, 170);
             lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
-            lv_img_set_src(obj, &img_icon_animastion);
+            lv_img_set_src(obj, &img_icon_app_animastion);
             lv_obj_add_event_cb(obj, event_handler_cb_main_obj0, LV_EVENT_ALL, flowState);
             lv_obj_add_flag(obj, LV_OBJ_FLAG_CLICKABLE);
             lv_obj_set_style_outline_width(obj, 1, LV_PART_MAIN | LV_STATE_PRESSED);
@@ -750,7 +750,7 @@ void create_screen_main() {
             objects.obj1 = obj;
             lv_obj_set_pos(obj, 225, 171);
             lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
-            lv_img_set_src(obj, &img_icon_mc);
+            lv_img_set_src(obj, &img_icon_app_monitor);
             lv_obj_add_event_cb(obj, event_handler_cb_main_obj1, LV_EVENT_ALL, flowState);
             lv_obj_add_flag(obj, LV_OBJ_FLAG_CLICKABLE);
             lv_obj_set_style_outline_width(obj, 1, LV_PART_MAIN | LV_STATE_PRESSED);
@@ -761,7 +761,7 @@ void create_screen_main() {
             objects.obj2 = obj;
             lv_obj_set_pos(obj, 75, 171);
             lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
-            lv_img_set_src(obj, &img_icon_yuanshen);
+            lv_img_set_src(obj, &img_icon_app_album);
             lv_obj_add_event_cb(obj, event_handler_cb_main_obj2, LV_EVENT_ALL, flowState);
             lv_obj_add_flag(obj, LV_OBJ_FLAG_CLICKABLE);
             lv_obj_set_style_outline_width(obj, 1, LV_PART_MAIN | LV_STATE_PRESSED);
@@ -772,7 +772,7 @@ void create_screen_main() {
             objects.obj3 = obj;
             lv_obj_set_pos(obj, 150, 171);
             lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
-            lv_img_set_src(obj, &img_icon_hei_shen_hua);
+            lv_img_set_src(obj, &img_icon_app_control);
             lv_obj_add_event_cb(obj, event_handler_cb_main_obj3, LV_EVENT_ALL, flowState);
             lv_obj_add_flag(obj, LV_OBJ_FLAG_CLICKABLE);
             lv_obj_set_style_outline_width(obj, 1, LV_PART_MAIN | LV_STATE_PRESSED);
@@ -818,10 +818,10 @@ void create_screen_main() {
         }
         {
             lv_obj_t *obj = lv_label_create(parent_obj);
-            lv_obj_set_pos(obj, 138, 220);
+            lv_obj_set_pos(obj, 154, 220);
             lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
             lv_obj_set_style_text_font(obj, &ui_font_icon_si_yuan_14, LV_PART_MAIN | LV_STATE_DEFAULT);
-            lv_label_set_text(obj, "黑神话·悟空");
+            lv_label_set_text(obj, "控制器");
         }
         {
             lv_obj_t *obj = lv_label_create(parent_obj);
@@ -842,7 +842,7 @@ void create_screen_main() {
             lv_obj_set_pos(obj, 86, 220);
             lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
             lv_obj_set_style_text_font(obj, &ui_font_icon_si_yuan_14, LV_PART_MAIN | LV_STATE_DEFAULT);
-            lv_label_set_text(obj, "原神");
+            lv_label_set_text(obj, "相册");
         }
         {
             // ui_icon_input_device_tools
@@ -876,7 +876,7 @@ void create_screen_main() {
             objects.ui_icon_input_device_tools_1 = obj;
             lv_obj_set_pos(obj, 225, 101);
             lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
-            lv_img_set_src(obj, &img_icon_app_input_device_tools);
+            lv_img_set_src(obj, &img_icon_app_dorm);
             lv_obj_add_event_cb(obj, event_handler_cb_main_ui_icon_input_device_tools_1, LV_EVENT_ALL, flowState);
             lv_obj_add_flag(obj, LV_OBJ_FLAG_CLICKABLE);
             lv_obj_set_style_outline_color(obj, lv_color_hex(0xffffea4e), LV_PART_MAIN | LV_STATE_PRESSED);

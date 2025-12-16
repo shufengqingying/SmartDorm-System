@@ -69,4 +69,6 @@ enum FileSystemCmd
     FS_REBOOT_DEVICE = 79, // 重启ESP32
 };
 
+
+
 #endif // SMART_TERMINAL_DEFS_H

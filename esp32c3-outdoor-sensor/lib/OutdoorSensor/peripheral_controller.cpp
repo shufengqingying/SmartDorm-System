@@ -85,7 +85,7 @@ void peripheral_update()
     float light_level = bh1750_get_light_level();
 
     // 打印传感器数据
-    Serial.printf("[传感器] 温度: %.1f°C, 湿度: %.1f%%, 光照: %.0f lux\n",
-                  temperature, humidity, light_level);
+    // Serial.printf("[传感器] 温度: %.1f°C, 湿度: %.1f%%, 光照: %.0f lux\n",
+    //               temperature, humidity, light_level);
   }
 }

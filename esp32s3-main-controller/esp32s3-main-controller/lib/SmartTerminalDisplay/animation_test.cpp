@@ -201,7 +201,7 @@ void animation_touch2()
 }
 
 // 初始化
-void screen_animation_test_init()
+void animation_test_init()
 {
     // 弹性动画测试
     lv_obj_add_event_cb(objects.ui_btn_animation_test1_jian_1, lv_event_cb_screen_animation_test_btn_1, LV_EVENT_ALL, NULL);
@@ -218,7 +218,7 @@ void screen_animation_test_init()
 }
 
 // 循环
-void screen_animation_test_loop()
+void animation_test_loop()
 {
     //=-=|Task3 33ms|=-=//
     static uint32_t time_33;

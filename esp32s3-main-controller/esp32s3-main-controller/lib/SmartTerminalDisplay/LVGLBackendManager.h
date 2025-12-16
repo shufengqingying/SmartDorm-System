@@ -45,69 +45,144 @@ extern TouchPoint point[5]; // 定义5个触摸点
 
 extern uint8_t isOpen_Touch; // 选择使用多点触摸还是单点 1单点 0多点
 
+extern String uart_buffer_screen;
+
 // 字库
 //  extern const lv_font_t ui_font_ui_font_16_chinese_all;
 
-/*/==-==|主页|==--==/*/
-void screen_main_init();
-void screen_main_loop();
+//==--==|主界面模块|==--==
+/**
+ * @brief 主界面初始化
+ * @note LVGL后端任务 子功能模块层: 主界面显示和导航
+ */
+extern void Main_init();
 
-extern String uart_buffer_screen;
-void uart_screen_init();
-void uart_screen_loop();
-void lv_event_clear_arc_text(lv_event_t *e);
-void lv_event_sent_arc_text(lv_event_t *e);
-void lv_event_clear_lable_text(lv_event_t *e);
-void lv_event_UDP_switch(lv_event_t *e);
-void lv_event_UDP_switch_gb(lv_event_t *e);
-void lv_event_switch_message_add_n(lv_event_t *e);
+/**
+ * @brief 主界面循环处理
+ * @note LVGL后端任务 子功能模块层: 主界面状态更新
+ */
+extern void Main_loop();
 
-/*/==-==|动画测试页面|==--==/*/
-void screen_animation_test_init();
-void screen_animation_test_loop();
+//==--==|串口工具模块|==--==
+/**
+ * @brief 串口调试工具初始化
+ * @note LVGL后端任务 子功能模块层: 串口通信工具
+ */
+extern void com_tools_uart_init();
 
-/*/==-==|原神图标页面|==--==/*/
-void screen_yuan_shen_init();
-void screen_yuan_shen_loop();
+/**
+ * @brief 串口工具循环处理
+ * @note LVGL后端任务 子功能模块层: 串口数据收发处理
+ */
+extern void com_tools_uart_loop();
 
-/*/==-==|悟空图标页面|==--==/*/
-void screen_wu_kong_init();
-void screen_wu_kong_loop();
-void udp_sent_uart_cj(String msg);
-void lv_event_cb_touch_chakeable(lv_event_t *e);
-void lv_event_cb_wk_up(lv_event_t *e);
-void lv_event_cb_wk_down(lv_event_t *e);
-void lv_event_cb_wk_left(lv_event_t *e);
-void lv_event_cb_wk_right(lv_event_t *e);
-void lv_event_cb_wk_function_1(lv_event_t *e);
-void lv_event_cb_wk_function_2(lv_event_t *e);
-void lv_event_cb_wk_function_3(lv_event_t *e);
-void lv_event_cb_wk_function_4(lv_event_t *e);
-void lv_event_cb_wk_function_5(lv_event_t *e);
+//==--==|动画测试模块|==--==
+/**
+ * @brief 动画测试界面初始化
+ * @note LVGL后端任务 子功能模块层: 动画效果测试
+ */
+extern void animation_test_init();
 
-/*/==-==|键鼠连点器页面|==--==/*/
-void screen_script_mouse_keyboard_init();
-void screen_script_mouse_keyboard_loop();
+/**
+ * @brief 动画测试循环处理
+ * @note LVGL后端任务 子功能模块层: 动画状态更新
+ */
+extern void animation_test_loop();
 
-/*/==-==|鼠标旋转页面|==--==/*/
-void screen_script_mouse_spin_init();
-void screen_script_mouse_spin_loop();
-void lv_event_cb_screen_script_mouse_spin_btn_1(lv_event_t *e);
-void lv_event_cb_screen_script_mouse_spin_btn_2(lv_event_t *e);
-void lv_event_cb_screen_script_mouse_spin_btn_3_on(lv_event_t *e);
-void lv_event_cb_screen_script_mouse_spin_btn_4_off(lv_event_t *e);
-void lv_event_cb_screen_script_mouse_spin_slider_1(lv_event_t *e);
+//==--==|相册模块|==--==
+/**
+ * @brief 相册界面初始化
+ * @note LVGL后端任务 子功能模块层: 图片浏览和管理
+ */
+extern void album_init();
 
-/*/==-==|MQTT测试页面|==--==/*/
-// void screen_screen_mqtt_device_init();
+/**
+ * @brief 相册循环处理
+ * @note LVGL后端任务 子功能模块层: 相册状态更新
+ */
+extern void album_loop();
 
-// void screen_screen_mqtt_device_loop();
+//==--==|控制器模块|==--==
+/**
+ * @brief 控制器界面初始化
+ * @note LVGL后端任务 子功能模块层: 设备控制面板
+ */
+extern void control_panel_init();
 
-//=/=-==|智能宿舍管理系统页面|==--==/*/
-void dorm_manager_dashboard_setup();
-void dorm_manager_dashboard_update();
+/**
+ * @brief 控制器循环处理
+ * @note LVGL后端任务 子功能模块层: 控制命令处理
+ */
+extern void control_panel_loop();
 
-/*/==-==|系统监控页面|==--==/*/
-void system_monitor_setup();
-void system_monitor_update();
+/**
+ * @brief 发送UDP指令到CJ设备
+ * @note LVGL后端任务 子功能模块层: 网络控制通信
+ */
+extern void udp_sent_uart_cj(String msg);
+
+//==--==|键鼠连点器模块|==--==
+/**
+ * @brief 键鼠连点器初始化
+ * @note LVGL后端任务 子功能模块层: 自动化键鼠控制
+ */
+extern void dev_ctrl_mouse_keyboard_init();
+
+/**
+ * @brief 键鼠连点器循环处理
+ * @note LVGL后端任务 子功能模块层: 键鼠控制逻辑处理
+ */
+extern void dev_ctrl_mouse_keyboard_loop();
+
+//==--==|鼠标旋转模块|==--==
+/**
+ * @brief 鼠标旋转器初始化
+ * @note LVGL后端任务 子功能模块层: 游戏鼠标自动化
+ */
+extern void dev_ctrl_mouse_spin_init();
+
+/**
+ * @brief 鼠标旋转器循环处理
+ * @note LVGL后端任务 子功能模块层: 鼠标控制逻辑处理
+ */
+extern void dev_ctrl_mouse_spin_loop();
+
+//==--==|OneNet物联网模块|==--==
+/**
+ * @brief OneNet设置界面初始化
+ * @note LVGL后端任务 子功能模块层: 物联网平台配置
+ */
+extern void settings_onenet_init();
+
+/**
+ * @brief OneNet设置循环处理
+ * @note LVGL后端任务 子功能模块层: 物联网连接维护
+ */
+extern void settings_onenet_loop();
+
+//==--==|宿舍管理模块|==--==
+/**
+ * @brief 宿舍管理系统初始化
+ * @note LVGL后端任务 子功能模块层: 宿舍设备监控
+ */
+extern void dorm_manager_dashboard_setup();
+/**
+ * @brief 宿舍管理系统更新
+ * @note LVGL后端任务 子功能模块层: 宿舍数据刷新
+ */
+extern void dorm_manager_dashboard_update();
+
+//==--==|系统监控模块|==--==
+/**
+ * @brief 系统监控界面初始化
+ * @note LVGL后端任务 子功能模块层: 系统资源监控
+ */
+extern void system_monitor_init();
+
+/**
+ * @brief 系统监控循环处理
+ * @note LVGL后端任务 子功能模块层: 监控数据更新
+ */
+extern void system_monitor_loop();
+
 #endif // LVGLBACKENDMANAGER_H

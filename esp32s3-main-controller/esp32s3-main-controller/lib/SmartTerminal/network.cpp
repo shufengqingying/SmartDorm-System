@@ -66,7 +66,7 @@ bool parseMacString(const String &macStr, uint8_t *macBytes)
 }
 
 // 数据传输回调函数，用于发送心跳包和数据包
-// 当库自动发送心跳包时，type为"ALL_DEVICES"，此时需要实现广播发送，不需要广播时可以删除并且忽略
+// 当库自动发送心跳包时，type为DEVICE_ALL_DEVICES，此时需要实现广播发送，不需要广播时可以删除并且忽略
 // 当用户调用sendToDeviceType发送数据时，type为设备类型字符串，此时可能被多次调用（同一类型多个设备）
 SF_HeartLink_Error onTransmit(String data, int16_t number, String type, IPAddress ip, String mac)
 {
@@ -75,16 +75,14 @@ SF_HeartLink_Error onTransmit(String data, int16_t number, String type, IPAddres
   // 默认广播地址定义
   // BROADCAST_IP(255, 255, 255, 255);
   // BROADCAST_MAC = "FF:FF:FF:FF:FF:FF";
-  if (type == "ALL_DEVICES")
+  if (type == DEVICE_ALL_DEVICES)
   {
     // 如果number等于100，表示强制广播搜索所有设备
     if (number == 100)
     {
       sf_udp.sendData(localPort, data.c_str(), TCPIP_ADAPTER_IF_AP);
-      vTaskDelay(50);
-      esp_now_send(broadcastAddr, (uint8_t *)"Im_host_box", strlen("Im_host_box"));
-
-      Serial.printf("强制广播数据包:->数据:%s, 设备类型:%s, 目标IP:%s, 目标MAC:%s\r\n", data.c_str(), type.c_str(), ip.toString().c_str(), mac.c_str());
+      Serial.printf("[WiFi异步UDP通讯服务]按键按下，广播设备心跳请求到AP局域网:->数据:%s, 设备类型:%s, 目标IP:%s, 目标MAC:%s\r\n", data.c_str(), type.c_str(), ip.toString().c_str(), mac.c_str());
+      vTaskDelay(1000); // 1秒内只能发送一次广播包，避免网络拥堵
       return SF_HEARTLINK_ERROR_SEND_SUCCESS;
     }
 
@@ -92,28 +90,28 @@ SF_HeartLink_Error onTransmit(String data, int16_t number, String type, IPAddres
     uint8_t is_sent_success = 0;
 
     // 向无线串口工具请求心跳
-    SF_HeartLink_Error sendResult = heartLink.sendToDeviceType("serial_port_device", "Im_host_box");
+    SF_HeartLink_Error sendResult = heartLink.sendToDeviceType(DEVICE_SERIAL_PORT_DEVICE, DEVICE_HOST_BOX);
     if (sendResult == SF_HEARTLINK_ERROR_SEND_SUCCESS)
     {
       is_sent_success = 1;
     }
 
     // 向舵机灯光控制模块请求心跳
-    sendResult = heartLink.sendToDeviceType("light_box", "Im_host_box");
+    sendResult = heartLink.sendToDeviceType(DEVICE_LIGHT_BOX, DEVICE_HOST_BOX);
     if (sendResult == SF_HEARTLINK_ERROR_SEND_SUCCESS)
     {
       is_sent_success = 1;
     }
 
     // 向四路开关模块请求心跳
-    sendResult = heartLink.sendToDeviceType("quad_power_box", "Im_host_box");
+    sendResult = heartLink.sendToDeviceType(DEVICE_QUAD_POWER_BOX, DEVICE_HOST_BOX);
     if (sendResult == SF_HEARTLINK_ERROR_SEND_SUCCESS)
     {
       is_sent_success = 1;
     }
 
     // 向户外传感器模块请求心跳
-    sendResult = heartLink.sendToDeviceType("outdoor_sensor_box", "Im_host_box");
+    sendResult = heartLink.sendToDeviceType(DEVICE_OUTDOOR_SENSOR_BOX, DEVICE_HOST_BOX);
     if (sendResult == SF_HEARTLINK_ERROR_SEND_SUCCESS)
     {
       is_sent_success = 1;
@@ -122,12 +120,9 @@ SF_HeartLink_Error onTransmit(String data, int16_t number, String type, IPAddres
     // 如果没有发现任何已注册的设备，则发送到默认广播地址
     if (!is_sent_success)
     {
-      sf_udp.sendData(localPort, "Im_host_box", TCPIP_ADAPTER_IF_AP);
-      vTaskDelay(50);
-      // 发送ESPNOW广播
-      esp_now_send(broadcastAddr, (uint8_t *)"Im_host_box", strlen("Im_host_box"));
-
-      Serial.printf("广播数据包:->数据:%s, 设备类型:%s, 目标IP:%s, 目标MAC:%s\r\n", data.c_str(), type.c_str(), ip.toString().c_str(), mac.c_str());
+      sf_udp.sendData(localPort, DEVICE_HOST_BOX, TCPIP_ADAPTER_IF_AP);
+      vTaskDelay(1000); // 1秒内只能发送一次广播包，避免网络拥堵
+      Serial.printf("[WiFi异步UDP通讯服务]未发现设备，将自动定时心跳请求广播到主机AP局域网:->数据:%s, 设备类型:%s, 目标IP:%s, 目标MAC:%s\r\n", data.c_str(), type.c_str(), ip.toString().c_str(), mac.c_str());
     }
 
     // Serial.printf("广播数据包:->数据:%s, 设备类型:%s, 目标IP:%s, 目标MAC:%s\r\n", data.c_str(), type.c_str(), ip.toString().c_str(), mac.c_str());
@@ -304,22 +299,22 @@ void udpDataCallback(String data, String remoteIp, String localIp)
   // 通过向本机建立的AP网络发送请求心跳的UDP数据后,传感器会通过连接的本机建立的AP网络向本机发送心跳请求字符串
   // 接收到特定字符串后，调用心跳库的inspectDevice函数添加或更新设备列表
   SF_HeartLink_Error err;
-  if (data == "serial_port_device")
+  if (data == DEVICE_SERIAL_PORT_DEVICE)
   {
     err = heartLink.inspectDevice(data, senderIpAddress, senderMacAddress); // 添加或者更新设备心跳列表
     Serial.printf("发现无线串口模块，IP:%s\r\n", remoteIp.c_str());
   }
-  else if (data == "light_box")
+  else if (data == DEVICE_LIGHT_BOX)
   {
     err = heartLink.inspectDevice(data, senderIpAddress, senderMacAddress); // 添加或者更新设备心跳列表
     Serial.printf("发现单路灯光控制模块，IP:%s\r\n", remoteIp.c_str());
   }
-  else if (data == "quad_power_box")
+  else if (data == DEVICE_QUAD_POWER_BOX)
   {
     err = heartLink.inspectDevice(data, senderIpAddress, senderMacAddress); // 添加或者更新设备心跳列表
     Serial.printf("发现四路开关模块，IP:%s\r\n", remoteIp.c_str());
   }
-  else if (data == "outdoor_sensor_box")
+  else if (data == DEVICE_OUTDOOR_SENSOR_BOX)
   {
     err = heartLink.inspectDevice(data, senderIpAddress, senderMacAddress); // 添加或者更新设备心跳列表
     Serial.printf("发现户外传感器模块,IP:%s\r\n", remoteIp.c_str());
@@ -424,12 +419,12 @@ void OnDataRecv(const esp_now_recv_info_t *recv_info, const uint8_t *data, int d
   SF_HeartLink_Error err = SF_HEARTLINK_ERROR_NONE; // 初始化错误码
 
   // 判断是否是心跳消息
-  if (receivedDataStr == "serial_port_device")
+  if (receivedDataStr == DEVICE_SERIAL_PORT_DEVICE)
   {
     err = heartLink.inspectDevice(receivedDataStr, senderIpAddress, senderMacAddress);
     Serial.printf("发现无线串口模块，MAC:%s\r\n", senderMacAddress.c_str());
   }
-  else if (receivedDataStr == "light_box")
+  else if (receivedDataStr == DEVICE_LIGHT_BOX)
   {
     err = heartLink.inspectDevice(receivedDataStr, senderIpAddress, senderMacAddress);
     Serial.printf("发现单路灯光控制模块，MAC:%s\r\n", senderMacAddress.c_str());
@@ -466,12 +461,12 @@ void OnDataRecv(const esp_now_recv_info_t *recv_info, const uint8_t *data, int d
       Serial.printf("[ESPNOW] 对等设备已存在，无需重复添加: %s\n", senderMacAddress.c_str());
     }
   }
-  else if (receivedDataStr == "quad_power_box")
+  else if (receivedDataStr == DEVICE_QUAD_POWER_BOX)
   {
     err = heartLink.inspectDevice(receivedDataStr, senderIpAddress, senderMacAddress);
     Serial.printf("发现四路开关模块，MAC:%s\r\n", senderMacAddress.c_str());
   }
-  else if (receivedDataStr == "outdoor_sensor_box")
+  else if (receivedDataStr == DEVICE_OUTDOOR_SENSOR_BOX)
   {
     err = heartLink.inspectDevice(receivedDataStr, senderIpAddress, senderMacAddress);
     Serial.printf("发现户外传感器模块，MAC:%s\r\n", senderMacAddress.c_str());
@@ -508,7 +503,7 @@ void OnDataRecv(const esp_now_recv_info_t *recv_info, const uint8_t *data, int d
   }
 }
 
-void network_setup()
+void network_init()
 {
   Serial.println("[WiFi网络服务] 开始初始化...");
 
@@ -646,7 +641,7 @@ void network_setup()
   }
 }
 
-void network_update()
+void network_loop()
 {
   // 心跳软件定时器，时间太长会导致更新不及时，太短会导致CPU占用过高
   static uint32_t errorPrintTimer;
