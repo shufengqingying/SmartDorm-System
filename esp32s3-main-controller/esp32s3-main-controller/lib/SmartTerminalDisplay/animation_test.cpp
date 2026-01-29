@@ -136,7 +136,6 @@ void animation_touch1()
     animPosY += velocityY * 0.033f;
     // 应用位置
     lv_obj_set_pos(objects.ui_animation_img_1, animPosX - 40, animPosY - 40);
-
     /////////////////////////////
     // 第二个弹性动画
     static float animPosX2 = 0, velocityX2 = 0;

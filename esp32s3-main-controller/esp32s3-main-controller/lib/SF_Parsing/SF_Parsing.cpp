@@ -61,7 +61,7 @@ void SFParsing::begin(void (*Detection_cb)())
 
 String SFParsing::ReadString(uint16_t data)
 {
-  if (data > DataNumber)
+  if (data > SF_PARSING_MAX_DATA_COUNT)
   {
     Serial.println("SFParse -> position too long");
     return "";
@@ -74,7 +74,7 @@ String SFParsing::ReadString(uint16_t data)
 
 unsigned long int SFParsing::ReadInt(uint16_t data)
 {
-  if (data > DataNumber)
+  if (data > SF_PARSING_MAX_DATA_COUNT)
   {
     Serial.println("SFParse -> position too long");
     return 0;
@@ -87,7 +87,7 @@ unsigned long int SFParsing::ReadInt(uint16_t data)
 
 float SFParsing::ReadFloat(uint16_t data)
 {
-  if (data > DataNumber)
+  if (data > SF_PARSING_MAX_DATA_COUNT)
   {
     Serial.println("SFParse -> position too long");
     return 0;
@@ -100,7 +100,7 @@ float SFParsing::ReadFloat(uint16_t data)
 
 signed long int SFParsing::ReadNegative(uint16_t data)
 {
-  if (data > DataNumber)
+  if (data > SF_PARSING_MAX_DATA_COUNT)
   {
     Serial.println("SFParse -> position too long");
     return 0;
@@ -232,7 +232,7 @@ uint8_t SFParsing::get(uint8_t data)
     //  寻找结束标识符"
     if (data == KeyArray[0])
     {
-      if (ArrayIndex.toInt() > DataNumber)
+      if (ArrayIndex.toInt() > SF_PARSING_MAX_DATA_COUNT)
       {
         Search_State = 0; // 错误
         CommandType = 1;  // 进入首级选择

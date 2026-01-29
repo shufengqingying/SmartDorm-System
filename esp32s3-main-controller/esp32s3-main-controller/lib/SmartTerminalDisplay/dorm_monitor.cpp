@@ -1,8 +1,4 @@
 #include "LVGLBackendManager.h"
-#include "SF_HeartLink.h" //网络心跳管理库
-
-#include "WiFi.h"
-#include <Arduino_JSON.h>
 
 // 四路电源模块控制指令字符串
 String contr_string_on = "{\"power\":{\"ch0\":\"1023\",\"ch1\":\"1023\",\"ch2\":\"1023\",\"ch3\":\"1023\"}}";
@@ -108,23 +104,6 @@ void lv_event_cb_dorm_button_2(lv_event_t *e)
     {
     }
 }
-// 主动请求和搜寻设备
-void lv_event_cb_dorm_button_3(lv_event_t *e)
-{
-    lv_event_code_t event_code = lv_event_get_code(e);
-    lv_obj_t *target = lv_event_get_target(e);
-    // 按下时触发一次
-    if (event_code == LV_EVENT_PRESSED)
-    {
-        // 向舵机控制模块发送关闭指令
-        heartLink.sendToDeviceType("ALL_DEVICES", "Im_host_box", 100); // 强制广播搜索
-        Serial.println("已经按下搜寻设备按钮，发送搜寻指令");
-    }
-    // 放开时触发一次
-    if (event_code == LV_EVENT_RELEASED)
-    {
-    }
-}
 
 // 桌面灯开关事件回调函数
 void lv_event_cb_dorm_chakeable_1(lv_event_t *e)
@@ -208,6 +187,106 @@ void lv_event_cb_dorm_chakeable_1(lv_event_t *e)
         //               dorm_power_states.ch2_pwm,
         //               dorm_power_states.ch3_pwm);
     }
+}
+
+uint8_t container_state = HIGH;
+// 记录按键按下状态
+uint8_t button_pressed_state = false;
+
+/**
+ * @brief 四路电源控制器总开关事件回调函数
+ * @note  可以一键控制所有电源模块的开关
+ */
+void lv_event_cb_dorm_container_1(lv_event_t *e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t *target = lv_event_get_target(e);
+    // 按下时触发一次
+    if (event_code == LV_EVENT_PRESSED)
+    {
+        // 按下后为0 模拟上拉的按键按下
+        container_state = LOW;
+
+        char button_press_text[32];
+        snprintf(button_press_text, sizeof(button_press_text), "状态:正在点击");
+        lv_label_set_text(objects.ui_lable_dorm_overview_17, button_press_text);
+    }
+    // 放开时触发一次
+    if (event_code == LV_EVENT_RELEASED)
+    {
+        // 放开后为1 模拟上拉的按键闲置
+        container_state = HIGH;
+    }
+}
+
+// 回调函数声明
+uint8_t myReadPin_1(uint16_t gpio);
+void handle_button1_events(SF_Button_Event event);
+// 创建按键并且绑定到引脚 这里将LVGL作为虚拟按键 所以引脚号随便填
+SF_Button btn1(0, myReadPin_1, handle_button1_events, NULL, true);
+// 这个回调函数会返回按键的状态信息
+void handle_button1_events(SF_Button_Event event)
+{
+    char button_press_text[32];
+    switch (event)
+    {
+    case BUTTON_LONG_PRESS_START:
+        if (btn1.getClicks() > 1)
+        {
+            Serial.print("长按前已经连击: ");
+            Serial.print(btn1.getClicks());
+            Serial.println(" 次");
+        }
+        Serial.println("按键正在长按");
+
+        button_pressed_state = true; // 记录按键按下状态
+
+        char button_press_text[32];
+        snprintf(button_press_text, sizeof(button_press_text), "状态:长按中");
+        lv_label_set_text(objects.ui_lable_dorm_overview_17, button_press_text);
+
+        break;
+
+    case BUTTON_LONG_PRESS_END:
+        Serial.print("按键长按结束,时间为: ");
+        Serial.print(btn1.currentPressTime()); // 返回按键被按下到放开的完整时间
+        Serial.println(" ms");
+
+        button_pressed_state = false; // 记录按键按下状态
+
+        snprintf(button_press_text, sizeof(button_press_text), "状态:长按结束");
+        lv_label_set_text(objects.ui_lable_dorm_overview_17, button_press_text);
+
+        break;
+
+    default:
+        Serial.print("按键的点击次数为:");
+        Serial.println((int16_t)event);
+
+        // 双击
+        if (btn1.getClicks() == 2)
+        {
+            // 切换到设备控制页面
+            switch_screen_with_anim(&objects.dorm_monitor_devices,
+                                    LV_SCR_LOAD_ANIM_FADE_IN,
+                                    300,
+                                    0,
+                                    create_screen_dorm_monitor_devices,
+                                    false);
+        }
+
+        snprintf(button_press_text, sizeof(button_press_text), "状态:点击结束");
+        lv_label_set_text(objects.ui_lable_dorm_overview_17, button_press_text);
+    }
+    // Serial.print("当前按键记录状态为: ");  //每次单击后翻转 用一个变量记住翻转后的状态
+    // Serial.println(btn1.getState());
+}
+
+// 这个回调函数中传回GPIO状态，或是其他虚拟按键
+uint8_t myReadPin_1(uint16_t gpio)
+{
+    // 读取LVGL状态作为按键输入
+    return container_state;
 }
 
 /**
@@ -476,113 +555,6 @@ void processSensorData()
     }
 }
 
-// /**
-//  * @brief 处理接收到的传感器数据
-//  */
-// void processSensorData()
-// {
-
-//     // 检查队列是否有效
-//     if (sensorDataQueue == NULL)
-//     {
-//         Serial.println("[处理] 错误：队列未初始化");
-//         return;
-//     }
-
-//     char sensorData[520];
-
-//     // 检查队列中是否有传感器数据
-//     if (xQueueReceive(sensorDataQueue, &sensorData, 0) == pdTRUE)
-//     {
-//         Serial.println("[处理] 收到传感器数据:");
-//         Serial.println(sensorData);
-
-//         // 解析JSON数据
-//         JSONVar jsonData = JSON.parse(sensorData);
-
-//         // 检查JSON解析是否成功
-//         if (JSON.typeof(jsonData) == "undefined")
-//         {
-//             Serial.println("[处理] JSON解析失败");
-//             return;
-//         }
-
-//         // 检查是否存在light_control_data对象
-//         if (jsonData.hasOwnProperty("light_control_data"))
-//         {
-//             JSONVar controlData = jsonData["light_control_data"];
-
-//             // 检查是否存在sensors对象
-//             if (controlData.hasOwnProperty("sensors"))
-//             {
-//                 JSONVar sensors = controlData["sensors"];
-//                 float temperature = 0.0;
-//                 float humidity = 0.0;
-//                 float lux = 0.0;
-
-//                 // 解析温度
-//                 if (sensors.hasOwnProperty("temp") && JSON.typeof(sensors["temp"]) == "number")
-//                 {
-//                     temperature = (double)sensors["temp"];
-//                 }
-//                 else if (sensors.hasOwnProperty("temp") && (const char *)sensors["temp"] != "null")
-//                 {
-//                     temperature = atof((const char *)sensors["temp"]);
-//                 }
-
-//                 // 解析湿度
-//                 if (sensors.hasOwnProperty("humi") && JSON.typeof(sensors["humi"]) == "number")
-//                 {
-//                     humidity = (double)sensors["humi"];
-//                 }
-//                 else if (sensors.hasOwnProperty("humi") && (const char *)sensors["humi"] != "null")
-//                 {
-//                     humidity = atof((const char *)sensors["humi"]);
-//                 }
-
-//                 // 解析光照强度
-//                 if (sensors.hasOwnProperty("lux") && JSON.typeof(sensors["lux"]) == "number")
-//                 {
-//                     lux = (double)sensors["lux"];
-//                 }
-//                 else if (sensors.hasOwnProperty("lux") && (const char *)sensors["lux"] != "null")
-//                 {
-//                     lux = atof((const char *)sensors["lux"]);
-//                 }
-
-//                 // 输出到串口
-//                 Serial.printf("[处理] 解析结果 - 温度: %.1f°C, 湿度: %.1f%%, 光照: %.0flux\n",
-//                               temperature, humidity, lux);
-
-//                 // 更新UI显示
-//                 char displayText[50];
-
-//                 // 更新室内温度显示
-//                 snprintf(displayText, sizeof(displayText), "室内温度: %.1f°C", temperature);
-//                 lv_label_set_text(objects.ui_lable_dorm_overview_5, displayText);
-
-//                 // 更新室内湿度显示
-//                 snprintf(displayText, sizeof(displayText), "室内湿度: %.1f%%", humidity);
-//                 lv_label_set_text(objects.ui_lable_dorm_overview_6, displayText);
-
-//                 // 更新室内光照度显示
-//                 snprintf(displayText, sizeof(displayText), "室内光照度: %.0flux", lux);
-//                 lv_label_set_text(objects.ui_lable_dorm_overview_13, displayText);
-
-//                 Serial.println("[处理] UI显示已更新");
-//             }
-//             else
-//             {
-//                 Serial.println("[处理] JSON中未找到sensors对象");
-//             }
-//         }
-//         else
-//         {
-//             Serial.println("[处理] JSON中未找到light_control_data对象");
-//         }
-//     }
-// }
-
 // 初始化队列
 void initSensorDataQueue()
 {
@@ -609,7 +581,7 @@ void initSensorDataQueue()
     }
 }
 
-void dorm_manager_dashboard_setup()
+void dorm_monitor_setup()
 {
     // 初始化传感器数据队列
     initSensorDataQueue();
@@ -618,22 +590,19 @@ void dorm_manager_dashboard_setup()
     // 舵机灯光控制按钮事件绑定
     lv_obj_add_event_cb(objects.ui_btn_dorm_overview_1, lv_event_cb_dorm_button_1, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(objects.ui_btn_dorm_overview_2, lv_event_cb_dorm_button_2, LV_EVENT_ALL, NULL);
-    // 搜寻设备按钮事件绑定
-    lv_obj_add_event_cb(objects.ui_btn_dorm_overview_3, lv_event_cb_dorm_button_3, LV_EVENT_ALL, NULL);
+
+    // 绑定容器事件回调函数
+    lv_obj_add_event_cb(objects.ui_container_dorm_overview_1, lv_event_cb_dorm_container_1, LV_EVENT_ALL, NULL);
 }
 
-void dorm_manager_dashboard_update()
+void dorm_monitor_loop()
 {
+    btn1.run(); // 按键状态轮询
+
     static uint32_t last_update_time = 0;
-    if ((uint32_t)(millis() - last_update_time) >= 1000) // 每500ms更新一次
+    if ((uint32_t)(millis() - last_update_time) >= 1000)
     {
         last_update_time = millis();
-
-        // 显示可控制的设备数量
-        uint8_t stationCount = WiFi.softAPgetStationNum();
-        char ap_conn_text[25];
-        snprintf(ap_conn_text, sizeof(ap_conn_text), "可控制设备: %d个", stationCount);
-        lv_label_set_text(objects.ui_lable_dorm_overview_11, ap_conn_text);
 
         // 其他定时更新任务可以添加在这里
         // 处理传感器数据（检查队列）
@@ -647,5 +616,28 @@ void dorm_manager_dashboard_update()
         last_sensor_request_time = millis();
 
         requestAllSensorData();
+    }
+
+    // 更新UI显示的按键参数 300ms
+    static uint32_t last_ui_update_time = 0;
+    if ((uint32_t)(millis() - last_ui_update_time) >= 300) // 每300ms更新一次
+    {
+        last_ui_update_time = millis();
+
+        // ui_lable_dorm_overview_15 显示按键按下的次数
+        char button_press_text[30];
+        snprintf(button_press_text, sizeof(button_press_text), "次数:%d", btn1.getClicks());
+        lv_label_set_text(objects.ui_lable_dorm_overview_15, button_press_text);
+
+        // ui_lable_dorm_overview_16 显示按下的时间 S
+        if (button_pressed_state)
+        {
+            snprintf(button_press_text, sizeof(button_press_text), "时间:%dS", btn1.currentPressTime() / 1000);
+            lv_label_set_text(objects.ui_lable_dorm_overview_16, button_press_text);
+        }
+        else
+        {
+            lv_label_set_text(objects.ui_lable_dorm_overview_16, "时间:0S");
+        }
     }
 }

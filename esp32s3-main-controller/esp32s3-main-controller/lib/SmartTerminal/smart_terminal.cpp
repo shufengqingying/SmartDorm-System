@@ -116,6 +116,18 @@ void smart_terminal_init()
 
     BaseType_t ret;
 
+    // 创建 LVGL UI 专用事件组 用于 UI 向核心服务发送命令
+    uiEventGroup = xEventGroupCreate();
+    if (uiEventGroup == NULL)
+    {
+        Serial.println("ERROR: Failed to create LVGL UI event group!");
+        configASSERT(uiEventGroup);
+    }
+
+    // 创建二进制信号量 初始为 0，表示未开启设备发现模式
+    discoveryModeActiveSem = xSemaphoreCreateBinary();
+    configASSERT(discoveryModeActiveSem != NULL);
+
     // 创建LVGL后端任务
     ret = xTaskCreatePinnedToCore(
         lvgl_backend_handler,

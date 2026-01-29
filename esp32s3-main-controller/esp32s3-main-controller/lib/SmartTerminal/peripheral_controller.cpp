@@ -114,7 +114,9 @@ void sf_parse_Data_Read()
 // 外设初始化
 void peripheral_init()
 {
-  Serial.println("[外设服务] 等待储存系统初始化...");
+  Serial.println("[外设服务] 开始初始化,等待储存系统初始化...");
+
+  // ==========|初始化准备|=========
 
   // 等待存储初始化完成事件
   if (system_events != NULL)
@@ -128,21 +130,22 @@ void peripheral_init()
 
     if (bits & EVENT_STORAGE_INIT_DONE)
     {
-      // Serial.println("[外设服务] 存储系统已就绪，开始初始化...");
+      // 无限等待储存服务初始化完成
     }
   }
-  else
-  {
-    // Serial.println("[外设服务] 事件组未创建，直接初始化...");
-  }
 
-  //==--==--==|疏风的库函数初始化|==--==--//
+  // ==========|初始化开始|=========
+
+  // 初始化工具库
   sf_parse.begin(sf_parse_Data_Read, sf_parse_Callback, true); // 传入获取数据的回调函数和数据接收完成的回调函数
   sf_table.begin();
 
+  // 电量屏幕背光
   delay(100); // 等待屏幕稳定
   pinMode(21, OUTPUT);
   digitalWrite(21, HIGH); // 打开屏幕背光
+
+  // ==========|初始化结束通知|=========
 
   Serial.println("[外设服务] 初始化完成");
 }

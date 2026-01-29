@@ -9,7 +9,7 @@ const String HeartLink::BROADCAST_MAC = "FF:FF:FF:FF:FF:FF";
 SF_HeartLink_Error HeartLink::inspectDevice(const String &type, const IPAddress &ip, const String &mac)
 {
     // 检查是否已经存在该设备,存在则更新心跳时间
-    for (uint8_t i = 0; i < HeartLinkNumber; i++)
+    for (uint8_t i = 0; i < SF_HEARTLINK_MAX_DEVICE_COUNT; i++)
     {
         if (deviceRegistry[i].isActive)
         {
@@ -34,7 +34,7 @@ SF_HeartLink_Error HeartLink::inspectDevice(const String &type, const IPAddress 
 // 添加设备,自动覆盖isActive=false项或新增空位
 SF_HeartLink_Error HeartLink::addDevice(String type, const IPAddress &ip, const String &mac)
 { // for循环存入信息
-    for (uint8_t i = 0; i < HeartLinkNumber; i++)
+    for (uint8_t i = 0; i < SF_HEARTLINK_MAX_DEVICE_COUNT; i++)
     { // 如果设备不活跃
         if (!deviceRegistry[i].isActive)
         {
@@ -85,7 +85,7 @@ SF_HeartLink_Error HeartLink::run()
     {
         heartbeatCheckTimer = millis();
 
-        for (uint8_t i = 0; i < HeartLinkNumber; i++)
+        for (uint8_t i = 0; i < SF_HEARTLINK_MAX_DEVICE_COUNT; i++)
         {
             // 心跳检测
             if (deviceRegistry[i].isActive)
@@ -132,7 +132,7 @@ SF_HeartLink_Error HeartLink::sendToDeviceType(String deviceTypeStr,
     SF_HeartLink_Error result = SF_HEARTLINK_ERROR_SEND_FAIL;
 
     // 遍历设备注册表，查找匹配的设备类型字符串
-    for (uint8_t i = 0; i < HeartLinkNumber; i++)
+    for (uint8_t i = 0; i < SF_HEARTLINK_MAX_DEVICE_COUNT; i++)
     {
         // 检查设备类型是否匹配（精确匹配）
         if (deviceRegistry[i].deviceType == deviceTypeStr)
@@ -182,7 +182,7 @@ SF_HeartLink_Error HeartLink::isDeviceTypeActive(const String &deviceType)
 {
     bool foundAnyDevice = false;
 
-    for (uint8_t i = 0; i < HeartLinkNumber; i++)
+    for (uint8_t i = 0; i < SF_HEARTLINK_MAX_DEVICE_COUNT; i++)
     {
         if (deviceRegistry[i].deviceType == deviceType)
         {
@@ -205,7 +205,7 @@ SF_HeartLink_Error HeartLink::isDeviceTypeActive(const String &deviceType)
 // 检查指定IP地址的设备是否活跃
 SF_HeartLink_Error HeartLink::isIPActive(const IPAddress &ip)
 {
-    for (uint8_t i = 0; i < HeartLinkNumber; i++)
+    for (uint8_t i = 0; i < SF_HEARTLINK_MAX_DEVICE_COUNT; i++)
     {
         if (deviceRegistry[i].deviceType.length() > 0 &&
             deviceRegistry[i].ipAddress == ip)
@@ -227,7 +227,7 @@ SF_HeartLink_Error HeartLink::isIPActive(const IPAddress &ip)
 // 检查指定MAC地址的设备是否活跃
 SF_HeartLink_Error HeartLink::isMACActive(const String &mac)
 {
-    for (uint8_t i = 0; i < HeartLinkNumber; i++)
+    for (uint8_t i = 0; i < SF_HEARTLINK_MAX_DEVICE_COUNT; i++)
     {
         if (deviceRegistry[i].deviceType.length() > 0 &&
             deviceRegistry[i].macAddress == mac)

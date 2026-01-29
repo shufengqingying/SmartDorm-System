@@ -3,11 +3,16 @@
 #include <Arduino.h>
 #include "WiFi.h" //esp32
 
-#define HeartSentTime 15000  // 自动发送心跳包的时间
+#define HeartSentTime 5000   // 自动发送心跳包的时间
 #define ActiveTimeSet 120000 // 定义设备活跃心跳时间
 
-// 12个设备大概需要1.12kb内存，可以将预分配大小改成0，节省内存但可能导致碎片
-#define HeartLinkNumber 12 // 定义最大设备数量
+// 如果统一的配置头文件 SF_Config.h 存在，则使用其中的定义，否则使用默认值
+#ifndef SF_HEARTLINK_MAX_DEVICE_COUNT
+/**
+ * 如果没有统一的配置头文件，将使用默认的配置定义最大设备数量,
+ * 12个设备大概需要1.12kb内存，可以将预分配大小改成0，节省内存但可能导致碎片*/
+#define SF_HEARTLINK_MAX_DEVICE_COUNT 12 
+#endif
 
 // 预分配大小定义
 #define DEVICE_TYPE_RESERVE_SIZE 32 // 设备类型预分配大小 (足够容纳最长设备名)
@@ -66,7 +71,7 @@ private:
             macAddress.reserve(MAC_ADDRESS_RESERVE_SIZE);
         }
     };
-    HeartLinkDevice deviceRegistry[HeartLinkNumber]; // 结构体数组
+    HeartLinkDevice deviceRegistry[SF_HEARTLINK_MAX_DEVICE_COUNT]; // 结构体数组
 
     uint32_t heartbeatSendTimer; // 心跳包发送定时器
 
@@ -216,6 +221,9 @@ extern HeartLink heartLink; // 声明类后,可以在外部调用
     2025.11.8  修改查询函数，完善发送函数
     2025.11.9  删除查询与获取函数，使库职能更加单一,新增设备状态查询函数
     2025.11.20 修复一个bug，给发送函数的用户参数设置默认值0
+    2025.12.13 添加了模块名称的Define定义
+    2026-1-12
+    添加了统一的配置头文件支持
 
     B站主页链接：【疏风轻影的个人空间-哔哩哔哩】 https://b23.tv/c9Fy7Dj 按住Ctrl+单击打开
     QQ群：疏风的嵌入式交流群【378338535】 答案：疏风

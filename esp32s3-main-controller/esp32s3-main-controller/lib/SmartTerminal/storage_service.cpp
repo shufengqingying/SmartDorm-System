@@ -206,7 +206,7 @@ void handleFlashTableOp(FlashTableCmd commandId, String commandSign)
         else if (commandId == FT_TRAVERSE_ALL)
         {
             Serial.println("修改后的数组为：");
-            for (int i = 0; i < flash_table_tabuffer_long + 1; i++)
+            for (int i = 0; i < SF_FLASH_TABLE_BUFFER_LENGTH + 1; i++)
             {
                 if (sf_table.readString(i).length() > 0)
                 {
@@ -295,6 +295,10 @@ void storage_init(void)
 {
     Serial.println("[存储服务] 开始初始化...");
 
+    // ==========|初始化准备|=========
+
+    // ==========|初始化开始|=========
+
     // 初始化FFat文件系统
     if (!ffat_begin())
     {
@@ -309,15 +313,13 @@ void storage_init(void)
     Serial.println("[存储服务] 正在初始化数据表格...");
     sf_table.begin();
 
+    // ==========|初始化结束通知|=========
+
     // 初始化完成，设置事件标志
     if (system_events != NULL)
     {
         xEventGroupSetBits(system_events, EVENT_STORAGE_INIT_DONE);
         Serial.println("[存储服务] 初始化完成，已通知系统");
-    }
-    else
-    {
-        // Serial.println("[存储服务] 初始化完成，但事件组未创建");
     }
 }
 

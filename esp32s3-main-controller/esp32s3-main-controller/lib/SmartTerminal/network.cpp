@@ -6,6 +6,9 @@
 #include <WiFiMulti.h> // 列表WiFi连接库
 #include <Arduino_json.h>
 
+// HMAC消息认证码库
+#include "esp_hmac.h"
+
 //==--==|个人工具库|==--==//
 #include "SF_HeartLink.h" //网络心跳管理库
 #include "SF_UDP_ESP32.h" //UDP通讯库
@@ -415,6 +418,19 @@ void OnDataRecv(const esp_now_recv_info_t *recv_info, const uint8_t *data, int d
   // 创建固定IP地址 0.0.0.0（用于心跳列表）
   IPAddress senderIpAddress(0, 0, 0, 0);
 
+  // 判断是否处于设备发现模式（信号量为1表示开启）
+  if (xSemaphoreTake(discoveryModeActiveSem, 0) == pdTRUE)
+  {
+    // 信号量为1：当前处于发现模式
+    // TODO: 执行发现模式下的逻辑（如添加/更新设备）
+    if (receivedDataStr == DEVICE_LIGHT_BOX)
+    {
+      Serial.printf("配对请求：单路灯光控制模块，MAC:%s\r\n", senderMacAddress.c_str());
+    }
+    // 归还信号量，保持二进制信号量的值始终为1，直到被手动清除
+    xSemaphoreGive(discoveryModeActiveSem);
+  }
+
   // 当从机传来心跳请求时，调用心跳库的inspectDevice函数添加或更新设备列表
   SF_HeartLink_Error err = SF_HEARTLINK_ERROR_NONE; // 初始化错误码
 
@@ -505,7 +521,9 @@ void OnDataRecv(const esp_now_recv_info_t *recv_info, const uint8_t *data, int d
 
 void network_init()
 {
-  Serial.println("[WiFi网络服务] 开始初始化...");
+  Serial.println("[WiFi网络服务] 开始初始化,等待储存服务初始化...");
+
+  // ==========|初始化准备|=========
 
   // 等待存储初始化完成事件
   if (system_events != NULL)
@@ -519,16 +537,12 @@ void network_init()
 
     if (bits & EVENT_STORAGE_INIT_DONE)
     {
-      Serial.println("[WiFi网络服务] 存储系统已就绪，开始初始化WiFi网络服务...");
+      // 无限等待储存服务初始化完成
     }
   }
-  else
-  {
-    // Serial.println("[WiFi网络服务] 事件组未创建，直接初始化...");
-    // 原有的传感器初始化代码
-  }
 
-  //==--==|初始化WiFi|==--==//
+  // ==========|初始化开始|=========
+
   wifiMulti.addAP(ssid1, password1);
   wifiMulti.addAP(ssid2, password2);
   wifiMulti.addAP(ssid3, password3);
@@ -604,7 +618,7 @@ void network_init()
   Serial.println("AP IP address: ");
   Serial.println(WiFi.softAPIP()); // 打印AP的IP地址，方便其他设备连接
 
-  //==--==|初始化工具库|==--==//
+  // 初始化工具库
   heartLink.begin(onTransmit);
   sf_udp.begin(localPort, udpDataCallback); // UDP通讯库
 
@@ -629,15 +643,12 @@ void network_init()
     Serial.println("STA模式: 未连接");
   }
 
-  // 初始化完成，设置事件标志
+  // ==========|初始化结束通知|=========
+
   if (system_events != NULL)
   {
     xEventGroupSetBits(system_events, EVENT_NETWORK_CONNECTED);
     Serial.println("[WiFi网络服务] 初始化完成，已通知系统");
-  }
-  else
-  {
-    Serial.println("[WiFi网络服务] 初始化完成，但事件组未创建");
   }
 }
 

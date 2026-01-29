@@ -1,8 +1,8 @@
 {
   "navigation": {
-    "selectedUserPageObject": "[SmartDorm_MasterUI.eez-project]:/userPages/0",
+    "selectedUserPageObject": "[SmartDorm_MasterUI.eez-project]:/userPages/4",
     "selectedFontObject": "[SmartDorm_MasterUI.eez-project]:/fonts/3",
-    "selectedBitmapObject": "[SmartDorm_MasterUI.eez-project]:/bitmaps/3",
+    "selectedBitmapObject": "[SmartDorm_MasterUI.eez-project]:/bitmaps/13",
     "subnavigationSelectedItems": {
       "variables-tab/sub-navigation/selected-item": "Widgets"
     }
@@ -25,7 +25,6 @@
           },
           {
             "type": "border",
-            "selected": 2,
             "size": 240,
             "location": "right",
             "children": [
@@ -81,8 +80,6 @@
           },
           {
             "type": "border",
-            "selected": 0,
-            "size": 29.646522521972656,
             "location": "bottom",
             "children": [
               {
@@ -124,17 +121,17 @@
         ],
         "layout": {
           "type": "row",
-          "id": "#f46a5949-c9aa-4223-a6bd-d6b7ac2194ca",
+          "id": "#fea15193-8395-48c1-ab91-3efdcb0c399d",
           "children": [
             {
               "type": "row",
-              "id": "#1ca12a83-fc6f-49d4-91e6-322273688f17",
-              "weight": 18.081739916415476,
+              "id": "#507a491a-17b2-4653-862f-9158a614748f",
+              "weight": 15,
               "children": [
                 {
                   "type": "tabset",
-                  "id": "#105ccc32-676e-48e9-9461-36371112fb18",
-                  "weight": 0.5469045757088962,
+                  "id": "#6ac8312f-45b4-4a91-8f0c-5eadf75f6f8d",
+                  "weight": 1,
                   "enableClose": false,
                   "children": [
                     {
@@ -165,13 +162,13 @@
                 },
                 {
                   "type": "tabset",
-                  "id": "#8943cfea-d720-452f-bc27-d20551c5877e",
-                  "weight": 1.523453393364694,
+                  "id": "#6d76a44f-edde-4d44-a35c-d60e4740e540",
+                  "weight": 1,
                   "enableClose": false,
                   "children": [
                     {
                       "type": "tab",
-                      "id": "#8c5c0290-5a72-4b55-84ca-e539989aff6d",
+                      "id": "#5fed19e3-c500-4dcd-b646-efb3d9530955",
                       "name": "Widgets Structure",
                       "component": "flow-structure",
                       "enableClose": false,
@@ -181,9 +178,8 @@
                 },
                 {
                   "type": "tabset",
-                  "id": "#8cd07155-1645-4b4e-af1d-334b8d9de3aa",
-                  "weight": 0.3495138257982048,
-                  "selected": 1,
+                  "id": "#937478d4-3d6b-4fcd-a0d6-b4171af84a59",
+                  "weight": 1,
                   "enableClose": false,
                   "children": [
                     {
@@ -193,17 +189,6 @@
                       "component": "variables",
                       "enableClose": false,
                       "icon": "svg:variable"
-                    },
-                    {
-                      "type": "tab",
-                      "id": "#11993662-87f0-4a6f-a9b6-a41621b30a12",
-                      "name": "icon_si_yuan_14",
-                      "component": "editor",
-                      "config": {
-                        "objectPath": "[SmartDorm_MasterUI.eez-project]:/fonts/3",
-                        "permanent": false
-                      },
-                      "icon": "material:font_download"
                     }
                   ]
                 }
@@ -212,18 +197,40 @@
             {
               "type": "tabset",
               "id": "EDITORS",
-              "weight": 48.89000061023836,
+              "weight": 54.42877291960508,
               "enableDeleteWhenEmpty": false,
               "enableClose": false,
               "children": [
                 {
                   "type": "tab",
-                  "id": "#1580c46a-daaf-4c0f-87a8-1428e8d40c1d",
-                  "name": "Main",
+                  "id": "#35f6b244-3b99-4fe9-9f05-4a581a90ca72",
+                  "name": "communication_tools_espnow",
                   "component": "editor",
                   "config": {
-                    "objectPath": "[SmartDorm_MasterUI.eez-project]:/userPages/0",
+                    "objectPath": "[SmartDorm_MasterUI.eez-project]:/userPages/4",
                     "permanent": false
+                  },
+                  "icon": "svg:page"
+                },
+                {
+                  "type": "tab",
+                  "id": "#d3e89a1d-c461-408e-b69a-1f5923182552",
+                  "name": "icon_si_yuan_14",
+                  "component": "editor",
+                  "config": {
+                    "objectPath": "[SmartDorm_MasterUI.eez-project]:/fonts/3",
+                    "permanent": false
+                  },
+                  "icon": "material:font_download"
+                },
+                {
+                  "type": "tab",
+                  "id": "#49e87aea-733f-43b7-af83-f7d3e2e5f9f3",
+                  "name": "communication_tools_uart",
+                  "component": "editor",
+                  "config": {
+                    "objectPath": "[SmartDorm_MasterUI.eez-project]:/userPages/3",
+                    "permanent": true
                   },
                   "icon": "svg:page"
                 }
@@ -232,12 +239,12 @@
             },
             {
               "type": "row",
-              "id": "#c8d5b471-9577-4a5d-933e-beb81bed16ce",
-              "weight": 33.02825947334618,
+              "id": "#3077cf0f-419b-413c-ac92-853d5fdebb92",
+              "weight": 30.571227080394923,
               "children": [
                 {
                   "type": "tabset",
-                  "id": "#c9fdbc32-c526-4ae7-9b01-ea696e869519",
+                  "id": "#c9a08700-dac5-449b-bf3e-85b153207da7",
                   "weight": 2,
                   "children": [
                     {
@@ -252,7 +259,7 @@
                 },
                 {
                   "type": "tabset",
-                  "id": "#a73e37bf-12cd-4141-a10d-e09ae9413e7c",
+                  "id": "#24d8011f-bc6f-439d-9c4a-1ee10f8ddead",
                   "weight": 1,
                   "children": [
                     {
@@ -335,11 +342,11 @@
         ],
         "layout": {
           "type": "row",
-          "id": "#cb329f0b-c635-463b-ad22-69a39f5579de",
+          "id": "#41edfea6-302c-42de-8970-0e1abf431932",
           "children": [
             {
               "type": "tabset",
-              "id": "#25752da4-1c80-4658-95d8-7a15d605f6a4",
+              "id": "#6aa812f5-3f76-473d-b447-5713d86ddc3f",
               "weight": 0,
               "enableClose": false,
               "children": [
@@ -364,7 +371,7 @@
             },
             {
               "type": "tabset",
-              "id": "#bcd28da4-5511-49f7-9580-c7b07dde3703",
+              "id": "#8ae1beba-1b7b-4a1a-9c8a-9bebd5bb643c",
               "weight": 0,
               "children": [
                 {
@@ -393,17 +400,17 @@
         "borders": [],
         "layout": {
           "type": "row",
-          "id": "#cc2169c9-db3c-4884-b843-fff4069a25c6",
+          "id": "#e85a7317-7a9b-4820-bbe2-040472361da0",
           "children": [
             {
               "type": "row",
-              "id": "#99b1b4e4-5d9e-47b3-abd8-4ec80d63b2bc",
+              "id": "#ebcf91de-c927-46f8-bf07-7676777370dc",
               "weight": 0,
               "width": 320,
               "children": [
                 {
                   "type": "tabset",
-                  "id": "#086a66be-152c-45cf-85f1-e5f896f04528",
+                  "id": "#e75afae1-d48b-402b-9e90-871f96614981",
                   "weight": 1,
                   "children": [
                     {
@@ -434,12 +441,12 @@
                 },
                 {
                   "type": "tabset",
-                  "id": "#18eb329e-b33c-49cd-ae47-34188dec6767",
+                  "id": "#b630e5ac-7848-4cc0-ab11-625a1733ae30",
                   "weight": 1,
                   "children": [
                     {
                       "type": "tab",
-                      "id": "#689d09f4-9c68-424e-bc70-9dfe46b7123a",
+                      "id": "#d7bfd062-6d64-4ad9-894c-728f101b299b",
                       "name": "Active Flows",
                       "component": "active-flows",
                       "enableClose": false,
@@ -449,12 +456,12 @@
                 },
                 {
                   "type": "tabset",
-                  "id": "#62470223-ad63-459c-ab58-ca62725de586",
+                  "id": "#5eff9f14-bdfc-42a6-af74-88d072f9e369",
                   "weight": 2,
                   "children": [
                     {
                       "type": "tab",
-                      "id": "#b084f39a-c542-4a76-9470-19b09ee3c59a",
+                      "id": "#1374ca28-785b-4fa8-bffd-4a6c786f852a",
                       "name": "Watch",
                       "component": "watch",
                       "enableClose": false,
@@ -471,23 +478,22 @@
               "selected": -1,
               "enableDeleteWhenEmpty": false,
               "enableClose": false,
-              "children": [],
-              "active": true
+              "children": []
             },
             {
               "type": "row",
-              "id": "#d9e3f6d0-35ce-4544-8994-121bb2fc140b",
+              "id": "#2172e362-3d7a-4182-ad79-449c1abd7b3c",
               "weight": 0,
               "width": 320,
               "children": [
                 {
                   "type": "tabset",
-                  "id": "#b72cb514-5073-4543-869a-6f05b21feaa1",
+                  "id": "#6eae437a-a355-406e-99ba-3e00943be8bd",
                   "weight": 1,
                   "children": [
                     {
                       "type": "tab",
-                      "id": "#9f737f0c-e7a8-49aa-8d03-1b988ec432bf",
+                      "id": "#1111ef90-80f6-4f14-ae59-3ecb47b15e00",
                       "name": "Queue",
                       "component": "queue",
                       "enableClose": false,
@@ -505,7 +511,7 @@
                 },
                 {
                   "type": "tabset",
-                  "id": "#858c9d0b-b110-4a4e-8cc4-d406da3e383d",
+                  "id": "#13b0dc2d-d73c-4ff6-bad8-21f45d883eee",
                   "weight": 2,
                   "children": [
                     {
@@ -536,15 +542,15 @@
         "borders": [],
         "layout": {
           "type": "row",
-          "id": "#4ea59e47-309b-43ab-9543-33703f0d08f0",
+          "id": "#04c798de-c923-4811-a3eb-5b3b8e5b3a85",
           "children": [
             {
               "type": "row",
-              "id": "#e6565eeb-bc7e-422b-8de1-d8e3e6428a88",
+              "id": "#84f0a0c8-e6b0-47b4-af44-307cd2390478",
               "children": [
                 {
                   "type": "tabset",
-                  "id": "#c2f99bab-837d-479f-8530-1aae5f5161d6",
+                  "id": "#283740df-9b34-4ced-88f5-27668c40aac5",
                   "weight": 75,
                   "enableDrop": false,
                   "enableDrag": false,
@@ -553,17 +559,16 @@
                   "children": [
                     {
                       "type": "tab",
-                      "id": "#d774e298-dd9c-4ac2-9819-329c0c6b2f03",
+                      "id": "#f5ec748d-30d4-4cc6-862d-e6a59ad6eb8a",
                       "name": "Bitmaps",
                       "component": "bitmaps",
                       "enableClose": false
                     }
-                  ],
-                  "active": true
+                  ]
                 },
                 {
                   "type": "tabset",
-                  "id": "#175bda16-bdcc-49a5-953d-2a2933d2badc",
+                  "id": "#28aba95c-da8e-4438-84a6-be9b4f9f7c2b",
                   "weight": 25,
                   "enableDrop": false,
                   "enableDrag": false,
@@ -572,7 +577,7 @@
                   "children": [
                     {
                       "type": "tab",
-                      "id": "#bd7002e5-6477-4cb7-a7ae-a69a4d1dcf79",
+                      "id": "#0693633b-c42a-4f7b-ba33-938f934f50e5",
                       "name": "Preview",
                       "component": "preview",
                       "enableClose": false
@@ -597,12 +602,11 @@
         "borders": [],
         "layout": {
           "type": "row",
-          "id": "#80d5bd89-bda0-4028-9a8b-4bea8f25bf56",
+          "id": "#49d7bd6b-31ff-49db-a614-2888dcedcf73",
           "children": [
             {
               "type": "tabset",
-              "id": "#ff7ecfd8-2b38-411d-b5ca-59e62c29071c",
-              "weight": 200,
+              "id": "#dd08bf0e-168b-4892-a34e-61a49e0e554c",
               "enableDrop": false,
               "enableDrag": false,
               "enableClose": false,
@@ -610,7 +614,7 @@
               "children": [
                 {
                   "type": "tab",
-                  "id": "#d5275ff3-f4af-406c-bcea-2739702fa1fe",
+                  "id": "#44f43073-a1a2-400b-808d-246aceeee740",
                   "component": "glyphs",
                   "enableClose": false
                 }
@@ -619,8 +623,7 @@
             },
             {
               "type": "tabset",
-              "id": "#d1376303-0873-488c-8e06-42a42c337c54",
-              "weight": 0,
+              "id": "#68685f87-1f8a-445a-af84-b19acceea00a",
               "enableDrop": false,
               "enableDrag": false,
               "enableClose": false,
@@ -628,7 +631,7 @@
               "children": [
                 {
                   "type": "tab",
-                  "id": "#fe0275ab-6635-492b-a4c0-019ec6cec3f5",
+                  "id": "#c93232f4-3f6f-40e5-83b1-92e9e7b039d7",
                   "component": "editor",
                   "enableClose": false
                 }
@@ -650,15 +653,15 @@
         "borders": [],
         "layout": {
           "type": "row",
-          "id": "#640d8980-1f4d-462a-b388-c015e1f71beb",
+          "id": "#a85be49a-ac55-47b6-91c7-4039163ddb06",
           "children": [
             {
               "type": "row",
-              "id": "#df1006ee-590a-4481-a4fa-eb4d5590357f",
+              "id": "#447a8ea4-9f39-476b-a9f0-82dff3625268",
               "children": [
                 {
                   "type": "tabset",
-                  "id": "#fb15eda7-c4ff-47a2-bd0e-001d304c0b63",
+                  "id": "#c7248764-0d9d-41a0-a96c-8881d79bee7d",
                   "children": [
                     {
                       "type": "tab",
@@ -678,7 +681,7 @@
                 },
                 {
                   "type": "tabset",
-                  "id": "#77137e3f-c013-4d64-a1d1-22f92bc78b01",
+                  "id": "#9a7c509a-cfe1-4696-bc5b-17a9a779bdcc",
                   "children": [
                     {
                       "type": "tab",
@@ -707,15 +710,15 @@
         "borders": [],
         "layout": {
           "type": "row",
-          "id": "#07c631c5-b05c-4f44-98d5-7c7b63b61c2f",
+          "id": "#3c304f7b-f176-4b53-ab6d-092bb6a1213c",
           "children": [
             {
               "type": "row",
-              "id": "#48ce2482-9850-4ee4-a835-f93291f2b9fe",
+              "id": "#42ca434f-4052-42c6-80dd-3caf9bf64adc",
               "children": [
                 {
                   "type": "tabset",
-                  "id": "#7e7da199-bee8-479c-8946-cf9f67cf8379",
+                  "id": "#418b4917-0773-4a16-9215-70b2be0241b5",
                   "weight": 75,
                   "enableDrop": false,
                   "enableDrag": false,
@@ -724,7 +727,7 @@
                   "children": [
                     {
                       "type": "tab",
-                      "id": "#108911ac-24d1-4ec4-b0d4-d0d2625b4efa",
+                      "id": "#b6afbc9a-1b0b-4536-a54f-b2f25ca1c4c8",
                       "name": "Styles",
                       "component": "styles",
                       "enableClose": false
@@ -733,7 +736,7 @@
                 },
                 {
                   "type": "tabset",
-                  "id": "#458046ac-fd8a-448b-88c3-8237b1c98fa0",
+                  "id": "#6fe5b8ab-b2a1-48f5-b867-65fa6cb43da2",
                   "weight": 25,
                   "enableDrop": false,
                   "enableDrag": false,
@@ -742,7 +745,7 @@
                   "children": [
                     {
                       "type": "tab",
-                      "id": "#e292d232-f3b7-4472-b8af-8fed2b22b8d5",
+                      "id": "#14aff11a-3966-4594-bdbc-ed416534e671",
                       "name": "Preview",
                       "component": "preview",
                       "enableClose": false
@@ -767,15 +770,15 @@
         "borders": [],
         "layout": {
           "type": "row",
-          "id": "#609cabde-613e-4392-a617-4cc801d670fb",
+          "id": "#4af5f048-c45f-4a21-8758-3a37df9e01c5",
           "children": [
             {
               "type": "row",
-              "id": "#606e46fe-793a-4acd-a88a-5b8d57327af7",
+              "id": "#f6230e0b-2bf3-4815-9152-09daef2bb4bf",
               "children": [
                 {
                   "type": "tabset",
-                  "id": "#17ce5d10-534e-4db8-b0b3-3891a51b2903",
+                  "id": "#c20e7915-4571-4b8b-8e9d-ac8fcbe2af0a",
                   "weight": 75,
                   "enableDrop": false,
                   "enableDrag": false,
@@ -784,7 +787,7 @@
                   "children": [
                     {
                       "type": "tab",
-                      "id": "#4dfaafde-3dcb-49cd-8775-974d74b456a3",
+                      "id": "#83cf52e7-d0d0-442b-9556-7d615e57ea0f",
                       "name": "Styles",
                       "component": "styles",
                       "enableClose": false
@@ -793,7 +796,7 @@
                 },
                 {
                   "type": "tabset",
-                  "id": "#e017d58d-6492-4706-93ba-3e4283bb07a8",
+                  "id": "#fd7ef303-75c3-429c-b805-e65f76d92a99",
                   "weight": 25,
                   "enableDrop": false,
                   "enableDrag": false,
@@ -802,7 +805,7 @@
                   "children": [
                     {
                       "type": "tab",
-                      "id": "#12c1c3b2-e987-4fe1-addf-e2d9a43312fd",
+                      "id": "#fdbfc6d6-83ca-4030-b3ec-cbac94c7acee",
                       "name": "Preview",
                       "component": "preview",
                       "enableClose": false
@@ -827,15 +830,15 @@
         "borders": [],
         "layout": {
           "type": "row",
-          "id": "#01a2630e-c818-4785-b7e6-161434c08a2b",
+          "id": "#f4b37734-eac9-4b9f-8561-c3b9c157e970",
           "children": [
             {
               "type": "row",
-              "id": "#afa13c4a-c45c-4c97-93d1-cda0ddfc7b72",
+              "id": "#08ccb8b5-78ec-45cf-bbd5-ef1c18aad8a9",
               "children": [
                 {
                   "type": "tabset",
-                  "id": "#677552d0-2034-4fe6-9d68-2760a9a5544f",
+                  "id": "#0391862c-f02c-4aff-90a9-d260c1eb81ee",
                   "enableDrop": false,
                   "enableDrag": false,
                   "enableClose": false,
@@ -843,7 +846,7 @@
                   "children": [
                     {
                       "type": "tab",
-                      "id": "#3b7fb890-26d0-4e38-b834-417af4d65954",
+                      "id": "#c7027cce-91a6-46bc-80fc-4af525d4de19",
                       "component": "themes",
                       "enableClose": false
                     }
@@ -851,7 +854,7 @@
                 },
                 {
                   "type": "tabset",
-                  "id": "#9ea514e9-d0d0-4cb0-8ab2-0d8888ac11aa",
+                  "id": "#3f7417b2-4eac-47d4-b63d-4f6f4d77af9d",
                   "enableDrop": false,
                   "enableDrag": false,
                   "enableClose": false,
@@ -859,7 +862,7 @@
                   "children": [
                     {
                       "type": "tab",
-                      "id": "#ef519a2e-1f80-45ad-a24b-2b23de887189",
+                      "id": "#b3920acc-5188-43b0-aa85-24e5e882739a",
                       "component": "colors",
                       "enableClose": false
                     }
@@ -883,15 +886,15 @@
         "borders": [],
         "layout": {
           "type": "row",
-          "id": "#ff7cd3fd-ead8-4bb1-94a8-8f5b11a63037",
+          "id": "#c486f125-ae16-4934-a42a-d98b3eb6663e",
           "children": [
             {
               "type": "row",
-              "id": "#a1c2b7d2-d706-40c3-9a01-6ac166e6121d",
+              "id": "#d4fab1b4-43eb-45a3-b9c5-d60b69da1ac9",
               "children": [
                 {
                   "type": "tabset",
-                  "id": "#c634e670-c00c-4e23-bf92-d0b1c9a73bc3",
+                  "id": "#1276235d-ac97-4f48-bead-20116ced1b1c",
                   "children": [
                     {
                       "type": "tab",
@@ -904,7 +907,7 @@
                 },
                 {
                   "type": "tabset",
-                  "id": "#8a44c651-99ee-4b63-8c5a-ba3671ecd015",
+                  "id": "#e7bd83cc-7bfa-4bef-bc8d-1013c2a6ce49",
                   "children": [
                     {
                       "type": "tab",
@@ -917,7 +920,7 @@
                 },
                 {
                   "type": "tabset",
-                  "id": "#cf98268b-05a0-4c4b-b8e0-e5a87a8a66da",
+                  "id": "#c58f18b9-5ca5-456c-b487-3698c06366d5",
                   "children": [
                     {
                       "type": "tab",
@@ -946,15 +949,15 @@
         "borders": [],
         "layout": {
           "type": "row",
-          "id": "#cadb21d5-25d8-4b02-8433-944952516d2b",
+          "id": "#b1e048cb-c824-4498-b258-dbfc9a817018",
           "children": [
             {
               "type": "row",
-              "id": "#578d2abd-2b04-4dfa-b514-1046e9b10080",
+              "id": "#c3f7f4cb-f7f5-4f22-89b6-9c5da057a46d",
               "children": [
                 {
                   "type": "tabset",
-                  "id": "#7fde3391-8ceb-40a1-bb66-6737b44bd387",
+                  "id": "#0c35942c-48ba-496f-90c0-48dfeecb1591",
                   "weight": 50,
                   "enableDrop": false,
                   "enableDrag": false,
@@ -963,7 +966,7 @@
                   "children": [
                     {
                       "type": "tab",
-                      "id": "#8a37a7ac-b596-46bc-8058-2b9e1be43cf2",
+                      "id": "#7d4a6f05-1e01-4c8c-8d00-d69b53b58d71",
                       "name": "Groups",
                       "component": "groups",
                       "enableClose": false
@@ -972,7 +975,7 @@
                 },
                 {
                   "type": "tabset",
-                  "id": "#f1e4cabe-151d-4373-9b80-ce1c108f3ed9",
+                  "id": "#b75ae45a-205d-4b45-953e-53c2da366bf1",
                   "weight": 50,
                   "enableDrop": false,
                   "enableDrag": false,
@@ -981,7 +984,7 @@
                   "children": [
                     {
                       "type": "tab",
-                      "id": "#9dbcf9be-42ac-4545-8a21-fafb003dede9",
+                      "id": "#d2d7fed5-928b-47eb-939a-52189f525ec6",
                       "name": "Group Widgets",
                       "component": "order",
                       "enableClose": false
@@ -998,495 +1001,116 @@
   "selectedBuildConfiguration": "Default",
   "features": {},
   "objects": {
-    "[smart_terminal.eez-project]:/userPages/0[flow-state]": {
-      "selection": {
-        "0": {
-          "5": {},
-          "11": {},
-          "14": {},
-          "21": {}
-        },
-        "3": {},
-        "8": {}
-      },
-      "transform": {
-        "translate": {
-          "x": -267.18928376344047,
-          "y": -364.01277078634587
-        },
-        "scale": 1.75
-      },
-      "timeline": {
-        "isEditorActive": false,
-        "position": 0,
-        "secondToPx": 200,
-        "scrollLeft": 0
-      }
-    },
-    "[smart_terminal.eez-project]:/userPages/1[flow-state]": {
-      "selection": {
-        "0": {
-          "1": {},
-          "2": {
-            "0": {},
-            "1": {
-              "0": {
-                "$selected": true
-              }
-            }
-          },
-          "4": {},
-          "5": {},
-          "9": {},
-          "11": {}
-        },
-        "1": {},
-        "2": {}
-      },
-      "transform": {
-        "translate": {
-          "x": -408.47183511723915,
-          "y": -204.61561833941747
-        },
-        "scale": 1.75
-      },
-      "timeline": {
-        "isEditorActive": false,
-        "position": 0,
-        "secondToPx": 200,
-        "scrollLeft": 0
-      }
-    },
-    "[smart_terminal.eez-project]:/userPages/2[flow-state]": {
-      "selection": {
-        "0": {
-          "0": {
-            "1": {},
-            "2": {},
-            "3": {}
-          },
-          "1": {}
-        }
-      },
-      "transform": {
-        "translate": {
-          "x": -308.483408610026,
-          "y": -232.2760563101087
-        },
-        "scale": 1.75
-      },
-      "timeline": {
-        "isEditorActive": false,
-        "position": 1.3,
-        "secondToPx": 200,
-        "scrollLeft": 0
-      }
-    },
-    "[smart_terminal.eez-project]:/userPages/3[flow-state]": {
-      "selection": {
-        "0": {
-          "0": {},
-          "2": {}
-        },
-        "1": {
-          "$selected": true
-        }
-      },
-      "transform": {
-        "translate": {
-          "x": -248.00006103515625,
-          "y": -336.00006103515625
-        },
-        "scale": 1.75
-      },
-      "timeline": {
-        "isEditorActive": false,
-        "position": 2,
-        "secondToPx": 200,
-        "scrollLeft": 0
-      }
-    },
-    "[smart_terminal.eez-project]:/userPages/4[flow-state]": {
-      "selection": {
-        "0": {
-          "0": {
-            "$selected": true
-          },
-          "1": {},
-          "2": {},
-          "3": {},
-          "4": {}
-        },
-        "1": {
-          "$selected": true
-        }
-      },
-      "transform": {
-        "translate": {
-          "x": -249.77108366499715,
-          "y": -154.33044307548897
-        },
-        "scale": 1.75
-      },
-      "timeline": {
-        "isEditorActive": false,
-        "position": 0,
-        "secondToPx": 200,
-        "scrollLeft": 0
-      }
-    },
-    "[smart_terminal.eez-project]:/userPages/5[flow-state]": {
-      "selection": {
-        "0": {
-          "0": {},
-          "1": {
-            "$selected": true
-          }
-        },
-        "1": {}
-      },
-      "transform": {
-        "translate": {
-          "x": -273.1905173492432,
-          "y": -159.5180485062486
-        },
-        "scale": 1.75
-      },
-      "timeline": {
-        "isEditorActive": false,
-        "position": 0,
-        "secondToPx": 200,
-        "scrollLeft": 0
-      }
-    },
-    "[smart_terminal.eez-project]:/userPages/6[flow-state]": {
-      "selection": {
-        "0": {
-          "0": {
-            "0": {
-              "$selected": true
-            }
-          }
-        }
-      },
-      "transform": {
-        "translate": {
-          "x": -324.8002014160156,
-          "y": -268.0000762939453
-        },
-        "scale": 2
-      },
-      "timeline": {
-        "isEditorActive": false,
-        "position": 0,
-        "secondToPx": 200,
-        "scrollLeft": 0
-      }
-    },
-    "[smart_terminal.eez-project]:/userPages/7[flow-state]": {
-      "selection": {
-        "0": {
-          "1": {},
-          "3": {},
-          "5": {},
-          "13": {
-            "0": {
-              "$selected": true
-            }
-          }
-        },
-        "1": {}
-      },
-      "transform": {
-        "translate": {
-          "x": -342.674832800663,
-          "y": -187.06485633181967
-        },
-        "scale": 2
-      },
-      "timeline": {
-        "isEditorActive": false,
-        "position": 0,
-        "secondToPx": 200,
-        "scrollLeft": 0
-      }
-    },
-    "[smart_terminal.eez-project]:/userPages/8[flow-state]": {
-      "selection": {
-        "0": {
-          "0": {
-            "$selected": true
-          }
-        }
-      },
-      "transform": {
-        "translate": {
-          "x": -232.133544921875,
-          "y": -147.3334503173828
-        },
-        "scale": 1.5
-      },
-      "timeline": {
-        "isEditorActive": false,
-        "position": 0,
-        "secondToPx": 200,
-        "scrollLeft": 0
-      }
-    },
-    "[smart_terminal.eez-project]:/userPages/9[flow-state]": {
-      "selection": {
-        "0": {
-          "0": {},
-          "1": {},
-          "2": {}
-        },
-        "1": {},
-        "2": {},
-        "3": {}
-      },
-      "transform": {
-        "translate": {
-          "x": -126.83459353756592,
-          "y": -195.26158563192786
-        },
-        "scale": 2
-      },
-      "timeline": {
-        "isEditorActive": false,
-        "position": 0,
-        "secondToPx": 200,
-        "scrollLeft": 0
-      }
-    },
-    "[smart_terminal.eez-project]:/userPages/10[flow-state]": {
-      "selection": {
-        "0": {
-          "2": {},
-          "3": {}
-        }
-      },
-      "transform": {
-        "translate": {
-          "x": -160,
-          "y": -120
-        },
-        "scale": 1.75
-      },
-      "timeline": {
-        "isEditorActive": false,
-        "position": 0,
-        "secondToPx": 200,
-        "scrollLeft": 0
-      }
-    },
-    "[smart_terminal.eez-project]:/userPages/11[flow-state]": {
-      "selection": {
-        "0": {
-          "0": {},
-          "3": {
-            "$selected": true
-          }
-        },
-        "1": {}
-      },
-      "transform": {
-        "translate": {
-          "x": -202.3554443359375,
-          "y": 14.333347574869777
-        },
-        "scale": 1.75
-      },
-      "timeline": {
-        "isEditorActive": false,
-        "position": 0,
-        "secondToPx": 200,
-        "scrollLeft": 0
-      }
-    },
-    "[smart_terminal.eez-project]:/userPages/12[flow-state]": {
-      "selection": {
-        "0": {
-          "0": {}
-        },
-        "1": {}
-      },
-      "transform": {
-        "translate": {
-          "x": -249.0424832060844,
-          "y": -40.01804093332004
-        },
-        "scale": 2
-      },
-      "timeline": {
-        "isEditorActive": false,
-        "position": 0,
-        "secondToPx": 200,
-        "scrollLeft": 0
-      }
-    },
-    "[smart_terminal.eez-project]:/userPages/13[flow-state]": {
-      "selection": {
-        "0": {
-          "0": {},
-          "1": {}
-        },
-        "1": {},
-        "2": {},
-        "3": {}
-      },
-      "transform": {
-        "translate": {
-          "x": -349.24502051547495,
-          "y": -298.24765700798525
-        },
-        "scale": 1.25
-      },
-      "timeline": {
-        "isEditorActive": false,
-        "position": 0,
-        "secondToPx": 200,
-        "scrollLeft": 0
-      }
-    },
-    "[smart_terminal.eez-project]:/userPages/14[flow-state]": {
-      "selection": {
-        "0": {
-          "0": {},
-          "2": {},
-          "3": {
-            "$selected": true
-          }
-        },
-        "1": {},
-        "2": {}
-      },
-      "transform": {
-        "translate": {
-          "x": -323.3332824707031,
-          "y": -67.3333740234375
-        },
-        "scale": 1.25
-      },
-      "timeline": {
-        "isEditorActive": false,
-        "position": 0,
-        "secondToPx": 200,
-        "scrollLeft": 0
-      }
-    },
-    "[smart_terminal.eez-project]:/userPages/15[flow-state]": {
-      "selection": {
-        "0": {
-          "2": {}
-        }
-      },
-      "transform": {
-        "translate": {
-          "x": -160,
-          "y": -120
-        },
-        "scale": 1.75
-      },
-      "timeline": {
-        "isEditorActive": false,
-        "position": 0,
-        "secondToPx": 200,
-        "scrollLeft": 0
-      }
-    },
-    "[smart_terminal.eez-project]:/userPages/16[flow-state]": {
-      "selection": {
-        "0": {
-          "1": {},
-          "2": {},
-          "4": {
-            "$selected": true
-          }
-        },
-        "2": {}
-      },
-      "transform": {
-        "translate": {
-          "x": -290.6666259765625,
-          "y": -53.33331298828125
-        },
-        "scale": 1.75
-      },
-      "timeline": {
-        "isEditorActive": false,
-        "position": 0,
-        "secondToPx": 200,
-        "scrollLeft": 0
-      }
-    },
-    "[smart_terminal.eez-project]:/userPages/17[flow-state]": {
-      "selection": {
-        "0": {
-          "0": {},
-          "1": {},
-          "2": {},
-          "4": {}
-        }
-      },
-      "transform": {
-        "translate": {
-          "x": -160,
-          "y": -120
-        },
-        "scale": 1.25
-      },
-      "timeline": {
-        "isEditorActive": false,
-        "position": 0,
-        "secondToPx": 200,
-        "scrollLeft": 0
-      }
-    },
-    "[smart_terminal.eez-project]:/userPages/18[flow-state]": {
-      "selection": {},
-      "transform": {
-        "translate": {
-          "x": -160,
-          "y": -120
-        },
-        "scale": 1.5
-      },
-      "timeline": {
-        "isEditorActive": false,
-        "position": 0,
-        "secondToPx": 200,
-        "scrollLeft": 0
-      }
-    },
-    "[smart_terminal.eez-project]:/userPages/19[flow-state]": {
-      "selection": {
-        "0": {}
-      },
-      "transform": {
-        "translate": {
-          "x": -245.44476318359375,
-          "y": -164.54803466796875
-        },
-        "scale": 1.75
-      },
-      "timeline": {
-        "isEditorActive": false,
-        "position": 0,
-        "secondToPx": 200,
-        "scrollLeft": 0
-      }
-    },
     "[SmartDorm_MasterUI.eez-project]:/userPages/0[flow-state]": {
       "selection": {
         "0": {
-          "5": {},
-          "7": {}
+          "0": {},
+          "6": {
+            "5": {
+              "$selected": true
+            },
+            "13": {},
+            "14": {}
+          }
         }
       },
       "transform": {
         "translate": {
-          "x": -270.8542432512554,
-          "y": -173.02287641252795
+          "x": -340.1868703822897,
+          "y": -170.61309192156557
+        },
+        "scale": 1.1
+      },
+      "timeline": {
+        "isEditorActive": false,
+        "position": 0,
+        "secondToPx": 200,
+        "scrollLeft": 0
+      }
+    },
+    "[SmartDorm_MasterUI.eez-project]:/userPages/9[flow-state]": {
+      "selection": {
+        "0": {
+          "0": {}
+        }
+      },
+      "transform": {
+        "translate": {
+          "x": -160,
+          "y": -120
+        },
+        "scale": 1.5
+      },
+      "timeline": {
+        "isEditorActive": false,
+        "position": 0,
+        "secondToPx": 200,
+        "scrollLeft": 0
+      }
+    },
+    "[SmartDorm_MasterUI.eez-project]:/userPages/22[flow-state]": {
+      "selection": {
+        "0": {
+          "1": {
+            "$selected": true
+          }
+        }
+      },
+      "transform": {
+        "translate": {
+          "x": -160,
+          "y": -120
+        },
+        "scale": 1.5
+      },
+      "timeline": {
+        "isEditorActive": false,
+        "position": 0,
+        "secondToPx": 200,
+        "scrollLeft": 0
+      }
+    },
+    "[SmartDorm_MasterUI.eez-project]:/userPages/20[flow-state]": {
+      "selection": {
+        "0": {
+          "0": {},
+          "1": {},
+          "3": {
+            "$selected": true
+          },
+          "4": {},
+          "5": {}
+        },
+        "1": {}
+      },
+      "transform": {
+        "translate": {
+          "x": -236.5157167271206,
+          "y": -154.01462690080916
+        },
+        "scale": 1.5
+      },
+      "timeline": {
+        "isEditorActive": false,
+        "position": 0,
+        "secondToPx": 200,
+        "scrollLeft": 0
+      }
+    },
+    "[SmartDorm_MasterUI.eez-project]:/userPages/21[flow-state]": {
+      "selection": {
+        "0": {
+          "0": {},
+          "1": {},
+          "4": {},
+          "6": {}
+        },
+        "1": {}
+      },
+      "transform": {
+        "translate": {
+          "x": -259.78027759898794,
+          "y": -28.956494418057588
         },
         "scale": 1.5
       },
@@ -1500,14 +1124,21 @@
     "[SmartDorm_MasterUI.eez-project]:/userPages/19[flow-state]": {
       "selection": {
         "0": {
-          "1": {},
-          "2": {}
-        }
+          "1": {
+            "0": {
+              "$selected": true
+            },
+            "1": {}
+          },
+          "2": {},
+          "6": {}
+        },
+        "1": {}
       },
       "transform": {
         "translate": {
-          "x": -196.62918125169085,
-          "y": -198.7279681277961
+          "x": -109.50004388718412,
+          "y": -23.851455325172083
         },
         "scale": 1.5
       },
@@ -1518,69 +1149,14 @@
         "scrollLeft": 0
       }
     },
-    "[SmartDorm_MasterUI.eez-project]:/userPages/1[flow-state]": {
+    "[SmartDorm_MasterUI.eez-project]:/userPages/18[flow-state]": {
       "selection": {},
       "transform": {
         "translate": {
-          "x": -184.09979248046875,
-          "y": -64.49746704101562
+          "x": -172.6666259765625,
+          "y": -31.333343505859375
         },
-        "scale": 1.5
-      },
-      "timeline": {
-        "isEditorActive": false,
-        "position": 0,
-        "secondToPx": 200,
-        "scrollLeft": 0
-      }
-    },
-    "[SmartDorm_MasterUI.eez-project]:/userPages/2[flow-state]": {
-      "selection": {
-        "0": {}
-      },
-      "transform": {
-        "translate": {
-          "x": -160,
-          "y": -120
-        },
-        "scale": 1.5
-      },
-      "timeline": {
-        "isEditorActive": false,
-        "position": 0,
-        "secondToPx": 200,
-        "scrollLeft": 0
-      }
-    },
-    "[SmartDorm_MasterUI.eez-project]:/userPages/3[flow-state]": {
-      "selection": {
-        "0": {
-          "0": {},
-          "1": {}
-        }
-      },
-      "transform": {
-        "translate": {
-          "x": -266.48265075683605,
-          "y": -144.05520676071134
-        },
-        "scale": 1.75
-      },
-      "timeline": {
-        "isEditorActive": false,
-        "position": 0,
-        "secondToPx": 200,
-        "scrollLeft": 0
-      }
-    },
-    "[SmartDorm_MasterUI.eez-project]:/userPages/4[flow-state]": {
-      "selection": {},
-      "transform": {
-        "translate": {
-          "x": -290.72314453125,
-          "y": -105.39407348632812
-        },
-        "scale": 1.75
+        "scale": 1.1
       },
       "timeline": {
         "isEditorActive": false,
@@ -1592,115 +1168,12 @@
     "[SmartDorm_MasterUI.eez-project]:/userPages/5[flow-state]": {
       "selection": {
         "0": {
-          "0": {},
-          "1": {
-            "0": {
-              "$selected": true
-            }
-          },
-          "3": {}
-        }
-      },
-      "transform": {
-        "translate": {
-          "x": -336.0814195905413,
-          "y": -173.11574493011872
-        },
-        "scale": 1.5
-      },
-      "timeline": {
-        "isEditorActive": false,
-        "position": 0,
-        "secondToPx": 200,
-        "scrollLeft": 0
-      }
-    },
-    "[SmartDorm_MasterUI.eez-project]:/userPages/6[flow-state]": {
-      "selection": {},
-      "transform": {
-        "translate": {
-          "x": -160,
-          "y": -120
-        },
-        "scale": 1.75
-      },
-      "timeline": {
-        "isEditorActive": false,
-        "position": 0,
-        "secondToPx": 200,
-        "scrollLeft": 0
-      }
-    },
-    "[SmartDorm_MasterUI.eez-project]:/userPages/7[flow-state]": {
-      "selection": {},
-      "transform": {
-        "translate": {
-          "x": -160,
-          "y": -120
-        },
-        "scale": 1.75
-      },
-      "timeline": {
-        "isEditorActive": false,
-        "position": 0,
-        "secondToPx": 200,
-        "scrollLeft": 0
-      }
-    },
-    "[SmartDorm_MasterUI.eez-project]:/userPages/8[flow-state]": {
-      "selection": {},
-      "transform": {
-        "translate": {
-          "x": -160,
-          "y": -120
-        },
-        "scale": 1.75
-      },
-      "timeline": {
-        "isEditorActive": false,
-        "position": 0,
-        "secondToPx": 200,
-        "scrollLeft": 0
-      }
-    },
-    "[SmartDorm_MasterUI.eez-project]:/userPages/9[flow-state]": {
-      "selection": {},
-      "transform": {
-        "translate": {
-          "x": -160,
-          "y": -120
-        },
-        "scale": 2
-      },
-      "timeline": {
-        "isEditorActive": false,
-        "position": 0,
-        "secondToPx": 200,
-        "scrollLeft": 0
-      }
-    },
-    "[SmartDorm_MasterUI.eez-project]:/userPages/10[flow-state]": {
-      "selection": {},
-      "transform": {
-        "translate": {
-          "x": -160,
-          "y": -120
-        },
-        "scale": 1.75
-      },
-      "timeline": {
-        "isEditorActive": false,
-        "position": 0,
-        "secondToPx": 200,
-        "scrollLeft": 0
-      }
-    },
-    "[SmartDorm_MasterUI.eez-project]:/userPages/11[flow-state]": {
-      "selection": {
-        "0": {
           "0": {
             "$selected": true
           }
+        },
+        "1": {
+          "$selected": true
         }
       },
       "transform": {
@@ -1708,7 +1181,7 @@
           "x": -160,
           "y": -120
         },
-        "scale": 1.5
+        "scale": 1.1
       },
       "timeline": {
         "isEditorActive": false,
@@ -1717,14 +1190,19 @@
         "scrollLeft": 0
       }
     },
-    "[SmartDorm_MasterUI.eez-project]:/userPages/12[flow-state]": {
-      "selection": {},
+    "[SmartDorm_MasterUI.eez-project]:/userPages/4[flow-state]": {
+      "selection": {
+        "0": {
+          "0": {},
+          "2": {}
+        }
+      },
       "transform": {
         "translate": {
-          "x": -160,
-          "y": -120
+          "x": -280.6666259765625,
+          "y": -43.33331298828125
         },
-        "scale": 1.5
+        "scale": 1.1
       },
       "timeline": {
         "isEditorActive": false,
@@ -1733,30 +1211,25 @@
         "scrollLeft": 0
       }
     },
-    "[SmartDorm_MasterUI.eez-project]:/userPages/13[flow-state]": {
-      "selection": {},
-      "transform": {
-        "translate": {
-          "x": -160,
-          "y": -120
+    "[SmartDorm_MasterUI.eez-project]:/userPages/3[flow-state]": {
+      "selection": {
+        "0": {
+          "1": {
+            "$selected": true
+          },
+          "2": {},
+          "9": {}
         },
-        "scale": 1.75
+        "1": {},
+        "2": {},
+        "3": {}
       },
-      "timeline": {
-        "isEditorActive": false,
-        "position": 0,
-        "secondToPx": 200,
-        "scrollLeft": 0
-      }
-    },
-    "[SmartDorm_MasterUI.eez-project]:/userPages/14[flow-state]": {
-      "selection": {},
       "transform": {
         "translate": {
-          "x": -160,
-          "y": -120
+          "x": -323.4666666666667,
+          "y": -31.376379394531227
         },
-        "scale": 1.75
+        "scale": 1.1
       },
       "timeline": {
         "isEditorActive": false,
@@ -1772,7 +1245,7 @@
           "x": -160,
           "y": -120
         },
-        "scale": 1.75
+        "scale": 1.1
       },
       "timeline": {
         "isEditorActive": false,
@@ -1781,68 +1254,21 @@
         "scrollLeft": 0
       }
     },
-    "[SmartDorm_MasterUI.eez-project]:/userPages/16[flow-state]": {
-      "selection": {},
-      "transform": {
-        "translate": {
-          "x": -160,
-          "y": -120
-        },
-        "scale": 1.75
-      },
-      "timeline": {
-        "isEditorActive": false,
-        "position": 0,
-        "secondToPx": 200,
-        "scrollLeft": 0
-      }
-    },
-    "[SmartDorm_MasterUI.eez-project]:/userPages/17[flow-state]": {
-      "selection": {},
-      "transform": {
-        "translate": {
-          "x": -160,
-          "y": -120
-        },
-        "scale": 1.75
-      },
-      "timeline": {
-        "isEditorActive": false,
-        "position": 0,
-        "secondToPx": 200,
-        "scrollLeft": 0
-      }
-    },
-    "[SmartDorm_MasterUI.eez-project]:/userPages/18[flow-state]": {
-      "selection": {},
-      "transform": {
-        "translate": {
-          "x": -160,
-          "y": -120
-        },
-        "scale": 1.75
-      },
-      "timeline": {
-        "isEditorActive": false,
-        "position": 0,
-        "secondToPx": 200,
-        "scrollLeft": 0
-      }
-    },
-    "[SmartDorm_MasterUI.eez-project]:/userPages/20[flow-state]": {
+    "[SmartDorm_MasterUI.eez-project]:/userPages/6[flow-state]": {
       "selection": {
         "0": {
-          "3": {
+          "0": {},
+          "4": {
             "$selected": true
           }
         }
       },
       "transform": {
         "translate": {
-          "x": -311.17138671875,
-          "y": -201.793212890625
+          "x": -160,
+          "y": -120
         },
-        "scale": 1.5
+        "scale": 1.1
       },
       "timeline": {
         "isEditorActive": false,
@@ -1851,11 +1277,9 @@
         "scrollLeft": 0
       }
     },
-    "[SmartDorm_MasterUI.eez-project]:/userPages/21[flow-state]": {
+    "[SmartDorm_MasterUI.eez-project]:/userPages/7[flow-state]": {
       "selection": {
-        "0": {
-          "0": {}
-        }
+        "0": {}
       },
       "transform": {
         "translate": {
@@ -1871,14 +1295,127 @@
         "scrollLeft": 0
       }
     },
-    "[SmartDorm_MasterUI.eez-project]:/userPages/-1[flow-state]": {
+    "[SmartDorm_MasterUI.eez-project]:/userPages/23[flow-state]": {
+      "selection": {
+        "0": {
+          "0": {
+            "$selected": true
+          }
+        },
+        "1": {}
+      },
+      "transform": {
+        "translate": {
+          "x": -160,
+          "y": -120
+        },
+        "scale": 1.1
+      },
+      "timeline": {
+        "isEditorActive": false,
+        "position": 0,
+        "secondToPx": 200,
+        "scrollLeft": 0
+      }
+    },
+    "[SmartDorm_MasterUI.eez-project]:/userPages/1[flow-state]": {
       "selection": {},
       "transform": {
         "translate": {
           "x": -160,
           "y": -120
         },
-        "scale": 2
+        "scale": 1.1
+      },
+      "timeline": {
+        "isEditorActive": false,
+        "position": 0,
+        "secondToPx": 200,
+        "scrollLeft": 0
+      }
+    },
+    "[SmartDorm_MasterUI.eez-project]:/userPages/10[flow-state]": {
+      "selection": {},
+      "transform": {
+        "translate": {
+          "x": -160,
+          "y": -120
+        },
+        "scale": 1.5
+      },
+      "timeline": {
+        "isEditorActive": false,
+        "position": 0,
+        "secondToPx": 200,
+        "scrollLeft": 0
+      }
+    },
+    "[SmartDorm_MasterUI.eez-project]:/userPages/8[flow-state]": {
+      "selection": {},
+      "transform": {
+        "translate": {
+          "x": -160,
+          "y": -120
+        },
+        "scale": 1.5
+      },
+      "timeline": {
+        "isEditorActive": false,
+        "position": 0,
+        "secondToPx": 200,
+        "scrollLeft": 0
+      }
+    },
+    "[SmartDorm_MasterUI.eez-project]:/userPages/2[flow-state]": {
+      "selection": {
+        "0": {
+          "0": {
+            "$selected": true
+          }
+        },
+        "1": {
+          "$selected": true
+        },
+        "2": {}
+      },
+      "transform": {
+        "translate": {
+          "x": -160,
+          "y": -120
+        },
+        "scale": 1.1
+      },
+      "timeline": {
+        "isEditorActive": false,
+        "position": 0,
+        "secondToPx": 200,
+        "scrollLeft": 0
+      }
+    },
+    "[SmartDorm_MasterUI.eez-project]:/userPages/24[flow-state]": {
+      "selection": {},
+      "transform": {
+        "translate": {
+          "x": -160,
+          "y": -120
+        },
+        "scale": 1.5
+      },
+      "timeline": {
+        "isEditorActive": false,
+        "position": 0,
+        "secondToPx": 200,
+        "scrollLeft": 0
+      }
+    },
+    "[SmartDorm_MasterUI.eez-project]:/userPages/25[flow-state]": {
+      "selection": {},
+      "transform": {
+        "translate": {
+          "x": -160,
+          "y": -120
+        },
+        "scale": 1.1
       },
       "timeline": {
         "isEditorActive": false,
@@ -1894,27 +1431,25 @@
   "searchMatchWholeWord": false,
   "replaceEnabled": false,
   "replaceText": "",
-  "pageEditorFrontFace": true,
+  "pageEditorFrontFace": false,
   "pageRuntimeFrontFace": true,
   "breakpoints": {},
   "watchExpressions": [],
-  "showComponentDescriptions": false,
+  "showComponentDescriptions": true,
   "logsPanelFilter": "all",
   "selectedStylePropertyName": "",
-  "lvglPart": "MAIN",
+  "lvglPart": "INDICATOR",
   "lvglState": "DEFAULT",
   "lvglExpandedPropertiesGroup": [
-    "SHADOW",
-    "OUTLINE",
     "BACKGROUND",
-    "MISCELLANEOUS",
-    "POSITION AND SIZE",
-    "BORDER",
     "TEXT",
-    "IMAGE"
+    "MISCELLANEOUS",
+    "OUTLINE",
+    "BORDER",
+    "ARC"
   ],
   "showInactiveFlowsInDebugger": true,
   "globalFlowZoom": true,
-  "flowZoom": 1.5,
+  "flowZoom": 1.1,
   "implementationLanguage": "C"
 }

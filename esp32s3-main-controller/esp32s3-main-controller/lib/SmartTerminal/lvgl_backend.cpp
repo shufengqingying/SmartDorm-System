@@ -7,6 +7,12 @@ QueueHandle_t sensorDataQueue = NULL;
 // 户外传感器数据队列
 QueueHandle_t outdoorSensorDataQueue = NULL;
 
+// LVGL UI 向核心服务发送事件的事件组
+EventGroupHandle_t uiEventGroup = NULL;
+
+// 用于指示设备发现模式是否激活的信号量
+SemaphoreHandle_t discoveryModeActiveSem = NULL;
+
 // 注: 正常单指触摸面积范围在0-80之间(指肚),手指贴着可以到150以下
 #if 1 // 触摸相关
 
@@ -360,6 +366,21 @@ void lvgl_init()
 }
 #endif
 
+void switch_screen_with_anim(lv_obj_t **target,
+                             lv_scr_load_anim_t anim_type,
+                             uint32_t time,
+                             uint32_t delay,
+                             void (*target_init)(void),
+                             bool auto_del = false)
+{
+    if (*target == nullptr && target_init != nullptr)
+    {
+        target_init();
+    }
+
+    lv_scr_load_anim(*target, anim_type, time, delay, auto_del);
+}
+
 void lvgl_backend_init()
 {
     Serial.println("[LVGL服务] 开始初始化...");
@@ -401,9 +422,11 @@ void lvgl_backend_init()
     album_init();                   // 相册
     control_panel_init();           // 控制器
     dev_ctrl_mouse_keyboard_init(); // 键鼠连点器
-    dev_ctrl_mouse_spin_init();     // 原神龙王高速鼠标视角旋转器
+    dev_ctrl_mouse_spin_init();     // 原神那维莱特高速鼠标视角旋转器
     settings_onenet_init();         // 设置 -> OneNet物联网平台设置
-    dorm_manager_dashboard_setup(); // 智能宿舍控制管理系统
+    dorm_monitor_setup();           // 智能宿舍控制管理系统
+    dorm_monitor_devices_init();    // 智能宿舍控制管理系统设备页面
+    dorm_monitor_more_init();       // 智能宿舍控制管理系统更多设置页面
     system_monitor_init();          // 系统资源监视
 
     // ==========|初始化结束通知|=========
@@ -440,6 +463,11 @@ void lvgl_backend_loop()
     album_loop();          // 相册页面循环
     control_panel_loop();  // 控制器页面循环
 
+    // 宿舍控制系统页面
+    dorm_monitor_loop();         // 智能宿舍控制管理系统页面更新
+    dorm_monitor_devices_loop(); // 智能宿舍控制管理系统设备页面更新
+    dorm_monitor_more_loop();    // 智能宿舍控制管理系统更多设置页面更新
+
     // 设备控制脚本页面
     dev_ctrl_mouse_keyboard_loop(); // 键鼠连点器页面循环
     dev_ctrl_mouse_spin_loop();     // 原神龙王高速鼠标视角旋转器页面循环
@@ -448,6 +476,5 @@ void lvgl_backend_loop()
     settings_onenet_loop(); // OneNet物联网平台设置页面循环
 
     // 监控页面
-    dorm_manager_dashboard_update(); // 智能宿舍控制管理系统页面更新
-    system_monitor_loop();           // 系统资源监视页面循环
+    system_monitor_loop(); // 系统资源监视页面循环
 }
