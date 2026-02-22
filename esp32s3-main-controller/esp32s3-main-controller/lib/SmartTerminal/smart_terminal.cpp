@@ -1,4 +1,9 @@
 #include "smart_terminal.h"
+
+// 项目内部头文件
+#include "smart_terminal_defs.h" // 类型定义：枚举、结构体、常量
+#include "smart_terminal_rtos.h" // FreeRTOS相关：队列、事件组、任务句柄
+
 #include "FreeRTOS.h"
 
 // 常用任务空间大小
@@ -16,8 +21,28 @@
 #define TASK_CORE_1 1
 #define TASK_NO_AFFINITY tskNO_AFFINITY
 
+// ==--==|事件组|==--==
+
 // 初始化事件组
 EventGroupHandle_t system_events = NULL;
+// LVGL UI 向核心服务发送事件的事件组
+EventGroupHandle_t uiEventGroup = NULL;
+
+// ==--==|信号量|==--==
+
+// 用于指示设备发现模式是否激活的信号量
+SemaphoreHandle_t discoveryModeActiveSem = NULL;
+
+// ==--==|队列|==--==
+
+// 用于向智能宿舍管理系统页面传递传感器数据
+QueueHandle_t sensorDataQueue = NULL;
+// 户外传感器数据队列
+QueueHandle_t outdoorSensorDataQueue = NULL;
+// 用于向espnow监视工具传递接收到的数据
+QueueHandle_t espNowRxQueue = NULL;
+// 用于向 ESP-NOW 发送数据的队列
+QueueHandle_t espNowTxQueue = NULL;
 
 // 网络任务
 #define TASK_NAME_NETWORK "Network_Task"
@@ -124,6 +149,22 @@ void smart_terminal_init()
         configASSERT(uiEventGroup);
     }
 
+    // 创建 ESP-NOW 接收队列 储存1条消息
+    espNowRxQueue = xQueueCreate(1, sizeof(EspNowMsg_t));
+    if (espNowRxQueue == NULL)
+    {
+        Serial.println("ERROR: Failed to create espNowRxQueue!");
+        configASSERT(NULL);
+    }
+
+    // 新增：创建 ESP-NOW 发送队列 储存2条消息
+    espNowTxQueue = xQueueCreate(2, sizeof(EspNowTxMsg_t)); // 可缓存3条待发送消息
+    if (espNowTxQueue == NULL)
+    {
+        Serial.println("ERROR: Failed to create espNowTxQueue!");
+        configASSERT(NULL);
+    }
+
     // 创建二进制信号量 初始为 0，表示未开启设备发现模式
     discoveryModeActiveSem = xSemaphoreCreateBinary();
     configASSERT(discoveryModeActiveSem != NULL);
@@ -189,16 +230,16 @@ void smart_terminal_init()
 
 void smart_terminal_loop()
 {
-    // 可以在这里添加周期性的栈信息打印
+    // // 可以在这里添加周期性的栈信息打印
     // static uint32_t last_stack_info_time = 0;
     // if ((uint32_t)(millis() - last_stack_info_time) >= 15000) // 每15秒打印一次
     // {
     //     last_stack_info_time = millis();
 
     //     // 打印各任务栈信息（可选）
-    //     printTaskStackInfo(TASK_NAME_LVGL_BACKEND, task_lvgl_backend, LVGL_BACKEND_STACK_SIZE);
-    //     printTaskStackInfo(TASK_NAME_NETWORK, task_network, NETWORK_STACK_SIZE);
-    //     printTaskStackInfo(TASK_NAME_PERIPHERAL, task_peripheral, PERIPHERAL_STACK_SIZE);
-    //     printTaskStackInfo(TASK_NAME_STORAGE, task_storage, STORAGE_STACK_SIZE);
+    //     // printTaskStackInfo(TASK_NAME_LVGL_BACKEND, task_lvgl_backend, LVGL_BACKEND_STACK_SIZE);
+    //     // printTaskStackInfo(TASK_NAME_NETWORK, task_network, NETWORK_STACK_SIZE);
+    //     // printTaskStackInfo(TASK_NAME_PERIPHERAL, task_peripheral, PERIPHERAL_STACK_SIZE);
+    //     // printTaskStackInfo(TASK_NAME_STORAGE, task_storage, STORAGE_STACK_SIZE);
     // }
 }

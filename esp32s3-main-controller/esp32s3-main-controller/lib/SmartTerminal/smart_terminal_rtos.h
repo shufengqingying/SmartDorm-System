@@ -21,10 +21,10 @@ typedef enum
     EVENT_UI_EXIT_DISCOVER_MODE_REQUEST = (1 << 1), // 请求退出设备发现模式
 
 } UIEvent_t;
-extern EventGroupHandle_t uiEventGroup = NULL;
+extern EventGroupHandle_t uiEventGroup;
 
 // 用于指示设备发现模式是否激活的信号量
-extern SemaphoreHandle_t discoveryModeActiveSem = NULL;
+extern SemaphoreHandle_t discoveryModeActiveSem;
 
 // 用于向智能宿舍管理系统页面传递传感器数据
 extern QueueHandle_t sensorDataQueue;
@@ -33,5 +33,24 @@ extern QueueHandle_t sensorDataQueue;
 extern QueueHandle_t sensorDataQueue;
 // 户外传感器数据队列
 extern QueueHandle_t outdoorSensorDataQueue;
+
+#define ESPNOW_BUFFER_SIZE 512 // 同时作为队列消息大小 & 显示缓冲区参考
+typedef struct
+{
+    char data[ESPNOW_BUFFER_SIZE + 1]; // +1 用于存储 '\0' 终止符
+} EspNowMsg_t;
+
+// 用于向espnow监视工具传递接收到的数据
+extern QueueHandle_t espNowRxQueue;
+
+
+#define ESPNOW_TX_BUFFER_SIZE 1024
+typedef struct
+{
+    char data[ESPNOW_TX_BUFFER_SIZE + 1]; // +1 用于 '\0' 终止符
+} EspNowTxMsg_t;
+
+// 用于向 ESP-NOW 发送数据的队列
+extern QueueHandle_t espNowTxQueue;
 
 #endif // SMART_TERMINAL_RTOS_H

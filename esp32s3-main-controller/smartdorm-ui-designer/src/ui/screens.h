@@ -13,6 +13,7 @@ typedef struct _objects_t {
     lv_obj_t *communication_tools;
     lv_obj_t *communication_tools_uart;
     lv_obj_t *communication_tools_espnow;
+    lv_obj_t *communication_tools_espnow_setting;
     lv_obj_t *album;
     lv_obj_t *system_monitor;
     lv_obj_t *setting;
@@ -22,7 +23,7 @@ typedef struct _objects_t {
     lv_obj_t *control_panel;
     lv_obj_t *control_panel_setting;
     lv_obj_t *device_control;
-    lv_obj_t *device_control_mouse_keyboard;
+    lv_obj_t *device_control_auto_clicker;
     lv_obj_t *device_control_script_controller;
     lv_obj_t *device_control_spin;
     lv_obj_t *animation;
@@ -45,10 +46,28 @@ typedef struct _objects_t {
     lv_obj_t *ui_back_2;
     lv_obj_t *ui_icon_debug_toolbox_1;
     lv_obj_t *ui_icon_debug_toolbox_2;
-    lv_obj_t *ui_uart_textarea;
-    lv_obj_t *ui_uart_screen_return;
+    lv_obj_t *ui_back_26;
+    lv_obj_t *ui_monitor_button_5;
+    lv_obj_t *ui_monitor_textarea_3;
+    lv_obj_t *ui_monitor_button_6;
+    lv_obj_t *ui_monitor_textarea_4;
+    lv_obj_t *ui_monitor_button_7;
+    lv_obj_t *ui_monitor_button_8;
     lv_obj_t *ui_back_25;
-    lv_obj_t *ui_espnow_textarea_1;
+    lv_obj_t *ui_back_27;
+    lv_obj_t *ui_monitor_button_9;
+    lv_obj_t *ui_monitor_button_3;
+    lv_obj_t *ui_monitor_textarea_1;
+    lv_obj_t *ui_monitor_button_4;
+    lv_obj_t *ui_monitor_textarea_2;
+    lv_obj_t *ui_monitor_button_1;
+    lv_obj_t *ui_monitor_button_2;
+    lv_obj_t *ui_monitor_checkbox_4;
+    lv_obj_t *ui_monitor_checkbox_5;
+    lv_obj_t *ui_monitor_checkbox_6;
+    lv_obj_t *ui_monitor_checkbox_7;
+    lv_obj_t *ui_monitor_checkbox_8;
+    lv_obj_t *ui_back_28;
     lv_obj_t *ui_back;
     lv_obj_t *ui_back_1;
     lv_obj_t *ui_back_3;
@@ -98,32 +117,37 @@ typedef struct _objects_t {
     lv_obj_t *ui_img_wifi;
     lv_obj_t *ui_container_home_screen;
     lv_obj_t *ui_container_1;
-    lv_obj_t *ui_screen_bg_;
-    lv_obj_t *ui_uart_textlable;
-    lv_obj_t *ui_uart_oututsent;
+    lv_obj_t *ui_monitor_label_3;
+    lv_obj_t *ui_monitor_btn_label_5;
+    lv_obj_t *ui_monitor_label_4;
+    lv_obj_t *ui_monitor_btn_label_6;
+    lv_obj_t *ui_monitor_btn_label_7;
+    lv_obj_t *ui_monitor_btn_label_8;
+    lv_obj_t *ui_monitor_keboard_2;
+    lv_obj_t *ui_monitor_checkbox_1;
+    lv_obj_t *ui_monitor_checkbox_2;
+    lv_obj_t *ui_monitor_checkbox_3;
+    lv_obj_t *ui_monitor_label_1;
+    lv_obj_t *ui_monitor_img_1;
+    lv_obj_t *ui_monitor_btn_label_9;
+    lv_obj_t *ui_monitor_btn_label_3;
+    lv_obj_t *ui_monitor_label_2;
+    lv_obj_t *ui_monitor_btn_label_4;
+    lv_obj_t *ui_monitor_btn_label_1;
+    lv_obj_t *ui_monitor_btn_label_2;
+    lv_obj_t *ui_monitor_ck_label_4;
+    lv_obj_t *ui_monitor_ck_label_5;
+    lv_obj_t *ui_monitor_ck_label_6;
+    lv_obj_t *ui_monitor_ck_label_7;
+    lv_obj_t *ui_monitor_ck_label_8;
+    lv_obj_t *ui_monitor_keboard_1;
+    lv_obj_t *ui_monitor_label_5;
+    lv_obj_t *ui_arction_con;
     lv_obj_t *obj12;
-    lv_obj_t *ui_uart_outputclear;
     lv_obj_t *obj13;
-    lv_obj_t *ui_uart_inputclear;
     lv_obj_t *obj14;
     lv_obj_t *obj15;
-    lv_obj_t *ui_uart_udp_switch;
-    lv_obj_t *ui_message_add_n;
-    lv_obj_t *ui_uart_keboard;
-    lv_obj_t *ui_uart_udp_switch_1;
-    lv_obj_t *ui_switch_guang_bo;
-    lv_obj_t *ui_uart_textlable_1;
-    lv_obj_t *ui_uart_oututsent_1;
     lv_obj_t *obj16;
-    lv_obj_t *ui_uart_outputclear_1;
-    lv_obj_t *obj17;
-    lv_obj_t *ui_espnow_keboard_1;
-    lv_obj_t *ui_arction_con;
-    lv_obj_t *obj18;
-    lv_obj_t *obj19;
-    lv_obj_t *obj20;
-    lv_obj_t *obj21;
-    lv_obj_t *obj22;
     lv_obj_t *lv_lable_system_monitor_1;
     lv_obj_t *lv_lable_system_monitor_2;
     lv_obj_t *lv_lable_system_monitor_3;
@@ -131,8 +155,8 @@ typedef struct _objects_t {
     lv_obj_t *lv_lable_system_monitor_5;
     lv_obj_t *lv_lable_system_monitor_6;
     lv_obj_t *lv_lable_system_monitor_7;
-    lv_obj_t *obj23;
-    lv_obj_t *obj24;
+    lv_obj_t *obj17;
+    lv_obj_t *obj18;
     lv_obj_t *ui_slider_device_temp;
     lv_obj_t *ui_label_device_temp_value;
     lv_obj_t *ui_label_device_temp;
@@ -169,14 +193,14 @@ typedef struct _objects_t {
     lv_obj_t *ui_lable_wukong1_4;
     lv_obj_t *ui_____________;
     lv_obj_t *ui_keyboard_wu_kong;
-    lv_obj_t *ui_btn_mouse_keyboard_up;
-    lv_obj_t *ui_btn_mouse_keyboard_down;
-    lv_obj_t *ui_btn_mouse_keyboard_left;
-    lv_obj_t *ui_btn_mouse_keyboard_right;
+    lv_obj_t *ui_btn_auto_clicker_1;
+    lv_obj_t *ui_btn_auto_clicker_2;
+    lv_obj_t *ui_btn_auto_clicker_3;
+    lv_obj_t *ui_btn_auto_clicker_4;
+    lv_obj_t *ui_btn_auto_clicker_5;
+    lv_obj_t *ui_btn_auto_clicker_6;
     lv_obj_t *ui_cheakbox_mouse_keyboard_left;
     lv_obj_t *ui_cheakbox_mouse_keyboard_right;
-    lv_obj_t *ui_btn_mouse_keyboard_start;
-    lv_obj_t *ui_btn_mouse_keyboard_end;
     lv_obj_t *ui_keboard_mouse_keyboard;
     lv_obj_t *ui_lable_mouse_keyboard_tip;
     lv_obj_t *ui_silder_mouse_spin_speed;
@@ -205,18 +229,18 @@ typedef struct _objects_t {
     lv_obj_t *ui_switch_dorm_overview_1;
     lv_obj_t *ui_lable_dorm_overview_7;
     lv_obj_t *ui_lable_dorm_overview_10;
-    lv_obj_t *obj25;
+    lv_obj_t *obj19;
     lv_obj_t *ui_lable_dorm_overview_13;
     lv_obj_t *ui_lable_dorm_overview_5;
     lv_obj_t *ui_lable_dorm_overview_6;
     lv_obj_t *ui_lable_dorm_overview_8;
     lv_obj_t *ui_lable_dorm_overview_15;
-    lv_obj_t *obj26;
+    lv_obj_t *obj20;
     lv_obj_t *ui_lable_dorm_overview_14;
     lv_obj_t *ui_lable_dorm_overview_3;
     lv_obj_t *ui_lable_dorm_overview_4;
     lv_obj_t *ui_lable_dorm_overview_9;
-    lv_obj_t *obj27;
+    lv_obj_t *obj21;
     lv_obj_t *ui_lable_dorm_overview_1;
     lv_obj_t *ui_btn_dorm_overview_1;
     lv_obj_t *ui_btn_dorm_overview_2;
@@ -241,27 +265,28 @@ enum ScreensEnum {
     SCREEN_ID_COMMUNICATION_TOOLS = 3,
     SCREEN_ID_COMMUNICATION_TOOLS_UART = 4,
     SCREEN_ID_COMMUNICATION_TOOLS_ESPNOW = 5,
-    SCREEN_ID_ALBUM = 6,
-    SCREEN_ID_SYSTEM_MONITOR = 7,
-    SCREEN_ID_SETTING = 8,
-    SCREEN_ID_SETTING_WIFI_MANAGER = 9,
-    SCREEN_ID_SETTING_SYSTEM_RESOURCES = 10,
-    SCREEN_ID_SETTING_SETTINGS_ONENET = 11,
-    SCREEN_ID_CONTROL_PANEL = 12,
-    SCREEN_ID_CONTROL_PANEL_SETTING = 13,
-    SCREEN_ID_DEVICE_CONTROL = 14,
-    SCREEN_ID_DEVICE_CONTROL_MOUSE_KEYBOARD = 15,
-    SCREEN_ID_DEVICE_CONTROL_SCRIPT_CONTROLLER = 16,
-    SCREEN_ID_DEVICE_CONTROL_SPIN = 17,
-    SCREEN_ID_ANIMATION = 18,
-    SCREEN_ID_ANIMATION_TEST_1 = 19,
-    SCREEN_ID_ANIMATION_TEST_SET_1 = 20,
-    SCREEN_ID_ANIMATION_TEST_2 = 21,
-    SCREEN_ID_ANIMATION_TEST_SET_2 = 22,
-    SCREEN_ID_DORM_MONITOR = 23,
-    SCREEN_ID_DORM_MONITOR_DEVICES = 24,
-    SCREEN_ID_DORM_MONITOR_DEVICES_ADD = 25,
-    SCREEN_ID_DORM_MONITOR_MORE = 26,
+    SCREEN_ID_COMMUNICATION_TOOLS_ESPNOW_SETTING = 6,
+    SCREEN_ID_ALBUM = 7,
+    SCREEN_ID_SYSTEM_MONITOR = 8,
+    SCREEN_ID_SETTING = 9,
+    SCREEN_ID_SETTING_WIFI_MANAGER = 10,
+    SCREEN_ID_SETTING_SYSTEM_RESOURCES = 11,
+    SCREEN_ID_SETTING_SETTINGS_ONENET = 12,
+    SCREEN_ID_CONTROL_PANEL = 13,
+    SCREEN_ID_CONTROL_PANEL_SETTING = 14,
+    SCREEN_ID_DEVICE_CONTROL = 15,
+    SCREEN_ID_DEVICE_CONTROL_AUTO_CLICKER = 16,
+    SCREEN_ID_DEVICE_CONTROL_SCRIPT_CONTROLLER = 17,
+    SCREEN_ID_DEVICE_CONTROL_SPIN = 18,
+    SCREEN_ID_ANIMATION = 19,
+    SCREEN_ID_ANIMATION_TEST_1 = 20,
+    SCREEN_ID_ANIMATION_TEST_SET_1 = 21,
+    SCREEN_ID_ANIMATION_TEST_2 = 22,
+    SCREEN_ID_ANIMATION_TEST_SET_2 = 23,
+    SCREEN_ID_DORM_MONITOR = 24,
+    SCREEN_ID_DORM_MONITOR_DEVICES = 25,
+    SCREEN_ID_DORM_MONITOR_DEVICES_ADD = 26,
+    SCREEN_ID_DORM_MONITOR_MORE = 27,
 };
 
 void create_screen_main();
@@ -278,6 +303,9 @@ void tick_screen_communication_tools_uart();
 
 void create_screen_communication_tools_espnow();
 void tick_screen_communication_tools_espnow();
+
+void create_screen_communication_tools_espnow_setting();
+void tick_screen_communication_tools_espnow_setting();
 
 void create_screen_album();
 void tick_screen_album();
@@ -306,8 +334,8 @@ void tick_screen_control_panel_setting();
 void create_screen_device_control();
 void tick_screen_device_control();
 
-void create_screen_device_control_mouse_keyboard();
-void tick_screen_device_control_mouse_keyboard();
+void create_screen_device_control_auto_clicker();
+void tick_screen_device_control_auto_clicker();
 
 void create_screen_device_control_script_controller();
 void tick_screen_device_control_script_controller();

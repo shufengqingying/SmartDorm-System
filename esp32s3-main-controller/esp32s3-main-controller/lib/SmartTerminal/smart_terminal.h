@@ -18,10 +18,6 @@
 #define SMART_TERMINAL_H
 #include <Arduino.h>
 
-// 项目内部头文件
-#include "smart_terminal_defs.h" // 类型定义：枚举、结构体、常量
-#include "smart_terminal_rtos.h" // FreeRTOS相关：队列、事件组、任务句柄
-
 //==========|主程序调度层|==========
 
 /**
@@ -106,8 +102,6 @@ extern void storage_init(void);
  * @return void
  */
 extern void storage_loop(void);
-extern void handleFileSystemOp(FileSystemCmd commandId, String commandSign);
-extern void handleFlashTableOp(FlashTableCmd commandId, String commandSign);
 
 /*******
     -----

@@ -9,5 +9,9 @@
     },
     "idf.portWin": "COM3",
     "cmake.sourceDirectory": "D:/ALLFiles/Desktop/SmartDorm-System/esp32s3-main-controller/esp32s3-main-controller/lib/Adafruit_BusIO",
-    "git.ignoreLimitWarning": true
+    "git.ignoreLimitWarning": true,
+    "idf.openOcdConfigs": [
+        "interface/ftdi/esp32_devkitj_v1.cfg",
+        "target/esp32s3.cfg"
+    ]
 }

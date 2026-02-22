@@ -1,11 +1,9 @@
 #include "LVGLBackendManager.h"
 
-
 // 383默认最快速度右转,+1向左
 int16_t speed_mouse = 383; // 鼠标旋转速度
 
 uint8_t state_spin; //
-
 
 // 减少
 void lv_event_cb_screen_script_mouse_spin_btn_1(lv_event_t *e)
@@ -89,14 +87,14 @@ void dev_ctrl_mouse_spin_loop()
 {
     if (state_spin)
     {
-        uint32_t time_5;
+        uint32_t time_5 = 0;
         if ((uint32_t)(millis() - time_5) >= 5)
         {
             time_5 = millis();
-            // if (Keyboard.isConnected())
-            // {
-                // Mouse.move(speed_mouse, 0); // 鼠标旋转
-            // }
+            if (bleMouse.isConnected())
+            {
+                bleMouse.move(speed_mouse, 0);
+            }
         }
     }
 }

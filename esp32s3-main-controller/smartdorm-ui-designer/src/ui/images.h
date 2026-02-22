@@ -48,6 +48,8 @@ extern const lv_img_dsc_t img_icon_app_dorm;
 extern const lv_img_dsc_t img_icon_app_monitor;
 extern const lv_img_dsc_t img_icon_app_control;
 extern const lv_img_dsc_t img_icon_app_album;
+extern const lv_img_dsc_t img_status_on_30x30;
+extern const lv_img_dsc_t img_status_off_30x30;
 
 #ifndef EXT_IMG_DESC_T
 #define EXT_IMG_DESC_T
@@ -57,7 +59,7 @@ typedef struct _ext_img_desc_t {
 } ext_img_desc_t;
 #endif
 
-extern const ext_img_desc_t images[41];
+extern const ext_img_desc_t images[43];
 
 
 #ifdef __cplusplus

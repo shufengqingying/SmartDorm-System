@@ -1,6 +1,6 @@
 #include "images.h"
 
-const ext_img_desc_t images[41] = {
+const ext_img_desc_t images[43] = {
     { "bg_nahida", &img_bg_nahida },
     { "icon_mc", &img_icon_mc },
     { "icon_taptap", &img_icon_taptap },
@@ -42,4 +42,6 @@ const ext_img_desc_t images[41] = {
     { "icon_app_monitor", &img_icon_app_monitor },
     { "icon_app_control", &img_icon_app_control },
     { "icon_app_album", &img_icon_app_album },
+    { "status_on_30x30", &img_status_on_30x30 },
+    { "status_off_30x30", &img_status_off_30x30 },
 };

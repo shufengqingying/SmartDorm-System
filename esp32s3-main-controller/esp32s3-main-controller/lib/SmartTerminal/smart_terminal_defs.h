@@ -69,6 +69,7 @@ enum FileSystemCmd
     FS_REBOOT_DEVICE = 79, // 重启ESP32
 };
 
-
+extern void handleFileSystemOp(FileSystemCmd commandId, String commandSign);
+extern void handleFlashTableOp(FlashTableCmd commandId, String commandSign);
 
 #endif // SMART_TERMINAL_DEFS_H

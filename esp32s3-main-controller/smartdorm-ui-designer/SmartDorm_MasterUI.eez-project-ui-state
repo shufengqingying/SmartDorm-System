@@ -1,8 +1,8 @@
 {
   "navigation": {
-    "selectedUserPageObject": "[SmartDorm_MasterUI.eez-project]:/userPages/4",
-    "selectedFontObject": "[SmartDorm_MasterUI.eez-project]:/fonts/3",
-    "selectedBitmapObject": "[SmartDorm_MasterUI.eez-project]:/bitmaps/13",
+    "selectedUserPageObject": "[SmartDorm_MasterUI.eez-project]:/userPages/10",
+    "selectedFontObject": "[SmartDorm_MasterUI.eez-project]:/fonts/0",
+    "selectedBitmapObject": "[SmartDorm_MasterUI.eez-project]:/bitmaps/42",
     "subnavigationSelectedItems": {
       "variables-tab/sub-navigation/selected-item": "Widgets"
     }
@@ -80,6 +80,8 @@
           },
           {
             "type": "border",
+            "selected": 1,
+            "size": 55.15625,
             "location": "bottom",
             "children": [
               {
@@ -126,7 +128,7 @@
             {
               "type": "row",
               "id": "#507a491a-17b2-4653-862f-9158a614748f",
-              "weight": 15,
+              "weight": 14.029648413806207,
               "children": [
                 {
                   "type": "tabset",
@@ -163,7 +165,7 @@
                 {
                   "type": "tabset",
                   "id": "#6d76a44f-edde-4d44-a35c-d60e4740e540",
-                  "weight": 1,
+                  "weight": 1.1813953488372093,
                   "enableClose": false,
                   "children": [
                     {
@@ -179,7 +181,7 @@
                 {
                   "type": "tabset",
                   "id": "#937478d4-3d6b-4fcd-a0d6-b4171af84a59",
-                  "weight": 1,
+                  "weight": 0.8186046511627907,
                   "enableClose": false,
                   "children": [
                     {
@@ -197,40 +199,30 @@
             {
               "type": "tabset",
               "id": "EDITORS",
-              "weight": 54.42877291960508,
+              "weight": 55.39912450579887,
+              "selected": 1,
               "enableDeleteWhenEmpty": false,
               "enableClose": false,
               "children": [
                 {
                   "type": "tab",
-                  "id": "#35f6b244-3b99-4fe9-9f05-4a581a90ca72",
-                  "name": "communication_tools_espnow",
+                  "id": "#17d94f6d-8444-4009-a7cf-da330e5ddcab",
+                  "name": "si_yuan_16",
                   "component": "editor",
                   "config": {
-                    "objectPath": "[SmartDorm_MasterUI.eez-project]:/userPages/4",
-                    "permanent": false
-                  },
-                  "icon": "svg:page"
-                },
-                {
-                  "type": "tab",
-                  "id": "#d3e89a1d-c461-408e-b69a-1f5923182552",
-                  "name": "icon_si_yuan_14",
-                  "component": "editor",
-                  "config": {
-                    "objectPath": "[SmartDorm_MasterUI.eez-project]:/fonts/3",
+                    "objectPath": "[SmartDorm_MasterUI.eez-project]:/fonts/0",
                     "permanent": false
                   },
                   "icon": "material:font_download"
                 },
                 {
                   "type": "tab",
-                  "id": "#49e87aea-733f-43b7-af83-f7d3e2e5f9f3",
-                  "name": "communication_tools_uart",
+                  "id": "#744165b3-2d30-4487-8231-2a4cf467e04a",
+                  "name": "setting_wifi_manager_connect",
                   "component": "editor",
                   "config": {
-                    "objectPath": "[SmartDorm_MasterUI.eez-project]:/userPages/3",
-                    "permanent": true
+                    "objectPath": "[SmartDorm_MasterUI.eez-project]:/userPages/10",
+                    "permanent": false
                   },
                   "icon": "svg:page"
                 }
@@ -475,10 +467,22 @@
               "type": "tabset",
               "id": "RUNTIME-EDITORS",
               "weight": 1,
-              "selected": -1,
               "enableDeleteWhenEmpty": false,
               "enableClose": false,
-              "children": []
+              "children": [
+                {
+                  "type": "tab",
+                  "id": "#75ea5518-41a0-4e97-9ff6-bf2966979fd4",
+                  "name": "Main",
+                  "component": "editor",
+                  "config": {
+                    "objectPath": "[SmartDorm_MasterUI.eez-project]:/userPages/0",
+                    "permanent": false
+                  },
+                  "icon": "svg:page"
+                }
+              ],
+              "active": true
             },
             {
               "type": "row",
@@ -564,7 +568,8 @@
                       "component": "bitmaps",
                       "enableClose": false
                     }
-                  ]
+                  ],
+                  "active": true
                 },
                 {
                   "type": "tabset",
@@ -1006,9 +1011,7 @@
         "0": {
           "0": {},
           "6": {
-            "5": {
-              "$selected": true
-            },
+            "5": {},
             "13": {},
             "14": {}
           }
@@ -1016,10 +1019,10 @@
       },
       "transform": {
         "translate": {
-          "x": -340.1868703822897,
-          "y": -170.61309192156557
+          "x": -301.01731747053407,
+          "y": -175.70402974380562
         },
-        "scale": 1.1
+        "scale": 1.5
       },
       "timeline": {
         "isEditorActive": false,
@@ -1032,14 +1035,15 @@
       "selection": {
         "0": {
           "0": {}
-        }
+        },
+        "1": {}
       },
       "transform": {
         "translate": {
-          "x": -160,
-          "y": -120
+          "x": -274.8000203450523,
+          "y": -37.215218861897824
         },
-        "scale": 1.5
+        "scale": 1.75
       },
       "timeline": {
         "isEditorActive": false,
@@ -1051,9 +1055,13 @@
     "[SmartDorm_MasterUI.eez-project]:/userPages/22[flow-state]": {
       "selection": {
         "0": {
-          "1": {
+          "1": {},
+          "7": {
             "$selected": true
           }
+        },
+        "2": {
+          "$selected": true
         }
       },
       "transform": {
@@ -1061,7 +1069,7 @@
           "x": -160,
           "y": -120
         },
-        "scale": 1.5
+        "scale": 1.1
       },
       "timeline": {
         "isEditorActive": false,
@@ -1124,12 +1132,7 @@
     "[SmartDorm_MasterUI.eez-project]:/userPages/19[flow-state]": {
       "selection": {
         "0": {
-          "1": {
-            "0": {
-              "$selected": true
-            },
-            "1": {}
-          },
+          "1": {},
           "2": {},
           "6": {}
         },
@@ -1140,7 +1143,7 @@
           "x": -109.50004388718412,
           "y": -23.851455325172083
         },
-        "scale": 1.5
+        "scale": 1.75
       },
       "timeline": {
         "isEditorActive": false,
@@ -1156,7 +1159,7 @@
           "x": -172.6666259765625,
           "y": -31.333343505859375
         },
-        "scale": 1.1
+        "scale": 1.75
       },
       "timeline": {
         "isEditorActive": false,
@@ -1168,20 +1171,18 @@
     "[SmartDorm_MasterUI.eez-project]:/userPages/5[flow-state]": {
       "selection": {
         "0": {
-          "0": {
+          "1": {
             "$selected": true
           }
         },
-        "1": {
-          "$selected": true
-        }
+        "1": {}
       },
       "transform": {
         "translate": {
-          "x": -160,
-          "y": -120
+          "x": -141.48334350585932,
+          "y": -130.20595365251813
         },
-        "scale": 1.1
+        "scale": 1.75
       },
       "timeline": {
         "isEditorActive": false,
@@ -1194,15 +1195,17 @@
       "selection": {
         "0": {
           "0": {},
-          "2": {}
-        }
+          "4": {},
+          "20": {}
+        },
+        "1": {}
       },
       "transform": {
         "translate": {
-          "x": -280.6666259765625,
-          "y": -43.33331298828125
+          "x": -234.67871530843075,
+          "y": -261.3796086538364
         },
-        "scale": 1.1
+        "scale": 1.75
       },
       "timeline": {
         "isEditorActive": false,
@@ -1214,22 +1217,17 @@
     "[SmartDorm_MasterUI.eez-project]:/userPages/3[flow-state]": {
       "selection": {
         "0": {
-          "1": {
+          "12": {
             "$selected": true
-          },
-          "2": {},
-          "9": {}
-        },
-        "1": {},
-        "2": {},
-        "3": {}
+          }
+        }
       },
       "transform": {
         "translate": {
-          "x": -323.4666666666667,
-          "y": -31.376379394531227
+          "x": -234.52078247070312,
+          "y": -203.1197886466979
         },
-        "scale": 1.1
+        "scale": 1.75
       },
       "timeline": {
         "isEditorActive": false,
@@ -1239,13 +1237,20 @@
       }
     },
     "[SmartDorm_MasterUI.eez-project]:/userPages/15[flow-state]": {
-      "selection": {},
+      "selection": {
+        "0": {
+          "1": {
+            "$selected": true
+          },
+          "2": {}
+        }
+      },
       "transform": {
         "translate": {
-          "x": -160,
-          "y": -120
+          "x": -354.6667175292969,
+          "y": -89.33331298828125
         },
-        "scale": 1.1
+        "scale": 1.5
       },
       "timeline": {
         "isEditorActive": false,
@@ -1286,7 +1291,7 @@
           "x": -160,
           "y": -120
         },
-        "scale": 1.5
+        "scale": 1.1
       },
       "timeline": {
         "isEditorActive": false,
@@ -1309,7 +1314,7 @@
           "x": -160,
           "y": -120
         },
-        "scale": 1.1
+        "scale": 1.75
       },
       "timeline": {
         "isEditorActive": false,
@@ -1335,13 +1340,19 @@
       }
     },
     "[SmartDorm_MasterUI.eez-project]:/userPages/10[flow-state]": {
-      "selection": {},
+      "selection": {
+        "0": {
+          "0": {},
+          "1": {}
+        },
+        "1": {}
+      },
       "transform": {
         "translate": {
-          "x": -160,
-          "y": -120
+          "x": -264.00006103515625,
+          "y": 91.33328247070312
         },
-        "scale": 1.5
+        "scale": 1.75
       },
       "timeline": {
         "isEditorActive": false,
@@ -1357,7 +1368,7 @@
           "x": -160,
           "y": -120
         },
-        "scale": 1.5
+        "scale": 1.75
       },
       "timeline": {
         "isEditorActive": false,
@@ -1399,7 +1410,7 @@
           "x": -160,
           "y": -120
         },
-        "scale": 1.5
+        "scale": 1.1
       },
       "timeline": {
         "isEditorActive": false,
@@ -1409,13 +1420,172 @@
       }
     },
     "[SmartDorm_MasterUI.eez-project]:/userPages/25[flow-state]": {
+      "selection": {
+        "0": {
+          "0": {
+            "$selected": true
+          }
+        }
+      },
+      "transform": {
+        "translate": {
+          "x": -160,
+          "y": -120
+        },
+        "scale": 1.75
+      },
+      "timeline": {
+        "isEditorActive": false,
+        "position": 0,
+        "secondToPx": 200,
+        "scrollLeft": 0
+      }
+    },
+    "[SmartDorm_MasterUI.eez-project]:/userPages/11[flow-state]": {
       "selection": {},
       "transform": {
         "translate": {
           "x": -160,
           "y": -120
         },
-        "scale": 1.1
+        "scale": 1.75
+      },
+      "timeline": {
+        "isEditorActive": false,
+        "position": 0,
+        "secondToPx": 200,
+        "scrollLeft": 0
+      }
+    },
+    "[SmartDorm_MasterUI.eez-project]:/userPages/12[flow-state]": {
+      "selection": {},
+      "transform": {
+        "translate": {
+          "x": -160,
+          "y": -120
+        },
+        "scale": 1.75
+      },
+      "timeline": {
+        "isEditorActive": false,
+        "position": 0,
+        "secondToPx": 200,
+        "scrollLeft": 0
+      }
+    },
+    "[SmartDorm_MasterUI.eez-project]:/userPages/13[flow-state]": {
+      "selection": {},
+      "transform": {
+        "translate": {
+          "x": -160,
+          "y": -120
+        },
+        "scale": 1.75
+      },
+      "timeline": {
+        "isEditorActive": false,
+        "position": 0,
+        "secondToPx": 200,
+        "scrollLeft": 0
+      }
+    },
+    "[SmartDorm_MasterUI.eez-project]:/userPages/14[flow-state]": {
+      "selection": {},
+      "transform": {
+        "translate": {
+          "x": -160,
+          "y": -120
+        },
+        "scale": 1.75
+      },
+      "timeline": {
+        "isEditorActive": false,
+        "position": 0,
+        "secondToPx": 200,
+        "scrollLeft": 0
+      }
+    },
+    "[SmartDorm_MasterUI.eez-project]:/userPages/16[flow-state]": {
+      "selection": {},
+      "transform": {
+        "translate": {
+          "x": -160,
+          "y": -120
+        },
+        "scale": 1.75
+      },
+      "timeline": {
+        "isEditorActive": false,
+        "position": 0,
+        "secondToPx": 200,
+        "scrollLeft": 0
+      }
+    },
+    "[SmartDorm_MasterUI.eez-project]:/userPages/17[flow-state]": {
+      "selection": {},
+      "transform": {
+        "translate": {
+          "x": -160,
+          "y": -120
+        },
+        "scale": 1.75
+      },
+      "timeline": {
+        "isEditorActive": false,
+        "position": 0,
+        "secondToPx": 200,
+        "scrollLeft": 0
+      }
+    },
+    "[SmartDorm_MasterUI.eez-project]:/userPages/26[flow-state]": {
+      "selection": {
+        "0": {
+          "3": {
+            "$selected": true
+          },
+          "5": {
+            "$selected": true
+          }
+        }
+      },
+      "transform": {
+        "translate": {
+          "x": -160,
+          "y": -120
+        },
+        "scale": 1.75
+      },
+      "timeline": {
+        "isEditorActive": false,
+        "position": 0,
+        "secondToPx": 200,
+        "scrollLeft": 0
+      }
+    },
+    "[SmartDorm_MasterUI.eez-project]:/userPages/27[flow-state]": {
+      "selection": {},
+      "transform": {
+        "translate": {
+          "x": -160,
+          "y": -120
+        },
+        "scale": 1.75
+      },
+      "timeline": {
+        "isEditorActive": false,
+        "position": 0,
+        "secondToPx": 200,
+        "scrollLeft": 0
+      }
+    },
+    "[SmartDorm_MasterUI.eez-project]:/userPages/28[flow-state]": {
+      "selection": {},
+      "transform": {
+        "translate": {
+          "x": -160,
+          "y": -120
+        },
+        "scale": 1.75
       },
       "timeline": {
         "isEditorActive": false,
@@ -1438,18 +1608,21 @@
   "showComponentDescriptions": true,
   "logsPanelFilter": "all",
   "selectedStylePropertyName": "",
-  "lvglPart": "INDICATOR",
+  "lvglPart": "MAIN",
   "lvglState": "DEFAULT",
   "lvglExpandedPropertiesGroup": [
+    "OUTLINE",
+    "ARC",
+    "SHADOW",
+    "LINE",
+    "IMAGE",
+    "BORDER",
     "BACKGROUND",
     "TEXT",
-    "MISCELLANEOUS",
-    "OUTLINE",
-    "BORDER",
-    "ARC"
+    "MISCELLANEOUS"
   ],
   "showInactiveFlowsInDebugger": true,
   "globalFlowZoom": true,
-  "flowZoom": 1.1,
+  "flowZoom": 1.75,
   "implementationLanguage": "C"
 }

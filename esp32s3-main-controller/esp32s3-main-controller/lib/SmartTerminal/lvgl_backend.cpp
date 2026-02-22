@@ -1,17 +1,49 @@
+#define ENABLE_LOG_INFO 1  // 信息日志开关
+#define ENABLE_LOG_WARN 1  // 警告日志开关
+#define ENABLE_LOG_ERROR 1 // 错误日志开关
+#define ENABLE_LOG_DEBUG 0 // 调试日志开关
+
+// 日志标签
+#define LOG_TAG "ModuleLVGLBackend"
+
+#if ENABLE_LOG_INFO
+#define LOG_INFO(fmt, ...) ESP_LOGI(LOG_TAG, fmt, ##__VA_ARGS__)
+#else
+#define LOG_INFO(fmt, ...) \
+    do                     \
+    {                      \
+    } while (0)
+#endif
+
+#if ENABLE_LOG_WARN
+#define LOG_WARN(fmt, ...) ESP_LOGW(LOG_TAG, fmt, ##__VA_ARGS__)
+#else
+#define LOG_WARN(fmt, ...) \
+    do                     \
+    {                      \
+    } while (0)
+#endif
+
+#if ENABLE_LOG_ERROR
+#define LOG_ERROR(fmt, ...) ESP_LOGE(LOG_TAG, fmt, ##__VA_ARGS__)
+#else
+#define LOG_ERROR(fmt, ...) \
+    do                      \
+    {                       \
+    } while (0)
+#endif
+
+#if ENABLE_LOG_DEBUG
+#define LOG_DEBUG(fmt, ...) ESP_LOGD(LOG_TAG, fmt, ##__VA_ARGS__)
+#else
+#define LOG_DEBUG(fmt, ...) \
+    do                      \
+    {                       \
+    } while (0)
+#endif
+
 #include "smart_terminal.h" // 智能终端头文件
 #include "LVGLBackendManager.h"
-
-// 用于向智能宿舍管理系统页面传递传感器数据
-QueueHandle_t sensorDataQueue = NULL;
-
-// 户外传感器数据队列
-QueueHandle_t outdoorSensorDataQueue = NULL;
-
-// LVGL UI 向核心服务发送事件的事件组
-EventGroupHandle_t uiEventGroup = NULL;
-
-// 用于指示设备发现模式是否激活的信号量
-SemaphoreHandle_t discoveryModeActiveSem = NULL;
 
 // 注: 正常单指触摸面积范围在0-80之间(指肚),手指贴着可以到150以下
 #if 1 // 触摸相关
@@ -383,7 +415,7 @@ void switch_screen_with_anim(lv_obj_t **target,
 
 void lvgl_backend_init()
 {
-    Serial.println("[LVGL服务] 开始初始化...");
+    LOG_INFO("[LVGL服务] 开始初始化...");
 
     // ==========|初始化准备|=========
 
@@ -417,17 +449,21 @@ void lvgl_backend_init()
 
     // LVGL后端页面初始化
     Main_init();
-    com_tools_uart_init();          // 通讯工具 -> 串口通讯工具
-    animation_test_init();          // 动画测试
-    album_init();                   // 相册
-    control_panel_init();           // 控制器
-    dev_ctrl_mouse_keyboard_init(); // 键鼠连点器
-    dev_ctrl_mouse_spin_init();     // 原神那维莱特高速鼠标视角旋转器
-    settings_onenet_init();         // 设置 -> OneNet物联网平台设置
-    dorm_monitor_setup();           // 智能宿舍控制管理系统
-    dorm_monitor_devices_init();    // 智能宿舍控制管理系统设备页面
-    dorm_monitor_more_init();       // 智能宿舍控制管理系统更多设置页面
-    system_monitor_init();          // 系统资源监视
+    setting_wifi_manager_setup();         // 设置模块 -> WiFi管理
+    setting_wifi_manager_connect_setup(); // 设置模块 -> WiFi连接管理
+    setting_wifi_manager_ap_setup();      // 设置模块 -> WiFi AP模式配置
+    com_tools_espnow_init();              // 通讯工具 -> ESP-NOW 通信工具
+    com_tools_uart_init();                // 通讯工具 -> 串口通讯工具
+    animation_test_init();                // 动画测试
+    album_init();                         // 相册
+    control_panel_init();                 // 控制器
+    dev_ctrl_mouse_keyboard_init();       // 键鼠连点器
+    dev_ctrl_mouse_spin_init();           // 原神那维莱特高速鼠标视角旋转器
+    settings_onenet_init();               // 设置 -> OneNet物联网平台设置
+    dorm_monitor_setup();                 // 智能宿舍控制管理系统
+    dorm_monitor_devices_init();          // 智能宿舍控制管理系统设备页面
+    dorm_monitor_more_init();             // 智能宿舍控制管理系统更多设置页面
+    system_monitor_init();                // 系统资源监视
 
     // ==========|初始化结束通知|=========
 
@@ -435,7 +471,7 @@ void lvgl_backend_init()
     if (system_events != NULL)
     {
         xEventGroupSetBits(system_events, EVENT_UI_INIT_DONE);
-        Serial.println("[LVGL服务] 初始化完成，已通知系统");
+        LOG_INFO("[LVGL服务] 初始化完成，已通知系统");
     }
 }
 
@@ -457,11 +493,17 @@ void lvgl_backend_loop()
     // 主页面
     Main_loop(); // 主页面循环
 
+    // 设置页面
+    setting_wifi_manager_loop();         // WiFi管理页面循环
+    setting_wifi_manager_connect_loop(); // WiFi连接页面循环
+    setting_wifi_manager_ap_loop();      // WiFi AP模式配置页面循环
+
     // 工具页面
-    com_tools_uart_loop(); // 串口通讯工具页面循环
-    animation_test_loop(); // 动画测试页面循环
-    album_loop();          // 相册页面循环
-    control_panel_loop();  // 控制器页面循环
+    com_tools_uart_loop();   // 串口通讯工具页面循环
+    com_tools_espnow_loop(); // ESP-NOW 通信工具页面循环
+    animation_test_loop();   // 动画测试页面循环
+    album_loop();            // 相册页面循环
+    control_panel_loop();    // 控制器页面循环
 
     // 宿舍控制系统页面
     dorm_monitor_loop();         // 智能宿舍控制管理系统页面更新
