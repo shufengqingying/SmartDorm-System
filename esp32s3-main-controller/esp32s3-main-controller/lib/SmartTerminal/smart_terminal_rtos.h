@@ -8,7 +8,9 @@ typedef enum
     EVENT_NETWORK_CONNECTED = (1 << 1), // WiFi网络初始化完成
     // EVENT_MQTT_READY = (1 << 2),        // MQTT服务就绪
     // EVENT_SENSOR_DATA_READY = (1 << 3), // 传感器数据就绪
-    EVENT_UI_INIT_DONE = (1 << 4), // 用户界面初始化完成
+    EVENT_UI_INIT_DONE = (1 << 4),     // 用户界面初始化完成
+    EVENT_SAVE_TIMER_START = (1 << 5), // 开始保存倒计时
+    EVENT_SAVE_IMMEDIATE = (1 << 6),   // 立即触发保存，并且清除倒计时
     // 可以继续添加，最多32个事件
     EVENT_MAX = (1 << 31) // 最大事件位（可选）
 } SystemEvent_t;
@@ -42,7 +44,6 @@ typedef struct
 
 // 用于向espnow监视工具传递接收到的数据
 extern QueueHandle_t espNowRxQueue;
-
 
 #define ESPNOW_TX_BUFFER_SIZE 1024
 typedef struct

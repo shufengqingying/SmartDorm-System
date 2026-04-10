@@ -142,10 +142,9 @@ void peripheral_init()
 
   // 初始化工具库
   sf_parse.begin(sf_parse_Data_Read, sf_parse_Callback, true); // 传入获取数据的回调函数和数据接收完成的回调函数
-  sf_table.begin();
 
   // 电量屏幕背光
-  delay(100); // 等待屏幕稳定
+  delay(300); // 等待屏幕稳定
   pinMode(21, OUTPUT);
   digitalWrite(21, HIGH); // 打开屏幕背光
 

@@ -1,28 +1,8 @@
 
-
-#include "smart_terminal.h" // 智能终端头文件
-#include "network.h"        // 网络服务头文件
-
-//==--==|系统库|==--==//
-#include <WiFi.h>
-#include "esp_wifi.h"
-#include <esp_now.h>
-#include <WiFiMulti.h> // 列表WiFi连接库
-#include <Arduino_json.h>
-
-// HMAC消息认证码库
-#include "esp_hmac.h"
-
-//==--==|个人工具库|==--==//
-#include "SF_HeartLink.h" //网络心跳管理库
-#include "SF_UDP_ESP32.h" //UDP通讯库
-
-#include "SF_Log.h" //日志库
-
-#define ENABLE_LOG_INFO 1  // 信息日志开关
-#define ENABLE_LOG_WARN 1  // 警告日志开关
 #define ENABLE_LOG_ERROR 1 // 错误日志开关
+#define ENABLE_LOG_WARN 1  // 警告日志开关
 #define ENABLE_LOG_DEBUG 1 // 调试日志开关
+#define ENABLE_LOG_INFO 1  // 信息日志开关
 
 // 日志标签
 #define LOG_TAG "ModuleNetwork"
@@ -63,61 +43,10 @@
   } while (0)
 #endif
 
-//====================|WiFi网络设置|====================//
+#include "smart_terminal.h" // 智能终端头文件
+#include "network.h"        // 网络服务头文件
 
-const char *ssid1 = "SFQY";
-const char *password1 = "123456789";
-
-const char *ssid2 = "ABCD";
-const char *password2 = "123456789";
-
-const char *ssid3 = "CMCC-ttzT";
-const char *password3 = "usue9745";
-
-// 用于 AP 模式（ESP32 自建热点）
-const char *ap_ssid = "SmartDorm_Control";
-const char *ap_password = "123456789";
-
-/**
- * @brief WiFi网络配置与状态结构体
- *
- * 功能：
- * - 存储WiFi连接配置
- * - 记录当前连接状态
- * - 提供LVGL显示所需信息
- */
-typedef struct
-{
-  // ========== STA模式配置 ==========
-  char sta_ssid[32];     // 要连接的WiFi SSID
-  char sta_password[64]; // WiFi密码
-  bool sta_enable;       // STA模式是否启用
-  bool sta_auto_connect; // 是否自动连接
-
-  // ========== STA模式状态 ==========
-  bool sta_connected;      // 是否已连接
-  char sta_current_ip[16]; // 当前IP地址 xxx.xxx.xxx.xxx
-  int32_t sta_rssi;        // 信号强度
-  char sta_status_str[20]; // 状态描述字符串（用于LVGL）
-
-  // ========== AP模式配置 ==========
-  char ap_ssid[32];     // AP热点名称
-  char ap_password[64]; // AP密码
-  IPAddress ap_ip;      // AP固定IP
-  IPAddress ap_gateway; // AP网关
-  IPAddress ap_subnet;  // AP子网掩码
-  bool ap_enable;       // AP模式是否启用
-
-  // ========== AP模式状态 ==========
-  uint8_t ap_sta_count;   // 连接的客户端数量
-  char ap_status_str[20]; // 状态描述字符串
-
-  // ========== 系统信息 ==========
-  uint32_t last_update_time; // 最后更新时间（用于LVGL刷新）
-  uint8_t wifi_channel;      // 当前信道
-  char wifi_mode_str[10];    // 模式字符串 "STA/AP/AP+STA"
-
-} WifiConfig_Sta_t;
+//==========|WiFi相关|==========
 
 WiFiMulti wifiMulti; // WiFiMulti对象，用于管理多个WiFi连接
 
@@ -128,7 +57,7 @@ IPAddress subnet(255, 255, 255, 0);  // 设置AP网络子网掩码
 
 uint8_t broadcastAddr[] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF}; // 广播地址
 
-//====================|网络心跳管理设置|====================//
+//==========|网络心跳管理设置|==========
 
 /**
  * 将MAC地址字符串转换为字节数组
@@ -175,6 +104,13 @@ SF_HeartLink_Error onTransmit(String data, int16_t number, String type, IPAddres
     // 如果number等于100，表示强制广播搜索所有设备
     if (number == 100)
     {
+      // **检查AP模式是否启用，如果没有启用则无法发送UDP广播**
+      if (!sf_wifi_config.ap_enable)
+      {
+        LOG_WARN("AP模式未启用，无法发送UDP广播");
+        return SF_HEARTLINK_ERROR_SEND_FAIL; // 返回发送失败
+      }
+
       sf_udp.sendData(localPort, data.c_str(), TCPIP_ADAPTER_IF_AP);
       LOG_INFO("[WiFi异步UDP通讯服务]按键按下，广播设备心跳请求到AP局域网:->数据:%s, 设备类型:%s, 目标IP:%s, 目标MAC:%s\r\n", data.c_str(), type.c_str(), ip.toString().c_str(), mac.c_str());
       vTaskDelay(1000); // 1秒内只能发送一次广播包，避免网络拥堵
@@ -215,6 +151,13 @@ SF_HeartLink_Error onTransmit(String data, int16_t number, String type, IPAddres
     // 如果没有发现任何已注册的设备，则发送到默认广播地址
     if (!is_sent_success)
     {
+      // **检查AP模式是否启用**
+      if (!sf_wifi_config.ap_enable)
+      {
+        LOG_WARN("AP模式未启用，无法发送UDP广播");
+        return SF_HEARTLINK_ERROR_SEND_FAIL;
+      }
+
       sf_udp.sendData(localPort, DEVICE_HOST_BOX, TCPIP_ADAPTER_IF_AP);
       vTaskDelay(1000); // 1秒内只能发送一次广播包，避免网络拥堵
       LOG_INFO("[WiFi异步UDP通讯服务]未发现设备，将自动定时心跳请求广播到主机AP局域网:->数据:%s, 设备类型:%s, 目标IP:%s, 目标MAC:%s\r\n", data.c_str(), type.c_str(), ip.toString().c_str(), mac.c_str());
@@ -230,6 +173,13 @@ SF_HeartLink_Error onTransmit(String data, int16_t number, String type, IPAddres
     // 检查IP地址是否为0.0.0.0
     if (ip != IPAddress(0, 0, 0, 0))
     {
+      // **检查AP模式是否启用**
+      if (!sf_wifi_config.ap_enable)
+      {
+        LOG_WARN("AP模式未启用，无法发送UDP数据");
+        return SF_HEARTLINK_ERROR_SEND_FAIL;
+      }
+
       // IP不为0.0.0.0，通过UDP发送数据
       sf_udp.sendData(localPort, data.c_str(), TCPIP_ADAPTER_IF_AP, ip.toString());
       LOG_INFO("UDP发送->数据:%s, 设备类型:%s, 目标IP:%s, 目标MAC:%s\r\n",
@@ -448,19 +398,19 @@ uint8_t addOrUpdateDeviceHeartbeat(const String &deviceTypeStr, const IPAddress 
   return 1; // 其他情况默认为心跳消息处理成功
 }
 
-//====================|UDP通讯|====================//
+//==========|UDP通讯|==========
 
 // UDP接收到数据后的回调函数
 // data:接收到的数据内容 remoteIp:发送方IP localIp:发送方目标IP,定向发送时为本机IP，广播时为255.255.255.255
 void udpDataCallback(String data, String remoteIp, String localIp)
 {
-  // Serial.print("Recive UDP message Success: ");
-  // Serial.print("From IP: ");
-  // Serial.print(remoteIp);
-  // Serial.print(" To IP: ");
-  // Serial.print(localIp);
-  // Serial.print(" Data: ");
-  // Serial.println(data);
+  Serial.print("Recive UDP message Success: ");
+  Serial.print("From IP: ");
+  Serial.print(remoteIp);
+  Serial.print(" To IP: ");
+  Serial.print(localIp);
+  Serial.print(" Data: ");
+  Serial.println(data);
 
   // IP地址粗判断：只接受10.255.255.xxx网段的数据
   if (!remoteIp.startsWith("10.255.255."))
@@ -488,7 +438,7 @@ void udpDataCallback(String data, String remoteIp, String localIp)
   }
 }
 
-//====================|ESPNWO通讯设置|====================//
+//==========|ESPNWO通讯设置|==========
 
 /**
  * @brief ESP-NOW数据发送回调函数
@@ -606,38 +556,245 @@ void heartbeatTick()
     // 处理心跳管理系统返回的错误码
     if (heartLinkResult == SF_HEARTLINK_ERROR_TRANSMIT_CB_NOT_SET)
     {
-      Serial.println("心跳包传输回调函数未设置，无法发送定时心跳包");
+      LOG_ERROR("心跳包传输回调函数未设置，无法发送定时心跳包");
     }
     else if (heartLinkResult == SF_HEARTLINK_ERROR_DEVICE_TIMEOUT)
     {
-      Serial.println("有设备因心跳超时被移除");
+      LOG_INFO("有设备因心跳超时被移除");
     }
     else if (heartLinkResult == SF_HEARTLINK_ERROR_SEND_FAIL)
     {
-      Serial.println("定时心跳包广播发送失败");
+      LOG_ERROR("定时心跳包广播发送失败");
     }
   }
 }
 
-/**
- * @brief 从Flash存储中恢复WiFi网络配置
- *
- * 功能：
- * - 读取存储中保存的WiFi SSID和密码
- * - 恢复AP模式配置（IP、网关、子网掩码等）
- * - 如果读取失败或配置无效，使用默认配置
- *
- * @note 该函数在network_init()之前调用
- */
-void loadWiFiConfigFromFlash(void)
+wifi_connect_status_t network_wifi_connect(const char *ssid, const char *password)
 {
-  // TODO: 从Flash存储中读取WiFi配置
-  // 1. 读取保存的STA模式SSID和密码
-  // 2. 读取保存的AP模式配置
-  // 3. 如果读取成功，更新全局配置变量
-  // 4. 如果读取失败，保持默认配置
+  if (ssid == NULL || strlen(ssid) == 0)
+  {
+    return WIFI_CONNECT_ERROR; // 错误：参数无效
+  }
+
+  if (password == NULL)
+  {
+    password = "";
+  }
+
+  wl_status_t status = WiFi.begin(ssid, password);
+
+  // 根据返回值映射到枚举值
+  if (status == WL_CONNECTED)
+  {
+    return WIFI_CONNECT_ALREADY; // 已连接
+  }
+  else if (status == WL_IDLE_STATUS)
+  {
+    return WIFI_CONNECT_INIT; // 正在连接
+  }
+  else
+  {
+    return WIFI_CONNECT_ERROR; // 错误
+  }
 }
 
+wifi_state_t network_wifi_check_status(void)
+{
+  wl_status_t status = WiFi.status();
+
+  switch (status)
+  {
+  case WL_CONNECTED:
+    return WIFI_STATE_CONNECTED;
+
+  case WL_IDLE_STATUS:
+    return WIFI_STATE_IDLE;
+
+  case WL_NO_SSID_AVAIL:
+    return WIFI_STATE_NO_SSID_AVAIL;
+
+  case WL_CONNECT_FAILED:
+    return WIFI_STATE_CONNECTION_FAILED;
+
+  case WL_CONNECTION_LOST:
+    return WIFI_STATE_CONNECTION_LOST;
+
+  case WL_DISCONNECTED:
+    return WIFI_STATE_DISCONNECTED;
+
+  case WL_SCAN_COMPLETED:
+  case WL_NO_SHIELD:
+  default:
+    return WIFI_STATE_UNKNOWN;
+  }
+}
+
+uint8_t network_wifi_set_mode(wifi_config_mode_t mode)
+{
+  wifi_mode_t esp_mode;
+
+  // 将自定义枚举映射到ESP32的WiFi模式
+  switch (mode)
+  {
+  case WIFI_CONFIG_MODE_NULL:
+    esp_mode = WIFI_MODE_NULL;
+    break;
+  case WIFI_CONFIG_MODE_STATION_ONLY:
+    esp_mode = WIFI_MODE_STA;
+    break;
+  case WIFI_CONFIG_MODE_ACCESS_POINT_ONLY:
+    esp_mode = WIFI_MODE_AP;
+    break;
+  case WIFI_CONFIG_MODE_STATION_AND_ACCESS_POINT:
+    esp_mode = WIFI_MODE_APSTA;
+    break;
+  default:
+    return 0; // 无效模式，返回失败
+  }
+
+  // 调用WiFi.mode()并返回结果
+  return WiFi.mode(esp_mode) ? 1 : 0;
+}
+
+uint8_t network_wifi_hard_reset(void)
+{
+  LOG_INFO("正在复位WiFi...");
+
+  WiFi.disconnect(); // 断开WiFi连接 不关闭射频模块 不擦除nvs WiFi配置
+  // WiFi.mode(WIFI_MODE_NULL); // 关闭所有模式
+
+  // 等待硬件稳定
+  vTaskDelay(pdMS_TO_TICKS(100));
+
+  LOG_INFO("WiFi硬件已复位");
+  return 1;
+}
+
+//==========|从Flash恢复设置|==========
+
+/**
+ * @brief 从Flash存储中恢复WiFi网络配置
+ */
+void loadWiFiConfigFromFlash(WifiConfig_Sta_t *config)
+{
+  if (config == NULL)
+    return;
+
+  LOG_INFO("开始从Flash恢复WiFi配置");
+
+  // 读取AP模式启用状态
+  int ap_enable = sf_table.readInt(STORAGE_WIFI_AP_ENABLE);
+  if (ap_enable < 0 || ap_enable > 1)
+  {
+    LOG_WARN("AP模式存储值 %d 无效，重置为默认值 %d", ap_enable, AP_MODE_ENABLE_DEFAULT);
+    ap_enable = AP_MODE_ENABLE_DEFAULT;
+    sf_table.write(STORAGE_WIFI_AP_ENABLE, ap_enable);
+  }
+  else
+  {
+    LOG_INFO("读取AP模式存储值: %d", ap_enable);
+  }
+  config->ap_enable = ap_enable;
+
+  // 读取STA模式启用状态
+  int sta_enable = sf_table.readInt(STORAGE_WIFI_STA_ENABLE);
+  if (sta_enable < 0 || sta_enable > 1)
+  {
+    LOG_WARN("STA模式存储值 %d 无效，重置为默认值 %d", sta_enable, STA_MODE_ENABLE_DEFAULT);
+    sta_enable = STA_MODE_ENABLE_DEFAULT;
+    sf_table.write(STORAGE_WIFI_STA_ENABLE, sta_enable);
+  }
+  else
+  {
+    LOG_INFO("读取STA模式存储值: %d", sta_enable);
+  }
+  config->sta_enable = sta_enable;
+
+  LOG_INFO("WiFi配置恢复完成: AP=%d, STA=%d", config->ap_enable, config->sta_enable);
+}
+
+/**
+ * @brief 从存储中恢复蓝牙HID设备的配置
+ * @note 读取存储中的启用状态并应用到蓝牙鼠标模块
+ * @return true 蓝牙HID已启用（非禁用模式），false 蓝牙HID未启用
+ */
+bool ble_mouse_restore_config(void)
+{
+  // 定义默认值，不启用
+  uint8_t default_value = 0;
+  bool is_enabled = false;
+
+  // 从存储中读取配置值
+  uint8_t stored_value = sf_table.readInt(STORAGE_BLE_HID_DEVICE_MODE);
+
+  // 判断读取的值是否在有效范围内
+  if (stored_value >= DEVICE_MODE_MAX)
+  {
+    LOG_WARN("[蓝牙HID设备] 存储值 %d 超出有效范围(0-%d)，使用默认值%d",
+             stored_value, DEVICE_MODE_MAX - 1, default_value);
+
+    stored_value = default_value;
+
+    // 将默认值写回存储
+    sf_table.write(STORAGE_BLE_HID_DEVICE_MODE, stored_value);
+
+    // 触发保存倒计时
+    if (system_events != NULL)
+    {
+      xEventGroupSetBits(system_events, EVENT_SAVE_TIMER_START);
+      LOG_INFO("[蓝牙鼠标] 默认值已写回存储，启动保存倒计时");
+    }
+  }
+
+  // 根据最终值进行Switch判断
+  switch (stored_value)
+  {
+  case Disabled:
+    ble_hid_set_mode(Disabled);
+    LOG_INFO("[蓝牙HID] 模式: 禁用");
+    is_enabled = false;
+    break;
+
+  case Mouse:
+    ble_hid_set_mode(Mouse);
+    LOG_INFO("[蓝牙HID] 模式: 鼠标");
+    is_enabled = true;
+    break;
+
+  case KeyboardMouse:
+    ble_hid_set_mode(KeyboardMouse);
+    LOG_INFO("[蓝牙HID] 模式: 键鼠");
+    is_enabled = true;
+    break;
+
+  case Keyboard:
+    ble_hid_set_mode(Keyboard);
+    LOG_INFO("[蓝牙HID] 模式: 键盘");
+    is_enabled = true;
+    break;
+
+  case TouchPad:
+    ble_hid_set_mode(TouchPad);
+    LOG_INFO("[蓝牙HID] 模式: 触摸板");
+    is_enabled = true;
+    break;
+
+  case AbsoluteMouse:
+    ble_hid_set_mode(AbsoluteMouse);
+    LOG_INFO("[蓝牙HID] 模式: 绝对坐标鼠标");
+    is_enabled = true;
+    break;
+
+  default:
+    LOG_WARN("[蓝牙HID] 未知模式: %d", stored_value);
+    ble_hid_set_mode(Disabled);
+    is_enabled = false;
+    break;
+  }
+
+  return is_enabled;
+}
+bool ble_hid_enabled = false; // 全局变量，记录蓝牙HID是否启用
 void network_init()
 {
   LOG_INFO("[WiFi网络服务] 开始初始化,等待储存服务初始化...");
@@ -660,107 +817,54 @@ void network_init()
     }
   }
 
-  // // ==========|初始化开始|=========
+  // ==========|初始化开始|=========
 
-  // wifiMulti.addAP(ssid1, password1);
-  // wifiMulti.addAP(ssid2, password2);
-  // wifiMulti.addAP(ssid3, password3);
+  // 注:ESPNOW必须在WiFi连接前初始化才能共存，蓝牙应用必须在WiFi设置模式前初始化否则报错
 
-  // WiFi.softAPConfig(local_IP, gateway, subnet); // 设置静态IP、网关和子网掩码
+  // ==--==|蓝牙|==--==
+  ble_hid_enabled = ble_mouse_restore_config(); // 从Flash恢复配置 读取储存的设置->设置蓝牙功能是否启用
+  network_BleMouse_init();                      // 同一时间只能启用一种控制方式-> 键盘 鼠标 键盘+鼠标 绝对鼠标 触摸板
 
-  // WiFi.mode(WIFI_AP_STA);
-  // // WiFi.begin(ssid, password);//警告：由wifiMulti.run()负责连接WiFi和保持连接，所以不使用这句，不能共存
+  // ==--==|设置WiFi模式|==--==
+  init_wifi_config_default(&sf_wifi_config);
 
-  // WiFi.softAP(ap_ssid, ap_password); // 使用专门为AP定义的SSID和密码
+  loadWiFiConfigFromFlash(&sf_wifi_config); // 从Flash恢复WiFi配置
 
-  // // 先设置默认信道，连接WiFi后会同步为WiFi路由器信道，AP共用信道
-  // esp_err_t ret = esp_wifi_set_channel(1, WIFI_SECOND_CHAN_NONE);
-  // if (ret != ESP_OK)
-  // {
-  //   LOG_INFO("WiFi信道设置失败，错误代码: 0x%x\n", ret);
-  // }
+  // 如果蓝牙HID已经启用，则不设置WiFi模式
+  if (!ble_hid_enabled)
+  {
+    network_wifi_configure_mode(); // 根据配置设置WiFi模式
+  }
+  else
+  {
+    LOG_WARN("[WiFi网络服务] 蓝牙HID已启用，跳过WiFi模式设置");
+  }
 
-  // // 初始化ESP-NOW
-  // ret = esp_now_init();
-  // if (ret != ESP_OK)
-  // {
-  //   switch (ret)
-  //   {
-  //   case ESP_ERR_ESPNOW_NOT_INIT:
-  //     Serial.println("ESP-NOW初始化失败: WiFi未初始化");
-  //     break;
-  //   case ESP_ERR_ESPNOW_INTERNAL:
-  //     Serial.println("ESP-NOW初始化失败: 内部错误");
-  //     break;
-  //   case ESP_ERR_ESPNOW_NO_MEM:
-  //     Serial.println("ESP-NOW初始化失败: 内存不足");
-  //     break;
-  //   case ESP_ERR_ESPNOW_IF:
-  //     Serial.println("ESP-NOW初始化失败: 接口错误");
-  //     break;
-  //   default:
-  //     LOG_INFO("ESP-NOW初始化失败，未知错误: 0x%x\n", ret);
-  //     break;
-  //   }
-  //   return; // 或者根据实际情况处理错误
-  // }
+  // 测试结果
+  // WiFi.mode(WIFI_MODE_NULL); // 蓝牙鼠标正常使用和控制
+  // WiFi.mode(WIFI_MODE_STA);    // 蓝牙无法正常工作，重启后蓝牙会连接上，并且键鼠可以工作1秒，随后无法控制，一分钟左右电脑显示蓝牙断连
+  // WiFi.mode(WIFI_MODE_AP); // 蓝牙可连接，但是屏幕卡死了，无法操控
+  // WiFi.mode(WIFI_MODE_APSTA);  // 蓝牙可连接，但是屏幕卡死了，无法操控
 
-  // Serial.println("ESP-NOW初始化成功");
+  // ==--==|ESP-NOW|==--==
+  network_espnow_init(); // 必须在设置WiFi工作模式后初始化 STA、AP+STA可双向发送 AP模式只能接收
 
-  // // 注册发送回调函数
-  // ret = esp_now_register_send_cb(OnDataSent);
-  // if (ret != ESP_OK)
-  // {
-  //   LOG_INFO("发送回调函数注册失败，错误代码: 0x%x\n", ret);
-  //   // 可以选择继续执行或处理错误
-  // }
+  // ==--==|WiFi连接|==--==
+  if (!ble_hid_enabled)
+  {
+    // 如果蓝牙未启用，则启动WiFi
+    // 先启动AP热点 -> 延时2000ms
+    network_wifi_ap_start(&sf_wifi_config);
+    // 启动STA连接
+    network_wifi_start_connect(&sf_wifi_config);
+  }
+  else
+  {
+    LOG_WARN("[WiFi网络服务] 蓝牙HID已启用，WiFi启动已跳过，仅使用蓝牙功能");
+  }
 
-  // // 注册接收回调函数
-  // ret = esp_now_register_recv_cb(OnDataRecv);
-  // if (ret != ESP_OK)
-  // {
-  //   LOG_INFO("接收回调函数注册失败，错误代码: 0x%x\n", ret);
-  //   // 可以选择继续执行或处理错误
-  // }
-
-  // Serial.println("ESP-NOW回调函数注册完成");
-
-  // Serial.println("Connecting Wifi...");
-  // if (wifiMulti.run() == WL_CONNECTED)
-  // {
-  //   Serial.println("");
-  //   Serial.println("WiFi connected");
-  //   Serial.println("IP address: ");
-  //   Serial.println(WiFi.localIP());
-  // }
-
-  // Serial.println("AP IP address: ");
-  // Serial.println(WiFi.softAPIP()); // 打印AP的IP地址，方便其他设备连接
-
-  // // 初始化工具库
-  // heartLink.begin(onTransmit);
-  // sf_udp.begin(localPort, udpDataCallback); // UDP通讯库
-
-  // // 添加对等设备（广播地址）
-  // esp_now_peer_info_t peerInfo = {};
-  // memcpy(peerInfo.peer_addr, broadcastAddr, 6);
-  // peerInfo.channel = 1;
-  // peerInfo.encrypt = false;
-  // esp_now_add_peer(&peerInfo);
-  // Serial.println("ESP-NOW广播设备配置完成");
-
-  // // 获取AP模式信道
-  // LOG_INFO("AP模式信道: %d\n", WiFi.channel());
-
-  // // 获取STA模式信道（如果已连接）
-  // if (WiFi.status() == WL_CONNECTED)
-  // {
-  //   LOG_INFO("STA模式信道: %d\n", WiFi.channel());
-  // }
-  // else
-  // {
-  //   Serial.println("STA模式: 未连接");
-  // }
+  // ==--==|网络中间件相关初始化|==--==
+  heartLink.begin(onTransmit); // 设置心跳包传输回调函数
 
   // ==========|初始化结束通知|=========
 
@@ -769,8 +873,6 @@ void network_init()
     xEventGroupSetBits(system_events, EVENT_NETWORK_CONNECTED);
     LOG_INFO("[WiFi网络服务] 初始化完成，已通知系统");
   }
-
-  network_espnow_init();
 }
 
 void network_loop()
@@ -779,11 +881,10 @@ void network_loop()
 
   processEspNowTxQueue();
 
-  heartbeatTick();
-
-  // // 把这个也放这里吧
-  // if (wifiMulti.run() != WL_CONNECTED)
-  // {
-  //   // Serial.println("WiFi not connected!");
-  // }
+  // 如果蓝牙未启用，且至少有一个WiFi模式启用，则执行WiFi相关循环
+  if (!ble_hid_enabled && (sf_wifi_config.ap_enable || sf_wifi_config.sta_enable))
+  {
+    network_wifi_config_loop();
+    heartbeatTick();
+  }
 }

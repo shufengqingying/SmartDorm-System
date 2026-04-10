@@ -18,6 +18,8 @@ typedef struct _objects_t {
     lv_obj_t *system_monitor;
     lv_obj_t *setting;
     lv_obj_t *setting_wifi_manager;
+    lv_obj_t *setting_wifi_manager_connect;
+    lv_obj_t *setting_wifi_manager_ap;
     lv_obj_t *setting_system_resources;
     lv_obj_t *setting_settings_onenet;
     lv_obj_t *control_panel;
@@ -75,6 +77,10 @@ typedef struct _objects_t {
     lv_obj_t *obj5;
     lv_obj_t *obj6;
     lv_obj_t *ui_back_4;
+    lv_obj_t *ui_btn_wifi_manager_1;
+    lv_obj_t *ui_btn_wifi_manager_2;
+    lv_obj_t *ui_back_29;
+    lv_obj_t *ui_back_30;
     lv_obj_t *ui_back_7;
     lv_obj_t *ui_back_13;
     lv_obj_t *ui_back_5;
@@ -155,8 +161,14 @@ typedef struct _objects_t {
     lv_obj_t *lv_lable_system_monitor_5;
     lv_obj_t *lv_lable_system_monitor_6;
     lv_obj_t *lv_lable_system_monitor_7;
-    lv_obj_t *obj17;
-    lv_obj_t *obj18;
+    lv_obj_t *ui_label_wifi_manager_1;
+    lv_obj_t *ui_label_wifi_manager_2;
+    lv_obj_t *ui_label_wifi_manager_3;
+    lv_obj_t *ui_switch_wifi_manager_1;
+    lv_obj_t *ui_label_wifi_manager_4;
+    lv_obj_t *ui_switch_wifi_manager_2;
+    lv_obj_t *ui_label_wifi_manager_5;
+    lv_obj_t *ui_wifi_manager_lable_1;
     lv_obj_t *ui_slider_device_temp;
     lv_obj_t *ui_label_device_temp_value;
     lv_obj_t *ui_label_device_temp;
@@ -193,22 +205,44 @@ typedef struct _objects_t {
     lv_obj_t *ui_lable_wukong1_4;
     lv_obj_t *ui_____________;
     lv_obj_t *ui_keyboard_wu_kong;
+    lv_obj_t *ui_switch_device_control_2;
+    lv_obj_t *ui_switch_device_control_5;
+    lv_obj_t *ui_switch_device_control_3;
+    lv_obj_t *ui_switch_device_control_1;
+    lv_obj_t *ui_switch_device_control_4;
     lv_obj_t *ui_btn_auto_clicker_1;
     lv_obj_t *ui_btn_auto_clicker_2;
     lv_obj_t *ui_btn_auto_clicker_3;
     lv_obj_t *ui_btn_auto_clicker_4;
     lv_obj_t *ui_btn_auto_clicker_5;
+    lv_obj_t *ui_label_auto_clicker_1;
     lv_obj_t *ui_btn_auto_clicker_6;
-    lv_obj_t *ui_cheakbox_mouse_keyboard_left;
+    lv_obj_t *ui_cheakbox_mouse_keyboard_1;
     lv_obj_t *ui_cheakbox_mouse_keyboard_right;
+    lv_obj_t *ui_cheakbox_mouse_keyboard_left;
     lv_obj_t *ui_keboard_mouse_keyboard;
     lv_obj_t *ui_lable_mouse_keyboard_tip;
-    lv_obj_t *ui_silder_mouse_spin_speed;
-    lv_obj_t *ui_btn_mouse_spin_start;
-    lv_obj_t *ui_btn_mouse_spin_end;
-    lv_obj_t *ui_btn_mouse_spin_jian;
-    lv_obj_t *ui_btn_mouse_spin_jia;
-    lv_obj_t *ui_labe_mouse_spin_speed;
+    lv_obj_t *ui_btn_device_spin_1;
+    lv_obj_t *ui_btn_device_spin_2;
+    lv_obj_t *ui_slider_device_spin_1;
+    lv_obj_t *ui_btn_device_spin_3;
+    lv_obj_t *ui_btn_device_spin_4;
+    lv_obj_t *ui_labe_device_spin_1;
+    lv_obj_t *ui_btn_device_spin_5;
+    lv_obj_t *ui_btn_device_spin_6;
+    lv_obj_t *ui_slider_device_spin_2;
+    lv_obj_t *ui_labe_device_spin_2;
+    lv_obj_t *ui_btn_device_spin_7;
+    lv_obj_t *ui_btn_device_spin_8;
+    lv_obj_t *ui_slider_device_spin_3;
+    lv_obj_t *ui_labe_device_spin_3;
+    lv_obj_t *ui_btn_device_spin_9;
+    lv_obj_t *ui_btn_device_spin_10;
+    lv_obj_t *ui_slider_device_spin_4;
+    lv_obj_t *ui_labe_device_spin_4;
+    lv_obj_t *ui_btn_device_spin_11;
+    lv_obj_t *ui_checkbox_device_spin_1;
+    lv_obj_t *ui_switch_device_spin_1;
     lv_obj_t *ui_animation_img_1;
     lv_obj_t *ui_animation_img_3;
     lv_obj_t *ui_silder_animation_test1_1;
@@ -229,18 +263,18 @@ typedef struct _objects_t {
     lv_obj_t *ui_switch_dorm_overview_1;
     lv_obj_t *ui_lable_dorm_overview_7;
     lv_obj_t *ui_lable_dorm_overview_10;
-    lv_obj_t *obj19;
+    lv_obj_t *obj17;
     lv_obj_t *ui_lable_dorm_overview_13;
     lv_obj_t *ui_lable_dorm_overview_5;
     lv_obj_t *ui_lable_dorm_overview_6;
     lv_obj_t *ui_lable_dorm_overview_8;
     lv_obj_t *ui_lable_dorm_overview_15;
-    lv_obj_t *obj20;
+    lv_obj_t *obj18;
     lv_obj_t *ui_lable_dorm_overview_14;
     lv_obj_t *ui_lable_dorm_overview_3;
     lv_obj_t *ui_lable_dorm_overview_4;
     lv_obj_t *ui_lable_dorm_overview_9;
-    lv_obj_t *obj21;
+    lv_obj_t *obj19;
     lv_obj_t *ui_lable_dorm_overview_1;
     lv_obj_t *ui_btn_dorm_overview_1;
     lv_obj_t *ui_btn_dorm_overview_2;
@@ -270,23 +304,25 @@ enum ScreensEnum {
     SCREEN_ID_SYSTEM_MONITOR = 8,
     SCREEN_ID_SETTING = 9,
     SCREEN_ID_SETTING_WIFI_MANAGER = 10,
-    SCREEN_ID_SETTING_SYSTEM_RESOURCES = 11,
-    SCREEN_ID_SETTING_SETTINGS_ONENET = 12,
-    SCREEN_ID_CONTROL_PANEL = 13,
-    SCREEN_ID_CONTROL_PANEL_SETTING = 14,
-    SCREEN_ID_DEVICE_CONTROL = 15,
-    SCREEN_ID_DEVICE_CONTROL_AUTO_CLICKER = 16,
-    SCREEN_ID_DEVICE_CONTROL_SCRIPT_CONTROLLER = 17,
-    SCREEN_ID_DEVICE_CONTROL_SPIN = 18,
-    SCREEN_ID_ANIMATION = 19,
-    SCREEN_ID_ANIMATION_TEST_1 = 20,
-    SCREEN_ID_ANIMATION_TEST_SET_1 = 21,
-    SCREEN_ID_ANIMATION_TEST_2 = 22,
-    SCREEN_ID_ANIMATION_TEST_SET_2 = 23,
-    SCREEN_ID_DORM_MONITOR = 24,
-    SCREEN_ID_DORM_MONITOR_DEVICES = 25,
-    SCREEN_ID_DORM_MONITOR_DEVICES_ADD = 26,
-    SCREEN_ID_DORM_MONITOR_MORE = 27,
+    SCREEN_ID_SETTING_WIFI_MANAGER_CONNECT = 11,
+    SCREEN_ID_SETTING_WIFI_MANAGER_AP = 12,
+    SCREEN_ID_SETTING_SYSTEM_RESOURCES = 13,
+    SCREEN_ID_SETTING_SETTINGS_ONENET = 14,
+    SCREEN_ID_CONTROL_PANEL = 15,
+    SCREEN_ID_CONTROL_PANEL_SETTING = 16,
+    SCREEN_ID_DEVICE_CONTROL = 17,
+    SCREEN_ID_DEVICE_CONTROL_AUTO_CLICKER = 18,
+    SCREEN_ID_DEVICE_CONTROL_SCRIPT_CONTROLLER = 19,
+    SCREEN_ID_DEVICE_CONTROL_SPIN = 20,
+    SCREEN_ID_ANIMATION = 21,
+    SCREEN_ID_ANIMATION_TEST_1 = 22,
+    SCREEN_ID_ANIMATION_TEST_SET_1 = 23,
+    SCREEN_ID_ANIMATION_TEST_2 = 24,
+    SCREEN_ID_ANIMATION_TEST_SET_2 = 25,
+    SCREEN_ID_DORM_MONITOR = 26,
+    SCREEN_ID_DORM_MONITOR_DEVICES = 27,
+    SCREEN_ID_DORM_MONITOR_DEVICES_ADD = 28,
+    SCREEN_ID_DORM_MONITOR_MORE = 29,
 };
 
 void create_screen_main();
@@ -318,6 +354,12 @@ void tick_screen_setting();
 
 void create_screen_setting_wifi_manager();
 void tick_screen_setting_wifi_manager();
+
+void create_screen_setting_wifi_manager_connect();
+void tick_screen_setting_wifi_manager_connect();
+
+void create_screen_setting_wifi_manager_ap();
+void tick_screen_setting_wifi_manager_ap();
 
 void create_screen_setting_system_resources();
 void tick_screen_setting_system_resources();

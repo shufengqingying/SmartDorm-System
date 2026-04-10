@@ -68,11 +68,15 @@ TaskHandle_t task_peripheral = NULL;
 // 在现有任务配置后面添加存储任务配置
 // 存储服务任务
 #define TASK_NAME_STORAGE "Storage_Task"
-#define STORAGE_STACK_SIZE TASK_STACK_SIZE_SMALL
+#define STORAGE_STACK_SIZE TASK_STACK_SIZE_MEDIUM
 #define STORAGE_TASK_PRIORITY TASK_PRIORITY_LOW
 #define STORAGE_TASK_CORE TASK_CORE_0 // 存储任务运行在核心0
 TaskHandle_t task_storage = NULL;
 
+/**
+ * @brief WiFi连接状态监控和信息更新
+ * @note 100ms
+ */
 void storage_handler(void *parameter)
 {
     storage_init();
@@ -230,16 +234,16 @@ void smart_terminal_init()
 
 void smart_terminal_loop()
 {
-    // // 可以在这里添加周期性的栈信息打印
-    // static uint32_t last_stack_info_time = 0;
-    // if ((uint32_t)(millis() - last_stack_info_time) >= 15000) // 每15秒打印一次
-    // {
-    //     last_stack_info_time = millis();
+    // 可以在这里添加周期性的栈信息打印
+    static uint32_t last_stack_info_time = 0;
+    if ((uint32_t)(millis() - last_stack_info_time) >= 15000) // 每15秒打印一次
+    {
+        last_stack_info_time = millis();
 
-    //     // 打印各任务栈信息（可选）
-    //     // printTaskStackInfo(TASK_NAME_LVGL_BACKEND, task_lvgl_backend, LVGL_BACKEND_STACK_SIZE);
-    //     // printTaskStackInfo(TASK_NAME_NETWORK, task_network, NETWORK_STACK_SIZE);
-    //     // printTaskStackInfo(TASK_NAME_PERIPHERAL, task_peripheral, PERIPHERAL_STACK_SIZE);
-    //     // printTaskStackInfo(TASK_NAME_STORAGE, task_storage, STORAGE_STACK_SIZE);
-    // }
+        // 打印各任务栈信息（可选）
+        // printTaskStackInfo(TASK_NAME_LVGL_BACKEND, task_lvgl_backend, LVGL_BACKEND_STACK_SIZE);
+        // printTaskStackInfo(TASK_NAME_NETWORK, task_network, NETWORK_STACK_SIZE);
+        // printTaskStackInfo(TASK_NAME_PERIPHERAL, task_peripheral, PERIPHERAL_STACK_SIZE);
+        // printTaskStackInfo(TASK_NAME_STORAGE, task_storage, STORAGE_STACK_SIZE);
+    }
 }

@@ -1,6 +1,6 @@
 #include "LVGLBackendManager.h"
 
-BleMouse bleMouse("SmartTerminal_Mouse", "QwenLab", 100); // 可自定义设备名、制造商、电池电量
+#define CLICK_MODE_DEFAULT 0 // 默认点击模式（0=点击，1=长按）
 
 // 按钮状态
 struct State
@@ -13,6 +13,7 @@ struct State
     uint8_t btn6;  // 关闭
     uint8_t chk1;  // 左键
     uint8_t chk2;  // 右键
+    uint8_t chk3;  // 新增：点击模式选择（0=点击，1=长按）
     String key;    // 输入框key
     uint32_t time; // 输入框time
 } state;
@@ -38,7 +39,7 @@ void move_mouse_direction()
     uint32_t current_time = millis();
 
     // 未到最小间隔或未连接时直接返回
-    if ((current_time - time_last_move) < 5 || !bleMouse.isConnected())
+    if ((current_time - time_last_move) < 5 || !dev_ctrl_BleMouse_get_status())
     {
         return;
     }
@@ -59,7 +60,7 @@ void move_mouse_direction()
     // 仅当有有效移动时发送指令并更新时间戳
     if (move_x != 0 || move_y != 0)
     {
-        bleMouse.move(move_x, move_y);
+        dev_ctrl_BleMouse_move(move_x, move_y, 0, 0);
         time_last_move = current_time; // 仅成功移动后更新时间戳
     }
     // 无方向按下时：不更新时间戳，保持下次可立即响应新按键
@@ -247,6 +248,28 @@ void lv_event_cb_screen_script_mouse_keyboard_text_area_2(lv_event_t *e)
     }
 }
 
+// 新增：点击/长按模式选择复选框的事件回调
+void lv_event_cb_screen_script_mouse_keyboard_CheckBox_3(lv_event_t *e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t *target = lv_event_get_target(e);
+
+    if (event_code == LV_EVENT_VALUE_CHANGED)
+    {
+        /* LVGL 8.x 的正确状态检查方式 */
+        state.chk3 = lv_obj_get_state(target) & LV_STATE_CHECKED;
+
+        if (state.chk3)
+        {
+            Serial.println("切换到长按模式");
+        }
+        else
+        {
+            Serial.println("切换到点击模式");
+        }
+    }
+}
+
 // 写入要修改的数据
 void __Save_data_flash()
 {
@@ -258,10 +281,6 @@ void __Save_data_flash()
 // 初始化
 void dev_ctrl_mouse_keyboard_init()
 {
-    //     // 键鼠初始化
-    //     Keyboard.begin();
-    //     Mouse.begin();
-
     // 上
     lv_obj_add_event_cb(objects.ui_btn_auto_clicker_1, lv_event_cb_ui_btn_auto_clicker_1, LV_EVENT_ALL, NULL);
     // 下
@@ -274,60 +293,31 @@ void dev_ctrl_mouse_keyboard_init()
     // 开启和关闭
     lv_obj_add_event_cb(objects.ui_btn_auto_clicker_5, lv_event_cb_ui_btn_auto_clicker_5, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(objects.ui_btn_auto_clicker_6, lv_event_cb_ui_btn_auto_clicker_6, LV_EVENT_ALL, NULL);
+    // 点击/长按模式选择
+    lv_obj_add_event_cb(objects.ui_cheakbox_mouse_keyboard_1, lv_event_cb_screen_script_mouse_keyboard_CheckBox_3, LV_EVENT_ALL, NULL);
+
     // 选择左右鼠标按键
     lv_obj_add_event_cb(objects.ui_cheakbox_mouse_keyboard_left, lv_event_cb_screen_script_mouse_keyboard_CheckBox_1, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(objects.ui_cheakbox_mouse_keyboard_right, lv_event_cb_screen_script_mouse_keyboard_CheckBox_2, LV_EVENT_ALL, NULL);
 
-    //     // 输入框变化触发保存
-    //     lv_obj_add_event_cb(objects.ui_text_area_mouse_keyboard_time, lv_event_cb_screen_script_mouse_keyboard_text_area_1, LV_EVENT_ALL, NULL);
-    //     lv_obj_add_event_cb(objects.ui_text_area_mouse_keyboard_key, lv_event_cb_screen_script_mouse_keyboard_text_area_2, LV_EVENT_ALL, NULL);
-
-    // #if 1 // 恢复保存在Flash的历史记录状态
-    //     // 时间框恢复
-    //     uint32_t ___t = sf_table.readInt(1);
-    //     if (___t < 5)
-    //     {
-    //         lv_textarea_set_text(objects.ui_text_area_mouse_keyboard_time, "1000"); // time
-    //     }
-    //     else
-    //     {
-    //         lv_textarea_set_text(objects.ui_text_area_mouse_keyboard_time, sf_table.readString(1).c_str()); // time
-    //     }
-    //     // key框恢复
-    //     lv_textarea_set_text(objects.ui_text_area_mouse_keyboard_key, sf_table.readString(2).c_str()); // key
-
-    //     // 恢复复选框状态
-    //     uint8_t i = sf_table.readInt(3);
-    //     if (i)
-    //     {
-    //         state.chk1 = 1;
-    //         lv_obj_add_state(objects.ui_cheakbox_mouse_keyboard_left, LV_STATE_CHECKED); /* 让复选框处于勾选 */
-    //     }
-    //     else
-    //     {
-    //         state.chk1 = 0;
-    //         lv_obj_clear_state(objects.ui_cheakbox_mouse_keyboard_left, LV_STATE_CHECKED); // 取消勾选
-    //     }
-    //     i = sf_table.readInt(4);
-    //     if (i)
-    //     {
-    //         state.chk2 = 1;
-    //         lv_obj_add_state(objects.ui_cheakbox_mouse_keyboard_right, LV_STATE_CHECKED); /* 让复选框处于勾选 */
-    //     }
-    //     else
-    //     {
-    //         state.chk2 = 0;
-    //         lv_obj_clear_state(objects.ui_cheakbox_mouse_keyboard_right, LV_STATE_CHECKED); // 取消勾选
-    //     }
-    // #endif
-
-    bleMouse.begin();
+    // 恢复点击/长按模式
+    state.chk3 = CLICK_MODE_DEFAULT;
+    if (state.chk3)
+    {
+        lv_obj_add_state(objects.ui_cheakbox_mouse_keyboard_1, LV_STATE_CHECKED);
+    }
+    else
+    {
+        lv_obj_clear_state(objects.ui_cheakbox_mouse_keyboard_1, LV_STATE_CHECKED);
+    }
 }
 
 // 循环 1mstask
 void dev_ctrl_mouse_keyboard_loop()
 {
     static uint32_t time_x;
+    static uint32_t time_display = 0; // 显示更新定时器
+
     if (state.btn5)
     {
         if (state.time != 0)
@@ -335,20 +325,62 @@ void dev_ctrl_mouse_keyboard_loop()
             if ((uint32_t)(millis() - time_x) >= state.time)
             {
                 time_x = millis();
-                // Serial.printf("节拍器时间为%d\n", state.time);
-                if (bleMouse.isConnected())
+                if (dev_ctrl_BleMouse_get_status())
                 {
                     if (state.chk1)
                     {
-                        bleMouse.click(MOUSE_LEFT); // 左键
+                        if (state.chk3) // 长按模式
+                        {
+                            // 左键长按
+                            dev_ctrl_BleMouse_press(BLE_MOUSE_BUTTON_LEFT);
+                            vTaskDelay(pdMS_TO_TICKS(100));
+                            dev_ctrl_BleMouse_release(BLE_MOUSE_BUTTON_LEFT);
+                        }
+                        else // 点击模式
+                        {
+                            // 左键单击
+                            dev_ctrl_BleMouse_click(BLE_MOUSE_BUTTON_LEFT);
+                        }
                     }
+
                     if (state.chk2)
                     {
-                        bleMouse.click(MOUSE_RIGHT); // 右键
+                        if (state.chk3) // 长按模式
+                        {
+                            // 右键长按
+                            dev_ctrl_BleMouse_press(BLE_MOUSE_BUTTON_RIGHT);
+                            vTaskDelay(pdMS_TO_TICKS(100));
+                            dev_ctrl_BleMouse_release(BLE_MOUSE_BUTTON_RIGHT);
+                        }
+                        else // 点击模式
+                        {
+                            // 右键单击
+                            dev_ctrl_BleMouse_click(BLE_MOUSE_BUTTON_RIGHT);
+                        }
                     }
                 }
             }
+
+            // ===== 倒计时显示（100ms更新一次） =====
+            if ((uint32_t)(millis() - time_display) >= 100) // 100ms定时器
+            {
+                time_display = millis();
+
+                uint32_t remaining = state.time - (millis() - time_x);
+                char buf[32];
+
+                // 统一显示为秒，保留一位小数
+                snprintf(buf, sizeof(buf), "下次触发:%.1fs", remaining / 1000.0);
+                lv_label_set_text(objects.ui_label_auto_clicker_1, buf);
+            }
+            // =====================================
         }
+    }
+    else
+    {
+        // ===== 未启动时显示0 =====
+        lv_label_set_text(objects.ui_label_auto_clicker_1, "已暂停");
+        // ========================
     }
 
     move_mouse_direction();

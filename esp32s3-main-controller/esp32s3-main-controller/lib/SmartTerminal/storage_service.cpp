@@ -1,14 +1,67 @@
+#include "SF_Log.h" // 日志库
+
+#define ENABLE_LOG_ERROR 1 // 错误日志开关
+#define ENABLE_LOG_WARN 1  // 警告日志开关
+#define ENABLE_LOG_DEBUG 1 // 调试日志开关
+#define ENABLE_LOG_INFO 1  // 信息日志开关
+
+// 日志标签
+#define LOG_TAG "StorageService"
+
+#if ENABLE_LOG_INFO
+#define LOG_INFO(fmt, ...) SF_Log_Info(LOG_TAG, fmt, ##__VA_ARGS__)
+#else
+#define LOG_INFO(fmt, ...) \
+    do                     \
+    {                      \
+    } while (0)
+#endif
+
+#if ENABLE_LOG_WARN
+#define LOG_WARN(fmt, ...) SF_Log_Warn(LOG_TAG, fmt, ##__VA_ARGS__)
+#else
+#define LOG_WARN(fmt, ...) \
+    do                     \
+    {                      \
+    } while (0)
+#endif
+
+#if ENABLE_LOG_ERROR
+#define LOG_ERROR(fmt, ...) SF_Log_Error(LOG_TAG, fmt, ##__VA_ARGS__)
+#else
+#define LOG_ERROR(fmt, ...) \
+    do                      \
+    {                       \
+    } while (0)
+#endif
+
+#if ENABLE_LOG_DEBUG
+#define LOG_DEBUG(fmt, ...) SF_Log_Debug(LOG_TAG, fmt, ##__VA_ARGS__)
+#else
+#define LOG_DEBUG(fmt, ...) \
+    do                      \
+    {                       \
+    } while (0)
+#endif
+
 #include "smart_terminal.h"
 
 // 项目内部头文件
 #include "smart_terminal_defs.h" // 类型定义：枚举、结构体、常量
 #include "smart_terminal_rtos.h" // FreeRTOS相关：队列、事件组、任务句柄
 
+// ==--==|中间件库|==--==
 #include "SF_FlashTable.h"
 #include "SF_Parsing.h"
 
-/* 灯控模块数据储存位置表 需要在头文件同步添加
+// 定义自动保存的倒计时时间，单位为毫秒
+#define SAVE_DELAY_MS (60 * 1000) // 1分钟 = 60000ms
+#define SAVE_SHORT_DELAY_MS 1300 // 短延时保存时间
 
+/* 模块数据储存位置表 需要在头文件同步添加
+
+    STORAGE_WIFI_AP_ENABLE = 3,  // WiFi AP模式是否开启
+    STORAGE_WIFI_STA_ENABLE = 4, // WiFi STA模式是否开启
 
 其他数据...
 */
@@ -294,7 +347,6 @@ bool ffat_begin()
     }
 }
 
-// 存储服务初始化
 void storage_init(void)
 {
     Serial.println("[存储服务] 开始初始化...");
@@ -327,8 +379,71 @@ void storage_init(void)
     }
 }
 
-// 存储服务更新 100ms任务
+
 void storage_loop(void)
 {
-    // 更新存储功能
+    static uint32_t saveTimerStart = 0;
+    static uint32_t shortSaveTimerStart = 0;
+    static bool isCountingDown = false;
+    static bool isShortCountingDown = false;
+    static uint32_t saveDelayMs = SAVE_DELAY_MS;
+
+    // 检查事件组是否有触发事件
+    if (system_events != NULL)
+    {
+        EventBits_t bits = xEventGroupWaitBits(
+            system_events,
+            EVENT_SAVE_TIMER_START | EVENT_SAVE_IMMEDIATE, // 等待触发事件或立即保存事件
+            pdTRUE,                                        // 清除事件位
+            pdFALSE,                                       // 不需要等待所有位
+            0);                                            // 不阻塞
+
+        // 如果收到了立即保存事件
+        if (bits & EVENT_SAVE_IMMEDIATE)
+        {
+            LOG_INFO("[存储服务] 收到立即保存事件，启动短延时%dms倒计时", SAVE_SHORT_DELAY_MS);
+            shortSaveTimerStart = millis();
+            isShortCountingDown = true;
+            isCountingDown = false; // 取消长延时
+        }
+        // 如果收到了延时保存触发事件
+        else if (bits & EVENT_SAVE_TIMER_START)
+        {
+            LOG_INFO("[存储服务] 收到延时保存事件，启动%dms倒计时", saveDelayMs);
+            saveTimerStart = millis(); // 重置计时器
+            isCountingDown = true;     // 开始倒计时
+        }
+    }
+
+    // 收到系统事件组的保存指令后，延时一段时间后保存数据
+
+    // 短延时保存处理
+    if (isShortCountingDown)
+    {
+        uint32_t elapsed = millis() - shortSaveTimerStart;
+        if (elapsed >= SAVE_SHORT_DELAY_MS)
+        {
+            LOG_INFO("[存储服务] 短倒计时结束，正在保存数据...");
+            sf_table.save();
+            isShortCountingDown = false;
+            LOG_INFO("[存储服务] 短延时保存完成");
+        }
+    }
+
+    // 长延时保存处理
+    if (isCountingDown)
+    {
+        uint32_t elapsed = millis() - saveTimerStart;
+        if (elapsed >= saveDelayMs)
+        {
+            LOG_INFO("[存储服务] 倒计时结束，正在保存数据...");
+            sf_table.save();
+            isCountingDown = false; // 结束倒计时
+            LOG_INFO("[存储服务] 延时保存完成");
+        }
+        else if ((elapsed % 1000) == 0) // 每秒打印一次剩余时间
+        {
+            LOG_DEBUG("[存储服务] 倒计时剩余: %dms", saveDelayMs - elapsed);
+        }
+    }
 }

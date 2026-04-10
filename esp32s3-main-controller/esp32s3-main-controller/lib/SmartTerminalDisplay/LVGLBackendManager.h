@@ -27,8 +27,6 @@
 #include <WiFi.h>
 #include "esp_wifi.h" // ESP32 WiFi底层库
 
-#include <BleMouse.h> // 蓝牙鼠标库
-
 // 疏风的工具链
 #include "SF_Parsing.h"    //数据解析库
 #include "SF_UDP_ESP32.h"  //UDP通讯库
@@ -79,6 +77,22 @@ extern void Main_init();
  */
 extern void Main_loop();
 
+/**
+ * @brief 切换屏幕并带有动画效果
+ * @param target 目标屏幕的双重指针（用于懒加载）
+ * @param anim_type 动画类型
+ * @param time 动画持续时间（ms），对应 lv_scr_load_anim 的 time 参数
+ * @param delay 动画延迟时间（ms），对应 lv_scr_load_anim 的 delay 参数
+ * @param target_init 屏幕初始化回调函数（当屏幕为NULL时调用）
+ * @param auto_del 是否自动删除旧屏幕，默认false
+ */
+extern void switch_screen_with_anim(lv_obj_t **target,
+                                    lv_scr_load_anim_t anim_type,
+                                    uint32_t time,
+                                    uint32_t delay,
+                                    void (*target_init)(void),
+                                    bool auto_del);
+
 //==--==|设置模块|==--==
 
 /**
@@ -123,21 +137,30 @@ extern void setting_wifi_manager_ap_setup();
  */
 extern void setting_wifi_manager_ap_loop();
 
+//==========|WiFi中转接口|==========
 /**
- * @brief 切换屏幕并带有动画效果
- * @param target 目标屏幕的双重指针（用于懒加载）
- * @param anim_type 动画类型
- * @param time 动画持续时间（ms），对应 lv_scr_load_anim 的 time 参数
- * @param delay 动画延迟时间（ms），对应 lv_scr_load_anim 的 delay 参数
- * @param target_init 屏幕初始化回调函数（当屏幕为NULL时调用）
- * @param auto_del 是否自动删除旧屏幕，默认false
+ * @brief 设置STA模式启用状态
+ * @param enable 启用状态：1-启用，0-禁用
  */
-extern void switch_screen_with_anim(lv_obj_t **target,
-                                    lv_scr_load_anim_t anim_type,
-                                    uint32_t time,
-                                    uint32_t delay,
-                                    void (*target_init)(void),
-                                    bool auto_del);
+extern void set_sta_enable(uint8_t enable);
+
+/**
+ * @brief 设置AP模式启用状态
+ * @param enable 启用状态：1-启用，0-禁用
+ */
+extern void set_ap_enable(uint8_t enable);
+
+/**
+ * @brief 获取STA模式启用状态
+ * @return uint8_t 1-启用，0-禁用
+ */
+extern uint8_t lvgl_wifi_get_sta_enable(void);
+
+/**
+ * @brief 获取AP模式启用状态
+ * @return uint8_t 1-启用，0-禁用
+ */
+extern uint8_t lvgl_wifi_get_ap_enable(void);
 
 //==--==|串口工具模块|==--==
 
@@ -214,7 +237,120 @@ extern void udp_sent_uart_cj(String msg);
 
 //==--==|键鼠连点器模块|==--==
 
-extern BleMouse bleMouse; // 可自定义设备名、制造商、电池电量
+/**
+ * @brief 设备控制模块初始化
+ * @note 初始化所有设备控制功能，包括蓝牙鼠标、键盘等外设
+ */
+extern void device_control_init();
+
+/**
+ * @brief 设备控制模块主循环
+ * @note 处理设备控制指令、监控设备状态、执行控制脚本
+ */
+extern void device_control_loop();
+
+//==========|蓝牙HID设备中转解耦接口|==========
+
+/**
+ * @brief 设置蓝牙HID设备模式
+ * @param mode 设备模式
+ */
+extern void dev_ctrl_BleMouse_set_mode(DeviceMouseMode_t mode);
+
+/**
+ * @brief BLE鼠标状态枚举
+ */
+typedef enum
+{
+    BLE_MOUSE_DISCONNECTED = 0, /**< 鼠标未连接 */
+    BLE_MOUSE_CONNECTED,        /**< 鼠标已连接 */
+    BLE_MOUSE_BUTTON_PRESSED,   /**< 鼠标按钮被按下 */
+    BLE_MOUSE_BUTTON_RELEASED   /**< 鼠标按钮被释放 */
+} dev_ctrl_ble_mouse_status_t;
+/**
+ * @brief BLE鼠标按钮枚举
+ */
+typedef enum
+{
+    BLE_MOUSE_BUTTON_LEFT = 1,    /**< 鼠标左键 */
+    BLE_MOUSE_BUTTON_RIGHT = 2,   /**< 鼠标右键 */
+    BLE_MOUSE_BUTTON_MIDDLE = 4,  /**< 鼠标中键 */
+    BLE_MOUSE_BUTTON_BACK = 8,    /**< 鼠标后退键 */
+    BLE_MOUSE_BUTTON_FORWARD = 16 /**< 鼠标前进键 */
+} dev_ctrl_ble_mouse_button_t;
+
+/**
+ * @brief 初始化BLE鼠标设备
+ * @note 调用BleMouse类的begin()方法启动BLE鼠标服务
+ */
+extern void dev_ctrl_BleMouse_init();
+/**
+ * @brief 停止BLE鼠标设备
+ * @note 调用BleMouse类的end()方法停止BLE鼠标服务
+ */
+extern void dev_ctrl_BleMouse_end();
+
+/**
+ * @brief 查询蓝牙鼠标功能是否已启用
+ * @return true 已启用，false 已禁用
+ */
+extern bool dev_ctrl_BleMouse_is_enabled(void);
+
+/**
+ * @brief 查询蓝牙鼠标是否已初始化
+ * @return true 已初始化，false 未初始化
+ */
+extern bool dev_ctrl_BleMouse_is_initialized(void);
+
+/**
+ * @brief 获取BLE鼠标连接状态
+ * @return dev_ctrl_ble_mouse_status_t 返回当前连接状态
+ * @retval BLE_MOUSE_CONNECTED 已连接
+ * @retval BLE_MOUSE_DISCONNECTED 未连接
+ */
+extern dev_ctrl_ble_mouse_status_t dev_ctrl_BleMouse_get_status(void);
+
+/**
+ * @brief 检查BLE鼠标按钮是否被按下
+ * @param button 按钮类型，默认为左键
+ * @return dev_ctrl_ble_mouse_status_t 返回按钮状态
+ * @retval BLE_MOUSE_BUTTON_PRESSED 按钮被按下
+ * @retval BLE_MOUSE_BUTTON_RELEASED 按钮被释放
+ */
+extern dev_ctrl_ble_mouse_status_t dev_ctrl_BleMouse_is_pressed(dev_ctrl_ble_mouse_button_t button);
+
+/**
+ * @brief 设置BLE鼠标电池电量
+ * @param level 电池电量等级（0-100）
+ * @note 0表示低电量，100表示满电
+ */
+extern void dev_ctrl_BleMouse_set_battery(uint8_t level);
+
+/**
+ * @brief 移动BLE鼠标光标和滚轮
+ * @param x 水平移动量（-127 到 127）
+ * @param y 垂直移动量（-127 到 127）
+ * @param wheel 垂直滚轮移动量（-127 到 127），默认值为0
+ * @param hWheel 水平滚轮移动量（-127 到 127），默认值为0
+ */
+extern void dev_ctrl_BleMouse_move(int16_t x, int16_t y,
+                                   int16_t wheel, int16_t hWheel);
+
+/**
+ * @brief 点击BLE鼠标按钮
+ * @param button 按钮类型，默认为左键
+ */
+extern void dev_ctrl_BleMouse_click(dev_ctrl_ble_mouse_button_t button);
+/**
+ * @brief 按下BLE鼠标按钮
+ * @param button 按钮类型，默认为左键
+ */
+extern void dev_ctrl_BleMouse_press(dev_ctrl_ble_mouse_button_t button);
+/**
+ * @brief 释放BLE鼠标按钮
+ * @param button 按钮类型，默认为左键
+ */
+extern void dev_ctrl_BleMouse_release(dev_ctrl_ble_mouse_button_t button);
 
 /**
  * @brief 键鼠连点器初始化

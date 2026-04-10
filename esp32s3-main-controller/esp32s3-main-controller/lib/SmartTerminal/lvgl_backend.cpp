@@ -45,6 +45,8 @@
 #include "smart_terminal.h" // 智能终端头文件
 #include "LVGLBackendManager.h"
 
+//==========|LVGL驱动接口|==========
+
 // 注: 正常单指触摸面积范围在0-80之间(指肚),手指贴着可以到150以下
 #if 1 // 触摸相关
 
@@ -398,6 +400,82 @@ void lvgl_init()
 }
 #endif
 
+//==========|蓝牙鼠标接口|==========
+
+// 蓝牙鼠标属于无线类应用库，所以需要二次中转到network模块进行初始化和管理，避免直接依赖蓝牙库导致本模块影响网络模块的管理
+
+void dev_ctrl_BleMouse_init()
+{
+    network_BleMouse_init();
+}
+void dev_ctrl_BleMouse_end()
+{
+    network_BleMouse_end();
+}
+bool dev_ctrl_BleMouse_is_enabled(void)
+{
+    return ble_mouse_is_enabled();
+}
+bool dev_ctrl_BleMouse_is_initialized(void)
+{
+    return ble_mouse_is_initialized();
+}
+void dev_ctrl_BleMouse_set_mode(DeviceMouseMode_t mode)
+{
+    ble_hid_set_mode(mode);
+}
+dev_ctrl_ble_mouse_status_t dev_ctrl_BleMouse_get_status(void)
+{
+    return network_BleMouse_get_status() ? BLE_MOUSE_CONNECTED : BLE_MOUSE_DISCONNECTED;
+}
+dev_ctrl_ble_mouse_status_t dev_ctrl_BleMouse_is_pressed(dev_ctrl_ble_mouse_button_t button = BLE_MOUSE_BUTTON_LEFT)
+{
+    return network_BleMouse_is_pressed((uint8_t)button) ? BLE_MOUSE_BUTTON_PRESSED : BLE_MOUSE_BUTTON_RELEASED;
+}
+void dev_ctrl_BleMouse_set_battery(uint8_t level)
+{
+    network_BleMouse_set_battery(level);
+}
+void dev_ctrl_BleMouse_move(int16_t x, int16_t y, int16_t wheel, int16_t hWheel)
+{
+    network_BleMouse_move((signed char)x, (signed char)y, (signed char)wheel, (signed char)hWheel);
+}
+void dev_ctrl_BleMouse_click(dev_ctrl_ble_mouse_button_t button)
+{
+    network_BleMouse_click((uint8_t)button);
+}
+void dev_ctrl_BleMouse_press(dev_ctrl_ble_mouse_button_t button)
+{
+    network_BleMouse_press((uint8_t)button);
+}
+void dev_ctrl_BleMouse_release(dev_ctrl_ble_mouse_button_t button)
+{
+    network_BleMouse_release((uint8_t)button);
+}
+
+//==========|WiFi相关接口|==========
+
+void set_sta_enable(uint8_t enable)
+{
+    wifi_config_set_sta_enable(enable);
+}
+void set_ap_enable(uint8_t enable)
+{
+    wifi_config_set_ap_enable(enable);
+}
+
+uint8_t lvgl_wifi_get_sta_enable(void)
+{
+    return wifi_config_get_sta_enable();
+}
+
+uint8_t lvgl_wifi_get_ap_enable(void)
+{
+    return wifi_config_get_ap_enable();
+}
+
+//==========|其他工具|==========
+
 void switch_screen_with_anim(lv_obj_t **target,
                              lv_scr_load_anim_t anim_type,
                              uint32_t time,
@@ -434,10 +512,6 @@ void lvgl_backend_init()
             Serial.println("[LVGL服务] 存储系统已就绪，开始初始化WiFi网络服务...");
         }
     }
-    else
-    {
-        // Serial.println("[LVGL服务] 事件组未创建，直接初始化...");
-    }
 
     // ==========|初始化开始|=========
 
@@ -457,6 +531,7 @@ void lvgl_backend_init()
     animation_test_init();                // 动画测试
     album_init();                         // 相册
     control_panel_init();                 // 控制器
+    device_control_init();                // 设备控制管理页面
     dev_ctrl_mouse_keyboard_init();       // 键鼠连点器
     dev_ctrl_mouse_spin_init();           // 原神那维莱特高速鼠标视角旋转器
     settings_onenet_init();               // 设置 -> OneNet物联网平台设置
@@ -511,6 +586,7 @@ void lvgl_backend_loop()
     dorm_monitor_more_loop();    // 智能宿舍控制管理系统更多设置页面更新
 
     // 设备控制脚本页面
+    device_control_loop();          // 设备控制管理页面循环
     dev_ctrl_mouse_keyboard_loop(); // 键鼠连点器页面循环
     dev_ctrl_mouse_spin_loop();     // 原神龙王高速鼠标视角旋转器页面循环
 

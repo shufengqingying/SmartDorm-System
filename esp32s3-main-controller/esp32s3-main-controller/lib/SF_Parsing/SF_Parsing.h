@@ -5,7 +5,7 @@
 // 如果统一的配置头文件 SF_Config.h 存在，则使用其中的定义，否则使用默认值
 #ifndef SF_PARSING_MAX_DATA_COUNT
 // 如果没有统一的配置头文件，将使用默认的配置定义数据缓冲区的数量
-#define SF_PARSING_MAX_DATA_COUNT 10
+#define SF_PARSING_MAX_DATA_COUNT 100
 #endif
 
 #define interrupt_time_set 10    // 定义中断的无响应跳出时间，单位ms

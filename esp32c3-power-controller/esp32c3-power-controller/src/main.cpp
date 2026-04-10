@@ -3,7 +3,15 @@
 设备类型标识 quad_power_box
 主机类型标识 Im_host_box
 
-
+Im_host_box
+{
+  "power": {
+    "ch0": "0",
+    "ch1": "0",
+    "ch2": "0",
+    "ch3": "0"
+  }
+}
 */
 
 #include <Arduino.h>
