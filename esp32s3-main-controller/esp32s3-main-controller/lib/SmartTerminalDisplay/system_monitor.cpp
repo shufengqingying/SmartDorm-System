@@ -6,7 +6,6 @@
 
 Adafruit_MAX17048 maxlipo; // 电量监测
 // WiFi状态监控函数
-// WiFi状态监控函数
 void WiFi_status_monitoring()
 {
     // 获取当前连接的WiFi SSID

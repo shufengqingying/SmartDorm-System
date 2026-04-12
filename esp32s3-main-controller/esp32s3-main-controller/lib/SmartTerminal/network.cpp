@@ -45,6 +45,7 @@
 
 #include "smart_terminal.h" // 智能终端头文件
 #include "network.h"        // 网络服务头文件
+#include "network_api.h"    // 网络模块对外接口
 
 //==========|WiFi相关|==========
 
@@ -56,6 +57,178 @@ IPAddress gateway(10, 255, 255, 1);  // 设置AP网络默认网关
 IPAddress subnet(255, 255, 255, 0);  // 设置AP网络子网掩码
 
 uint8_t broadcastAddr[] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF}; // 广播地址
+
+#define MAX_DEVICE_REGISTRY 10 // 设备注册表最大数量
+struct SmartTerminalDevice
+{
+  uint8_t isActive;  // 注册标志
+  String deviceType; // 设备类型
+  String macAddress; // MAC地址
+  String ipAddress;  // IP地址（实时更新）
+};
+SmartTerminalDevice deviceRegistry[MAX_DEVICE_REGISTRY]; // 设备注册表
+
+/**
+ * @brief 添加设备到注册表
+ * @param deviceType 设备类型字符串
+ * @param macAddress MAC地址字符串
+ * @return true 添加成功，false 添加失败（注册表已满）
+ */
+bool device_registry_add(const String &deviceType, const String &macAddress)
+{
+  // 从0开始遍历注册表，寻找空闲位置
+  for (int i = 0; i < MAX_DEVICE_REGISTRY; i++)
+  {
+    if (deviceRegistry[i].isActive == 0)
+    {
+      deviceRegistry[i].isActive = 1;
+      deviceRegistry[i].deviceType = deviceType;
+      deviceRegistry[i].macAddress = macAddress;
+      return true;
+    }
+  }
+  // 注册表已满
+  return false;
+}
+
+/**
+ * @brief 从注册表中删除设备
+ * @param macAddress 要删除设备的MAC地址字符串
+ */
+void device_registry_remove(const String &macAddress)
+{
+  for (int i = 0; i < MAX_DEVICE_REGISTRY; i++)
+  {
+    if (deviceRegistry[i].isActive == 1 && deviceRegistry[i].macAddress == macAddress)
+    {
+      deviceRegistry[i].isActive = 0;
+      deviceRegistry[i].deviceType = "";
+      deviceRegistry[i].macAddress = "";
+      return;
+    }
+  }
+}
+
+/**
+ * @brief 查询设备是否在注册表中且处于活跃状态
+ * @param macAddress 要查询设备的MAC地址字符串
+ * @return true 设备存在且活跃，false 设备不存在或不活跃
+ */
+bool device_registry_is_active(const String &macAddress)
+{
+  for (int i = 0; i < MAX_DEVICE_REGISTRY; i++)
+  {
+    if (deviceRegistry[i].isActive == 1 && deviceRegistry[i].macAddress == macAddress)
+    {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * @brief 根据MAC地址查询设备类型
+ * @param macAddress 要查询设备的MAC地址字符串
+ * @return 设备类型字符串，如果设备不存在或不活跃则返回 "UNKNOWN"
+ */
+String device_registry_get_type(const String &macAddress)
+{
+  for (int i = 0; i < MAX_DEVICE_REGISTRY; i++)
+  {
+    if (deviceRegistry[i].isActive == 1 && deviceRegistry[i].macAddress == macAddress)
+    {
+      if (deviceRegistry[i].deviceType != NULL && deviceRegistry[i].deviceType.length() > 0)
+      {
+        return deviceRegistry[i].deviceType;
+      }
+      else
+      {
+        return "UNKNOWN";
+      }
+    }
+  }
+  return "UNKNOWN";
+}
+
+/**
+ * @brief 处理设备注册消息
+ * @param data 接收到的数据内容（设备标识符字符串）
+ * @param remoteIp 发送方IP地址字符串
+ * @return 1-设备注册消息已处理，0-非注册消息
+ */
+uint8_t handle_device_register(const String &data, const String &remoteIp)
+{
+  // 检查是否是已知的设备类型
+  if (data != DEVICE_SERIAL_PORT_DEVICE &&
+      data != DEVICE_LIGHT_BOX &&
+      data != DEVICE_QUAD_POWER_BOX &&
+      data != DEVICE_OUTDOOR_SENSOR_BOX)
+  {
+    return 0; // 非设备注册消息
+  }
+
+  // 将remoteIp转换为IPAddress对象
+  IPAddress senderIpAddress;
+  if (!senderIpAddress.fromString(remoteIp))
+  {
+    LOG_ERROR("IP地址格式错误: %s", remoteIp.c_str());
+    return 0;
+  }
+
+  // 获取AP连接的设备列表
+  wifi_sta_list_t station_list;
+  tcpip_adapter_sta_list_t adapter_sta_list;
+
+  esp_wifi_ap_get_sta_list(&station_list);
+  tcpip_adapter_get_sta_list(&station_list, &adapter_sta_list);
+
+  // 遍历AP设备列表，根据IP地址查找对应的MAC地址
+  String found_mac = "";
+  for (int i = 0; i < adapter_sta_list.num; i++)
+  {
+    tcpip_adapter_sta_info_t station = adapter_sta_list.sta[i];
+
+    // 格式化IP地址进行比较
+    char ip_str[16];
+    sprintf(ip_str, IPSTR, IP2STR(&station.ip));
+
+    if (remoteIp == String(ip_str))
+    {
+      // 找到匹配的IP，格式化MAC地址
+      char mac_str[18];
+      sprintf(mac_str, "%02X:%02X:%02X:%02X:%02X:%02X",
+              station.mac[0], station.mac[1], station.mac[2],
+              station.mac[3], station.mac[4], station.mac[5]);
+      found_mac = String(mac_str);
+      break;
+    }
+  }
+
+  if (found_mac.length() == 0)
+  {
+    LOG_WARN("未在AP列表中找到IP %s 对应的MAC地址", remoteIp.c_str());
+    return 0;
+  }
+
+  // 查询设备是否已在注册表中且活跃
+  if (device_registry_is_active(found_mac))
+  {
+    LOG_INFO("设备已注册且活跃: %s, MAC: %s", data.c_str(), found_mac.c_str());
+    return 1;
+  }
+
+  // 设备未注册或不活跃，添加到注册表
+  if (device_registry_add(data, found_mac))
+  {
+    LOG_INFO("新设备注册成功: %s, MAC: %s", data.c_str(), found_mac.c_str());
+  }
+  else
+  {
+    LOG_WARN("设备注册失败，注册表已满: %s", data.c_str());
+  }
+
+  return 1;
+}
 
 //==========|网络心跳管理设置|==========
 
@@ -101,141 +274,101 @@ SF_HeartLink_Error onTransmit(String data, int16_t number, String type, IPAddres
   // BROADCAST_MAC = "FF:FF:FF:FF:FF:FF";
   if (type == DEVICE_ALL_DEVICES)
   {
-    // 如果number等于100，表示强制广播搜索所有设备
-    if (number == 100)
-    {
-      // **检查AP模式是否启用，如果没有启用则无法发送UDP广播**
-      if (!sf_wifi_config.ap_enable)
-      {
-        LOG_WARN("AP模式未启用，无法发送UDP广播");
-        return SF_HEARTLINK_ERROR_SEND_FAIL; // 返回发送失败
-      }
+    // // 如果number等于100，表示强制广播搜索所有设备
+    // if (number == 100)
+    // {
+    //   // **检查AP模式是否启用，如果没有启用则无法发送UDP广播**
+    //   if (!sf_wifi_config.ap_enable)
+    //   {
+    //     LOG_WARN("AP模式未启用，无法发送UDP广播");
+    //     return SF_HEARTLINK_ERROR_SEND_FAIL; // 返回发送失败
+    //   }
 
-      sf_udp.sendData(localPort, data.c_str(), TCPIP_ADAPTER_IF_AP);
-      LOG_INFO("[WiFi异步UDP通讯服务]按键按下，广播设备心跳请求到AP局域网:->数据:%s, 设备类型:%s, 目标IP:%s, 目标MAC:%s\r\n", data.c_str(), type.c_str(), ip.toString().c_str(), mac.c_str());
-      vTaskDelay(1000); // 1秒内只能发送一次广播包，避免网络拥堵
-      return SF_HEARTLINK_ERROR_SEND_SUCCESS;
-    }
+    //   sf_udp.sendData(localPort, data.c_str(), TCPIP_ADAPTER_IF_AP);
+    //   LOG_INFO("[WiFi异步UDP通讯服务]按键按下，广播设备心跳请求到AP局域网:->数据:%s, 设备类型:%s, 目标IP:%s, 目标MAC:%s\r\n", data.c_str(), type.c_str(), ip.toString().c_str(), mac.c_str());
+    //   vTaskDelay(1000); // 1秒内只能发送一次广播包，避免网络拥堵
 
-    // 在此实现广播数据包发送逻辑，例如使用UDP向广播地址发送数据
-    uint8_t is_sent_success = 0;
+    // UDP心跳功能暂时移除，转移到AP列表负责
+    return SF_HEARTLINK_ERROR_SEND_SUCCESS;
+  }
 
-    // 向无线串口工具请求心跳
-    SF_HeartLink_Error sendResult = heartLink.sendToDeviceType(DEVICE_SERIAL_PORT_DEVICE, DEVICE_HOST_BOX);
-    if (sendResult == SF_HEARTLINK_ERROR_SEND_SUCCESS)
-    {
-      is_sent_success = 1;
-    }
-
-    // 向舵机灯光控制模块请求心跳
-    sendResult = heartLink.sendToDeviceType(DEVICE_LIGHT_BOX, DEVICE_HOST_BOX);
-    if (sendResult == SF_HEARTLINK_ERROR_SEND_SUCCESS)
-    {
-      is_sent_success = 1;
-    }
-
-    // 向四路开关模块请求心跳
-    sendResult = heartLink.sendToDeviceType(DEVICE_QUAD_POWER_BOX, DEVICE_HOST_BOX);
-    if (sendResult == SF_HEARTLINK_ERROR_SEND_SUCCESS)
-    {
-      is_sent_success = 1;
-    }
-
-    // 向户外传感器模块请求心跳
-    sendResult = heartLink.sendToDeviceType(DEVICE_OUTDOOR_SENSOR_BOX, DEVICE_HOST_BOX);
-    if (sendResult == SF_HEARTLINK_ERROR_SEND_SUCCESS)
-    {
-      is_sent_success = 1;
-    }
-
-    // 如果没有发现任何已注册的设备，则发送到默认广播地址
-    if (!is_sent_success)
-    {
-      // **检查AP模式是否启用**
-      if (!sf_wifi_config.ap_enable)
-      {
-        LOG_WARN("AP模式未启用，无法发送UDP广播");
-        return SF_HEARTLINK_ERROR_SEND_FAIL;
-      }
-
-      sf_udp.sendData(localPort, DEVICE_HOST_BOX, TCPIP_ADAPTER_IF_AP);
-      vTaskDelay(1000); // 1秒内只能发送一次广播包，避免网络拥堵
-      LOG_INFO("[WiFi异步UDP通讯服务]未发现设备，将自动定时心跳请求广播到主机AP局域网:->数据:%s, 设备类型:%s, 目标IP:%s, 目标MAC:%s\r\n", data.c_str(), type.c_str(), ip.toString().c_str(), mac.c_str());
-    }
-
-    // LOG_INFO("广播数据包:->数据:%s, 设备类型:%s, 目标IP:%s, 目标MAC:%s\r\n", data.c_str(), type.c_str(), ip.toString().c_str(), mac.c_str());
-    return SF_HEARTLINK_ERROR_SEND_SUCCESS; // 或者发送失败SF_HEARTLINK_ERROR_SEND_FAIL
+  // **检查AP模式是否启用**
+  if (!sf_wifi_config.ap_enable)
+  {
+    LOG_WARN("AP模式未启用，无法发送UDP信息");
+    return SF_HEARTLINK_ERROR_SEND_FAIL;
   }
 
   // 其他情况直接向指定IP和MAC地址发送数据包,对于向多个同类型设备发送信息，回调函数会无延时调用多次，请自行处理发送间隔
+  // 检查IP地址是否为0.0.0.0
+  if (ip != IPAddress(0, 0, 0, 0))
+  {
+    // 检查AP模式是否启用
+    if (!sf_wifi_config.ap_enable)
+    {
+      LOG_WARN("AP模式未启用，无法发送UDP数据");
+      return SF_HEARTLINK_ERROR_SEND_FAIL;
+    }
+
+    // IP不为0.0.0.0，通过UDP发送数据
+    sf_udp.sendData(localPort, data.c_str(), TCPIP_ADAPTER_IF_AP, ip.toString());
+    LOG_INFO("UDP发送->数据:%s, 设备类型:%s, 目标IP:%s, 目标MAC:%s\r\n", data.c_str(), type.c_str(), ip.toString().c_str(), mac.c_str());
+
+    vTaskDelay(pdMS_TO_TICKS(50)); // 避免发送过快导致数据包丢失
+    return SF_HEARTLINK_ERROR_SEND_SUCCESS;
+  }
   else
   {
-    // 检查IP地址是否为0.0.0.0
-    if (ip != IPAddress(0, 0, 0, 0))
+    // IO地址为零时使用ESPNOW发送
+
+    // 检查ESPNOW模式是否启用
+    if (!sf_wifi_config.espnow_enable)
     {
-      // **检查AP模式是否启用**
-      if (!sf_wifi_config.ap_enable)
-      {
-        LOG_WARN("AP模式未启用，无法发送UDP数据");
-        return SF_HEARTLINK_ERROR_SEND_FAIL;
-      }
-
-      // IP不为0.0.0.0，通过UDP发送数据
-      sf_udp.sendData(localPort, data.c_str(), TCPIP_ADAPTER_IF_AP, ip.toString());
-      LOG_INFO("UDP发送->数据:%s, 设备类型:%s, 目标IP:%s, 目标MAC:%s\r\n",
-               data.c_str(), type.c_str(), ip.toString().c_str(), mac.c_str());
-
-      vTaskDelay(pdMS_TO_TICKS(50)); // 避免发送过快导致数据包丢失
-      return SF_HEARTLINK_ERROR_SEND_SUCCESS;
+      LOG_WARN("ESP-NOW模式未启用，无法发送数据");
+      return SF_HEARTLINK_ERROR_SEND_FAIL;
     }
-    else
-    {
-      //   // IP为0.0.0.0，检查MAC地址是否为"0"
-      //   if (mac != "0")
-      //   {
-      //     // MAC不为"0"，通过ESP-NOW发送数据
-      //     // 首先将MAC字符串转换为uint8_t数组
-      //     uint8_t macBytes[6];
-      //     if (parseMacString(mac, macBytes))
-      //     {
-      //       // 调用ESP-NOW发送函数
-      //       esp_err_t result = esp_now_send(macBytes, (uint8_t *)data.c_str(), data.length());
+    //   // IP为0.0.0.0，检查MAC地址是否为"0"
+    //   if (mac != "0")
+    //   {
+    //     // MAC不为"0"，通过ESP-NOW发送数据
+    //     // 首先将MAC字符串转换为uint8_t数组
+    //     uint8_t macBytes[6];
+    //     if (parseMacString(mac, macBytes))
+    //     {
+    //       // 调用ESP-NOW发送函数
+    //       esp_err_t result = esp_now_send(macBytes, (uint8_t *)data.c_str(), data.length());
 
-      //       if (result == ESP_OK)
-      //       {
-      //         LOG_INFO("ESP-NOW发送成功->数据:%s, 设备类型:%s, 目标MAC:%s\r\n",
-      //                       data.c_str(), type.c_str(), mac.c_str());
+    //       if (result == ESP_OK)
+    //       {
+    //         LOG_INFO("ESP-NOW发送成功->数据:%s, 设备类型:%s, 目标MAC:%s\r\n",
+    //                       data.c_str(), type.c_str(), mac.c_str());
 
-      //         vTaskDelay(pdMS_TO_TICKS(50)); // 避免发送过快导致数据包丢失
-      //         return SF_HEARTLINK_ERROR_SEND_SUCCESS;
-      //       }
-      //       else
-      //       {
-      //         LOG_INFO("ESP-NOW发送失败->数据:%s, 设备类型:%s, 目标MAC:%s, 错误码:%d\r\n",
-      //                       data.c_str(), type.c_str(), mac.c_str(), result);
-      //         return SF_HEARTLINK_ERROR_SEND_FAIL;
-      //       }
-      //     }
-      //     else
-      //     {
-      //       // MAC地址解析失败
-      //       LOG_INFO("MAC地址解析失败->数据:%s, 设备类型:%s, 目标MAC:%s\r\n",
-      //                     data.c_str(), type.c_str(), mac.c_str());
-      //       return SF_HEARTLINK_ERROR_SEND_FAIL;
-      //     }
-      //   }
-      //   else
-      //   {
-      //     // IP为0.0.0.0且MAC为"0"，什么都不做
-      //     LOG_INFO("跳过发送->数据:%s, 设备类型:%s, IP为0.0.0.0且MAC为0\r\n",
-      //                   data.c_str(), type.c_str());
-      //     // 返回一个特殊的成功状态，表示已处理但未实际发送
-      //     return SF_HEARTLINK_ERROR_NONE;
-      //   }
-    }
-    return SF_HEARTLINK_ERROR_SEND_SUCCESS; // 或者SF_HEARTLINK_ERROR_SEND_FAIL
+    //         vTaskDelay(pdMS_TO_TICKS(50)); // 避免发送过快导致数据包丢失
+    //         return SF_HEARTLINK_ERROR_SEND_SUCCESS;
+    //       }
+    //       else
+    //       {
+    //         LOG_INFO("ESP-NOW发送失败->数据:%s, 设备类型:%s, 目标MAC:%s, 错误码:%d\r\n",
+    //                       data.c_str(), type.c_str(), mac.c_str(), result);
+    //         return SF_HEARTLINK_ERROR_SEND_FAIL;
+    //       }
+    //     }
+    //     else
+    //     {
+    //       // MAC地址解析失败
+    //       LOG_INFO("MAC地址解析失败->数据:%s, 设备类型:%s, 目标MAC:%s\r\n",
+    //                     data.c_str(), type.c_str(), mac.c_str());
+    //       return SF_HEARTLINK_ERROR_SEND_FAIL;
+    //     }
+    //   }
+    //   else
+    //   {
+    //     // IP为0.0.0.0且MAC为"0"，什么都不做
+    //     LOG_INFO("跳过发送->数据:%s, 设备类型:%s, IP为0.0.0.0且MAC为0\r\n",
+    //                   data.c_str(), type.c_str());
+    //     // 返回一个特殊的成功状态，表示已处理但未实际发送
+    return SF_HEARTLINK_ERROR_SEND_SUCCESS;
   }
-
   // 回调函数被调用时，请确保在任何情况下都有返回值，否则会导致程序崩溃。
   return SF_HEARTLINK_ERROR_SEND_SUCCESS; // 或者发送失败SF_HEARTLINK_ERROR_SEND_FAIL
 }
@@ -322,19 +455,25 @@ void parseSensorDataAndSendToQueue(String jsonString)
 uint8_t addOrUpdateDeviceHeartbeat(const String &deviceTypeStr, const IPAddress &deviceIpAddress, const String &deviceMacAddress)
 {
   // 检查参数合法性
-  if (deviceTypeStr == nullptr || deviceMacAddress == nullptr)
+  if (deviceTypeStr.length() == 0 || deviceMacAddress.length() == 0)
   {
+    LOG_WARN("[心跳] 参数为空: type_len=%d, mac_len=%d",
+             deviceTypeStr.length(), deviceMacAddress.length());
     return 0;
   }
 
-  // 检查设备类型字符串长度，超过预分配大小则认为不是心跳数据
+  // 检查设备类型字符串长度
   if (deviceTypeStr.length() > DEVICE_TYPE_RESERVE_SIZE)
   {
+    LOG_WARN("[心跳] 设备类型过长: %d > %d",
+             deviceTypeStr.length(), DEVICE_TYPE_RESERVE_SIZE);
     return 0;
   }
 
-  if (deviceIpAddress == NULL)
+  // 检查IP地址是否有效
+  if (deviceIpAddress == IPAddress(0, 0, 0, 0))
   {
+    LOG_WARN("[心跳] IP地址无效: 0.0.0.0");
     return 0;
   }
 
@@ -413,7 +552,7 @@ void udpDataCallback(String data, String remoteIp, String localIp)
   Serial.println(data);
 
   // IP地址粗判断：只接受10.255.255.xxx网段的数据
-  if (!remoteIp.startsWith("10.255.255."))
+  if (remoteIp != NULL && !remoteIp.startsWith("10.255.255."))
   {
     LOG_INFO("拒绝非AP网段(10.255.255.xxx)的IP: %s\n", remoteIp.c_str());
     return;
@@ -427,15 +566,14 @@ void udpDataCallback(String data, String remoteIp, String localIp)
     return;
   }
 
-  // 处理设备心跳
-  String senderMacAddress = "00:00:00:00:00:00"; // UDP消息中不包含MAC地址，使用默认值
-  uint8_t ret = addOrUpdateDeviceHeartbeat(data, senderIpAddress, senderMacAddress);
-
-  if (ret == 0)
+  // 处理设备注册消息
+  if (handle_device_register(data, remoteIp) == 1)
   {
-    // 非心跳消息，调用JSON解析函数
-    parseSensorDataAndSendToQueue(data);
+    return; // 设备注册消息已处理，不再解析JSON
   }
+
+  // 调用JSON解析函数
+  // parseSensorDataAndSendToQueue(data);
 }
 
 //==========|ESPNWO通讯设置|==========
@@ -567,6 +705,102 @@ void heartbeatTick()
       LOG_ERROR("定时心跳包广播发送失败");
     }
   }
+}
+
+/**
+ * @brief 定时扫描AP连接的设备列表并检查活跃状态
+ * @note 每10秒执行一次，对不活跃的设备发送注册请求，对活跃的设备更新心跳
+ */
+void network_ap_scan_clients(void)
+{
+  static uint32_t scan_timer = 0;
+
+  // 10秒定时器
+  if ((uint32_t)(millis() - scan_timer) < 10000)
+  {
+    return;
+  }
+  scan_timer = millis();
+
+  // 检查AP模式是否启用
+  if (!sf_wifi_config.ap_enable)
+  {
+    return;
+  }
+
+  // 获取当前连接的设备数量
+  uint8_t client_count = WiFi.softAPgetStationNum();
+
+  if (client_count == 0)
+  {
+    // LOG_INFO("[AP设备扫描] 当前无设备连接");
+    return;
+  }
+
+  // LOG_INFO("[AP设备扫描] 当前连接设备数: %d", client_count);
+
+  // 获取设备列表
+  wifi_sta_list_t station_list;
+  tcpip_adapter_sta_list_t adapter_sta_list;
+
+  esp_wifi_ap_get_sta_list(&station_list);
+  tcpip_adapter_get_sta_list(&station_list, &adapter_sta_list);
+
+  // 遍历每个设备
+  for (int i = 0; i < adapter_sta_list.num; i++)
+  {
+    tcpip_adapter_sta_info_t station = adapter_sta_list.sta[i];
+
+    // 格式化MAC地址
+    char mac_str[18];
+    sprintf(mac_str, "%02X:%02X:%02X:%02X:%02X:%02X",
+            station.mac[0], station.mac[1], station.mac[2],
+            station.mac[3], station.mac[4], station.mac[5]);
+
+    // 格式化IP地址
+    char ip_str[16];
+    sprintf(ip_str, IPSTR, IP2STR(&station.ip));
+
+    LOG_INFO("[AP设备扫描] 设备%d - MAC: %s, IP: %s",
+             i + 1, mac_str, ip_str);
+
+    // 检查设备是否在注册表中活跃
+    if (!device_registry_is_active(String(mac_str)))
+    {
+      LOG_INFO("[AP设备扫描] 设备不活跃，发送注册请求: MAC=%s, IP=%s", mac_str, ip_str);
+
+      // 发送主机设备标识符
+      sf_udp.sendData(localPort, DEVICE_HOST_BOX, TCPIP_ADAPTER_IF_AP, String(ip_str));
+
+      // 延时5秒
+      vTaskDelay(pdMS_TO_TICKS(5000));
+    }
+    else
+    {
+      // 设备活跃，更新心跳
+      String deviceType = device_registry_get_type(String(mac_str));
+      if (deviceType.length() > 0 && !deviceType.equals("UNKNOWN"))
+      {
+        IPAddress deviceIp;
+        if (deviceIp.fromString(String(ip_str)))
+        {
+          LOG_INFO("[AP设备扫描] 设备活跃，准备更新心跳: 类型=%s, MAC=%s, IP=%s", deviceType.c_str(), mac_str, ip_str);
+          addOrUpdateDeviceHeartbeat(deviceType, deviceIp, String(mac_str));
+        }
+        else
+        {
+          LOG_WARN("[AP设备扫描] IP地址解析失败: %s", ip_str);
+        }
+      }
+      else
+      {
+        LOG_WARN("[AP设备扫描] 设备类型无效: %s", deviceType.c_str());
+      }
+    }
+  }
+
+  // 更新配置中的客户端数量
+  sf_wifi_config.ap_sta_count = client_count;
 }
 
 wifi_connect_status_t network_wifi_connect(const char *ssid, const char *password)
@@ -865,7 +1099,10 @@ void network_init()
 
   // ==--==|网络中间件相关初始化|==--==
   heartLink.begin(onTransmit); // 设置心跳包传输回调函数
-
+  if (!ble_hid_enabled && (sf_wifi_config.ap_enable || sf_wifi_config.sta_enable))
+  {
+    sf_udp.begin(localPort, udpDataCallback);
+  }
   // ==========|初始化结束通知|=========
 
   if (system_events != NULL)
@@ -886,5 +1123,6 @@ void network_loop()
   {
     network_wifi_config_loop();
     heartbeatTick();
+    network_ap_scan_clients();
   }
 }

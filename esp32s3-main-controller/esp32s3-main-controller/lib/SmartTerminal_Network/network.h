@@ -69,8 +69,9 @@ typedef struct
     // ==--==|开关使能|==--==
     // uint8_t wifi_enable; // WiFi总开关，似乎不需要这个，暂时保留
 
-    uint8_t sta_enable; // STA模式是否启用
-    uint8_t ap_enable;  // AP模式是否启用
+    uint8_t sta_enable;    // STA模式是否启用
+    uint8_t ap_enable;     // AP模式是否启用
+    uint8_t espnow_enable; // espnow模式是否启用
 
     // 记录最近连接过的WiFi网络列表，最多支持MAX_STA_NETWORKS个
     struct

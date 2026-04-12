@@ -11,7 +11,7 @@
 /**
  * 如果没有统一的配置头文件，将使用默认的配置定义最大设备数量,
  * 12个设备大概需要1.12kb内存，可以将预分配大小改成0，节省内存但可能导致碎片*/
-#define SF_HEARTLINK_MAX_DEVICE_COUNT 12 
+#define SF_HEARTLINK_MAX_DEVICE_COUNT 12
 #endif
 
 // 预分配大小定义

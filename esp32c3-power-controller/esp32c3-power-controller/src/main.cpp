@@ -1,3 +1,48 @@
+#include "SF_Log.h"
+#define ENABLE_LOG_ERROR 1 // 错误日志开关
+#define ENABLE_LOG_WARN 1  // 警告日志开关
+#define ENABLE_LOG_DEBUG 1 // 调试日志开关
+#define ENABLE_LOG_INFO 1  // 信息日志开关
+
+// 日志标签
+#define LOG_TAG "POWER-CONTROL"
+
+#if ENABLE_LOG_INFO
+#define LOG_INFO(fmt, ...) SF_Log_Info(LOG_TAG, fmt, ##__VA_ARGS__)
+#else
+#define LOG_INFO(fmt, ...) \
+  do                       \
+  {                        \
+  } while (0)
+#endif
+
+#if ENABLE_LOG_WARN
+#define LOG_WARN(fmt, ...) SF_Log_Warn(LOG_TAG, fmt, ##__VA_ARGS__)
+#else
+#define LOG_WARN(fmt, ...) \
+  do                       \
+  {                        \
+  } while (0)
+#endif
+
+#if ENABLE_LOG_ERROR
+#define LOG_ERROR(fmt, ...) SF_Log_Error(LOG_TAG, fmt, ##__VA_ARGS__)
+#else
+#define LOG_ERROR(fmt, ...) \
+  do                        \
+  {                         \
+  } while (0)
+#endif
+
+#if ENABLE_LOG_DEBUG
+#define LOG_DEBUG(fmt, ...) SF_Log_Debug(LOG_TAG, fmt, ##__VA_ARGS__)
+#else
+#define LOG_DEBUG(fmt, ...) \
+  do                        \
+  {                         \
+  } while (0)
+#endif
+
 /*
 本程序为SmartDorm智能宿舍项目的ESP32-C3四路开关模块
 设备类型标识 quad_power_box
@@ -25,9 +70,190 @@ Im_host_box
 //==--==|个人工具库|==--==//
 #include "SF_HeartLink.h" //网络心跳管理库
 #include "SF_UDP_ESP32.h" //UDP通讯库
+#include "SF_button.h"
 
-#define DEFAULT_PIN_STATE 1023 // 开机默认引脚电平
-#define PWM_MAX_VALUE 1023     // PWM最大值限制
+#define DEFAULT_PIN_STATE 0 // 开机默认引脚电平
+#define PWM_MAX_VALUE 1023  // PWM最大值限制
+
+// 通道引脚定义
+#define CHANNEL1_PIN 4
+#define CHANNEL2_PIN 5
+#define CHANNEL3_PIN 6
+#define CHANNEL4_PIN 7
+
+// 按键引脚定义
+#define BUTTON_PIN 0
+
+#define MAX_DEVICE_REGISTRY 1 // 设备注册表最大数量
+struct SmartTerminalDevice
+{
+  uint8_t isActive;  // 注册标志
+  String deviceType; // 设备类型
+  String macAddress; // MAC地址
+  String ipAddress;  // IP地址（实时更新）
+};
+SmartTerminalDevice deviceRegistry[MAX_DEVICE_REGISTRY]; // 设备注册表
+
+/**
+ * @brief 添加设备到注册表
+ * @param deviceType 设备类型字符串
+ * @param macAddress MAC地址字符串
+ * @return true 添加成功，false 添加失败（注册表已满）
+ */
+bool device_registry_add(const String &deviceType, const String &macAddress)
+{
+  // 从0开始遍历注册表，寻找空闲位置
+  for (int i = 0; i < MAX_DEVICE_REGISTRY; i++)
+  {
+    if (deviceRegistry[i].isActive == 0)
+    {
+      deviceRegistry[i].isActive = 1;
+      deviceRegistry[i].deviceType = deviceType;
+      deviceRegistry[i].macAddress = macAddress;
+      return true;
+    }
+  }
+  // 注册表已满
+  return false;
+}
+
+/**
+ * @brief 从注册表中删除设备
+ * @param macAddress 要删除设备的MAC地址字符串
+ */
+void device_registry_remove(const String &macAddress)
+{
+  for (int i = 0; i < MAX_DEVICE_REGISTRY; i++)
+  {
+    if (deviceRegistry[i].isActive == 1 && deviceRegistry[i].macAddress == macAddress)
+    {
+      deviceRegistry[i].isActive = 0;
+      deviceRegistry[i].deviceType = "";
+      deviceRegistry[i].macAddress = "";
+      return;
+    }
+  }
+}
+
+/**
+ * @brief 查询设备是否在注册表中且处于活跃状态
+ * @param macAddress 要查询设备的MAC地址字符串
+ * @return true 设备存在且活跃，false 设备不存在或不活跃
+ */
+bool device_registry_is_active(const String &macAddress)
+{
+  for (int i = 0; i < MAX_DEVICE_REGISTRY; i++)
+  {
+    if (deviceRegistry[i].isActive == 1 && deviceRegistry[i].macAddress == macAddress)
+    {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * @brief 根据MAC地址查询设备类型
+ * @param macAddress 要查询设备的MAC地址字符串
+ * @return 设备类型字符串，如果设备不存在或不活跃则返回 "UNKNOWN"
+ */
+String device_registry_get_type(const String &macAddress)
+{
+  for (int i = 0; i < MAX_DEVICE_REGISTRY; i++)
+  {
+    if (deviceRegistry[i].isActive == 1 && deviceRegistry[i].macAddress == macAddress)
+    {
+      if (deviceRegistry[i].deviceType != NULL && deviceRegistry[i].deviceType.length() > 0)
+      {
+        return deviceRegistry[i].deviceType;
+      }
+      else
+      {
+        return "UNKNOWN";
+      }
+    }
+  }
+  return "UNKNOWN";
+}
+
+uint8_t myReadPin_1(uint16_t gpio);                                                         // 这个回调函数中传回GPIO状态，或是其他虚拟按键
+void handle_button1_events(SF_Button_Event event);                                          // 这个回调函数会返回按键的状态信息
+void handle_button1_edge_detection();                                                       // 这个回调函数在按键触发边沿变化时调用一次
+                                                                                            //  参数含义:引脚编号、3个回调函数、引脚模式（1上拉/0下拉，默认上拉），不需要时填入NULL
+SF_Button btn1(0, myReadPin_1, handle_button1_events, handle_button1_edge_detection, true); // 创建按键并且绑定到引脚
+void handle_button1_events(SF_Button_Event event)
+{
+  switch (event)
+  {
+  case BUTTON_LONG_PRESS_START:
+    if (btn1.getClicks() > 1)
+    {
+      Serial.print("长按前已经连击: ");
+      Serial.print(btn1.getClicks());
+      Serial.println(" 次");
+    }
+    Serial.println("按键正在长按");
+    break;
+
+  case BUTTON_LONG_PRESS_END:
+    Serial.print("按键长按结束,时间为: ");
+    Serial.print(btn1.currentPressTime()); // 返回按键被按下到放开的完整时间
+    Serial.println(" ms");
+    break;
+
+  default:
+    // 处理单击事件（点击次数为1）
+    if ((int16_t)event == 1) // BUTTON_SINGLE_CLICK = 1
+    {
+      Serial.println("检测到单击事件");
+
+      // 获取当前按键状态（翻转后的状态）
+      uint8_t currentState = btn1.getState();
+
+      // 根据当前状态设置所有PWM引脚
+      int pwmValue = 0;
+      if (currentState == 1) // 如果状态为1，全开
+      {
+        pwmValue = PWM_MAX_VALUE; // 1023，全开
+        Serial.println("全开所有通道");
+      }
+      else // 状态为0，全关
+      {
+        pwmValue = 0; // 全关
+        Serial.println("全关所有通道");
+      }
+
+      // 设置四个PWM通道
+      analogWrite(4, pwmValue);
+      analogWrite(5, pwmValue);
+      analogWrite(6, pwmValue);
+      analogWrite(7, pwmValue);
+
+      Serial.printf("当前按键状态: %d, 设置PWM值: %d\n", currentState, pwmValue);
+      Serial.print("按键的点击次数为:");
+      Serial.println((int16_t)event);
+    }
+    else
+    {
+      // 其他点击次数（双击等）
+      Serial.print("按键的点击次数为:");
+      Serial.println((int16_t)event);
+    }
+  }
+  // Serial.print("当前按键记录状态为: ");  //每次单击后翻转 用一个变量记住翻转后的状态
+  // Serial.println(btn1.getState());
+}
+void handle_button1_edge_detection()
+{
+  // 按键引脚触发边沿时调用此回调函数
+  // Serial.println("按键被按下");
+}
+// 自定义引脚读取函数
+uint8_t myReadPin_1(uint16_t gpio)
+{
+  // 这里可以实现任意逻辑，例如：
+  return digitalRead(gpio);
+}
 
 //====================|WiFi网络设置|====================//
 
@@ -65,7 +291,7 @@ SF_HeartLink_Error onTransmit(String data, int16_t number, String type, IPAddres
   if (type == "ALL_DEVICES")
   {
     // 在此实现广播数据包发送逻辑，例如使用UDP向广播地址发送数据
-    // Serial.printf("广播数据包:->数据:%s, 设备类型:%s, 目标IP:%s, 目标MAC:%s\r\n", data.c_str(), type.c_str(), ip.toString().c_str(), mac.c_str());
+    Serial.printf("广播数据包:->数据:%s, 设备类型:%s, 目标IP:%s, 目标MAC:%s\r\n", data.c_str(), type.c_str(), ip.toString().c_str(), mac.c_str());
     return SF_HEARTLINK_ERROR_SEND_SUCCESS; // 或者发送失败SF_HEARTLINK_ERROR_SEND_FAIL
   }
 
@@ -99,6 +325,7 @@ void udpDataCallback(String data, String remoteIp, String localIp)
   // 检查当前列表是否有活跃的Im_host_box设备
   // 如果有活跃设备，忽略此次请求
   // 如果没有活跃设备，随机延时后响应请求，进行双向注册
+
   IPAddress broadcastIp(255, 255, 255, 255);
   if (data == "Im_host_box" && localIp == broadcastIp.toString())
   {
@@ -127,8 +354,6 @@ void udpDataCallback(String data, String remoteIp, String localIp)
       return; // 已有主机设备活跃，忽略此次广播请求
     }
 
-    // 随机延时100-1000ms，防止多个设备同时回复时UDP数据包冲突
-    delay(random(100, 1000));
     // 双向注册
     heartLink.inspectDevice(data, ip_, mac);                     // 添加或者更新设备列表
     heartLink.sendToDeviceType("Im_host_box", "quad_power_box"); // 向列表中的所有Im_host_box设备发送我是quad_power_box设备的消息
@@ -273,14 +498,17 @@ void setup()
 {
   Serial.begin(115200);
 
-  pinMode(4, OUTPUT);
-  pinMode(5, OUTPUT);
-  pinMode(6, OUTPUT);
-  pinMode(7, OUTPUT);
-  analogWrite(4, DEFAULT_PIN_STATE);
-  analogWrite(5, DEFAULT_PIN_STATE);
-  analogWrite(6, DEFAULT_PIN_STATE);
-  analogWrite(7, DEFAULT_PIN_STATE);
+  pinMode(CHANNEL1_PIN, OUTPUT);
+  pinMode(CHANNEL2_PIN, OUTPUT);
+  pinMode(CHANNEL3_PIN, OUTPUT);
+  pinMode(CHANNEL4_PIN, OUTPUT);
+
+  analogWrite(CHANNEL1_PIN, DEFAULT_PIN_STATE);
+  analogWrite(CHANNEL2_PIN, DEFAULT_PIN_STATE);
+  analogWrite(CHANNEL3_PIN, DEFAULT_PIN_STATE);
+  analogWrite(CHANNEL4_PIN, DEFAULT_PIN_STATE);
+
+  pinMode(BUTTON_PIN, INPUT_PULLUP); // 将按键引脚设置为输入上拉模式
 
   //==--==|初始化WiFi|==--==//
   wifiMulti.addAP(ssid1, password1);
@@ -291,10 +519,14 @@ void setup()
   // WiFi.begin(ssid, password);//警告：由wifiMulti.run()负责连接WiFi和保持连接，所以不使用这句，不能共存
 
   Serial.println("Connecting Wifi...");
-  while (wifiMulti.run() != WL_CONNECTED)
+
+  if (wifiMulti.run(10000) == WL_CONNECTED) // 10秒超时
   {
-    Serial.print(".");
-    delay(500);
+    LOG_INFO("WiFi连接成功");
+  }
+  else
+  {
+    LOG_WARN("WiFi连接失败");
   }
 
   Serial.println("");
@@ -343,4 +575,38 @@ void loop()
       Serial.println("定时心跳包广播发送失败");
     }
   }
+
+  // 1khz的按键检测频率足够应付大多数场景，提高轮询速度可以增加灵敏度，但是也增加CPU负担
+  // 非阻塞软件定时器 1ms
+  static uint32_t time_1ms;
+  if ((uint32_t)(millis() - time_1ms) >= 1)
+  {
+    time_1ms = millis();
+
+    SF_Button_Error err;
+    err = btn1.run(); // 轮询按键,可以放到1ms软件定时器或者硬件定时器回调函数里
+
+    if (err != SF_BUTTON_ERROR_NONE)
+    {
+      switch (err)
+      {
+      case SF_BUTTON_ERROR_READ_CALLBACK_NULL:
+        Serial.println("错误：按键读取回调函数为空");
+        break;
+
+      case SF_BUTTON_ERROR_INVALID_PIN_VALUE:
+        Serial.println("错误：按键读取回调函数返回值非法(只能是0、1)");
+        break;
+
+      case SF_BUTTON_ERROR_CLICK_COUNT_OVERFLOW:
+        Serial.println("错误：按键点按次数超过设置的最大值");
+        break;
+
+      default:
+        Serial.print("未知错误代码: ");
+        Serial.println(err);
+        break;
+      }
+    } // end err
+  } // end time 1
 }

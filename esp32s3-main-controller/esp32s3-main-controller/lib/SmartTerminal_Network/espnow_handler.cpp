@@ -1,4 +1,5 @@
 #include "network.h" // 网络服务头文件
+#include "network_api.h" // 网络模块对外接口
 
 static const char *TAG = "ESPNOW_RX"; // 你可以改成 "ESPNOW" 或 "NETWORK"
 void handleEspNowReceivedData(const uint8_t *src_mac, const uint8_t *data, int data_len)

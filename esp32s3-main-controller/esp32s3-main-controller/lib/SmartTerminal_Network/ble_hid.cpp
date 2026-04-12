@@ -1,4 +1,5 @@
-#include "network.h" // 网络服务头文件
+#include "network.h"     // 网络服务头文件
+#include "network_api.h" // 网络模块对外接口
 
 #define ENABLE_LOG_ERROR 1 // 错误日志开关
 #define ENABLE_LOG_WARN 1  // 警告日志开关
@@ -43,7 +44,6 @@
   {                         \
   } while (0)
 #endif
-
 
 BleMouse bleMouse("SmartTerminal_Mouse", "SFQY", 10); // 可自定义设备名、制造商、电池电量
 

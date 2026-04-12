@@ -1,4 +1,5 @@
-#include "network.h" // 网络服务头文件
+#include "network.h"     // 网络服务头文件
+#include "network_api.h" // 网络模块对外接口
 
 // 在文件开头添加日志定义
 #define ENABLE_LOG_INFO 1  // 信息日志开关
@@ -72,6 +73,9 @@ void init_wifi_config_default(WifiConfig_Sta_t *config)
     config->sta_connected = false;
     config->sta_current_ip[0] = '\0';
     config->sta_rssi = 0;
+
+    // ESPNOW默认配置
+    config->espnow_enable = 0;
 
     // AP模式配置
     strcpy(config->ap_ssid, ap_ssid);
@@ -352,7 +356,7 @@ void network_wifi_config_loop(void)
     if ((uint32_t)(millis() - time_1) > 5000)
     {
         time_1 = millis();
-        LOG_INFO("WiFi状态监测...");
+        // LOG_INFO("WiFi状态监测...");
         network_wifi_monitor(&sf_wifi_config);
     }
 }

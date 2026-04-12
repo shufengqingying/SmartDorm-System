@@ -9,6 +9,8 @@
 #include "smart_terminal_defs.h" // 类型定义：枚举、结构体、常量
 #include "smart_terminal_rtos.h" // FreeRTOS相关：队列、事件组、任务句柄
 
+#include "network_api.h" // 网络模块对外接口
+
 // EEZ Studio生成的界面库
 #include <ui.h>      // 包含
 #include "screens.h" // 包含所有LVGL对象和页面的定义
