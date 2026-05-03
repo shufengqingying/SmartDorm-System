@@ -25,6 +25,9 @@ typedef enum
     // // 点灯科技设置 (26-35)
     // STORAGE_BLINKER_ENABLE = 26, // 是否启用点灯科技
 
+    STORAGE_DEVICE_CONFIG_START = 30, // 设备配置存储起始地址
+    STORAGE_DEVICE_CONFIG_END = 60,   // 设备配置存储结束地址
+
 } storage_address_t;
 
 /**

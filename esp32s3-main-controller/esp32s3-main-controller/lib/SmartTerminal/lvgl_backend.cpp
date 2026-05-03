@@ -537,6 +537,7 @@ void lvgl_backend_init()
     settings_onenet_init();               // 设置 -> OneNet物联网平台设置
     dorm_monitor_setup();                 // 智能宿舍控制管理系统
     dorm_monitor_devices_init();          // 智能宿舍控制管理系统设备页面
+    dorm_monitor_devices_add_init();      // 智能宿舍控制管理系统设备添加页面
     dorm_monitor_more_init();             // 智能宿舍控制管理系统更多设置页面
     system_monitor_init();                // 系统资源监视
 
@@ -583,6 +584,7 @@ void lvgl_backend_loop()
     // 宿舍控制系统页面
     dorm_monitor_loop();         // 智能宿舍控制管理系统页面更新
     dorm_monitor_devices_loop(); // 智能宿舍控制管理系统设备页面更新
+    dorm_monitor_devices_add_loop(); // 智能宿舍控制管理系统设备添加页面更新
     dorm_monitor_more_loop();    // 智能宿舍控制管理系统更多设置页面更新
 
     // 设备控制脚本页面

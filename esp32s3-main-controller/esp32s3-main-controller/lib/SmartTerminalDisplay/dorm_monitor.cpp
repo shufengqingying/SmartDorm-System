@@ -1,18 +1,18 @@
 #include "LVGLBackendManager.h"
 
 // 四路电源模块控制指令字符串
-String contr_string_on = "{\"power\":{\"ch0\":\"1023\",\"ch1\":\"1023\",\"ch2\":\"1023\",\"ch3\":\"1023\"}}";
-String contr_string_off = "{\"power\":{\"ch0\":\"0000\",\"ch1\":\"0000\",\"ch2\":\"0000\",\"ch3\":\"0000\"}}";
+const char *contr_string_on = "{\"power\":{\"ch0\":\"1023\",\"ch1\":\"1023\",\"ch2\":\"1023\",\"ch3\":\"1023\"}}";
+const char *contr_string_off = "{\"power\":{\"ch0\":\"0000\",\"ch1\":\"0000\",\"ch2\":\"0000\",\"ch3\":\"0000\"}}";
 
 // 舵机灯光控制模块控制指令字符串
-String contr_string_light_on = "{\"light_control_command\":{\"light\":\"on\"}}";
-String contr_string_light_off = "{\"light_control_command\":{\"light\":\"off\"}}";
+const char *contr_string_light_on = "{\"light_control_command\":{\"light\":\"on\"}}";
+const char *contr_string_light_off = "{\"light_control_command\":{\"light\":\"off\"}}";
 
 // 灯控模块传感器数据查询指令字符串
-String query_light_box_sensor_data = "{\"light_control_command\":{\"query\":\"sensors\"}}";
+const char *query_light_box_sensor_data = "{\"light_control_command\":{\"query\":\"sensors\"}}";
 
 // 户外模块传感器数据查询指令字符串
-String query_outdoor_sensor_data = "{\"sensor_control_command\":{\"query\":\"sensors\"}}";
+const char *query_outdoor_sensor_data = "{\"sensor_control_command\":{\"query\":\"sensors\"}}";
 
 // 定义湿度阈值
 #define HUMIDITY_RAIN_THRESHOLD 85
@@ -38,7 +38,7 @@ void lv_event_cb_dorm_button_1(lv_event_t *e)
     if (event_code == LV_EVENT_PRESSED)
     {
         // 向舵机控制模块发送开启指令
-        SF_HeartLink_Error sendResult = heartLink.sendToDeviceType("light_box", contr_string_light_on);
+        SF_HeartLink_Error sendResult = heartLink.sendToDeviceType(DEVICE_TYPE_LIGHT_BOX, contr_string_light_on);
         switch (sendResult)
         {
         case SF_HEARTLINK_ERROR_SEND_SUCCESS:
@@ -75,7 +75,7 @@ void lv_event_cb_dorm_button_2(lv_event_t *e)
     if (event_code == LV_EVENT_PRESSED)
     {
         // 向舵机控制模块发送关闭指令
-        SF_HeartLink_Error sendResult = heartLink.sendToDeviceType("light_box", contr_string_light_off);
+        SF_HeartLink_Error sendResult = heartLink.sendToDeviceType(DEVICE_TYPE_LIGHT_BOX, contr_string_light_off);
         switch (sendResult)
         {
         case SF_HEARTLINK_ERROR_SEND_SUCCESS:
@@ -119,7 +119,7 @@ void lv_event_cb_dorm_chakeable_1(lv_event_t *e)
         if (current_state)
         {
             // 发送开启指令并更新PWM状态
-            SF_HeartLink_Error sendResult = heartLink.sendToDeviceType("quad_power_box", contr_string_on);
+            SF_HeartLink_Error sendResult = heartLink.sendToDeviceType(DEVICE_TYPE_QUAD_POWER_BOX, contr_string_on);
             switch (sendResult)
             {
             case SF_HEARTLINK_ERROR_SEND_SUCCESS:
@@ -151,7 +151,7 @@ void lv_event_cb_dorm_chakeable_1(lv_event_t *e)
         else
         {
             // 发送关闭指令并更新PWM状态
-            SF_HeartLink_Error sendResult = heartLink.sendToDeviceType("quad_power_box", contr_string_off);
+            SF_HeartLink_Error sendResult = heartLink.sendToDeviceType(DEVICE_TYPE_QUAD_POWER_BOX, contr_string_off);
             switch (sendResult)
             {
             case SF_HEARTLINK_ERROR_SEND_SUCCESS:
@@ -297,7 +297,7 @@ void requestLightBoxSensorData()
     Serial.println("[请求] 发送灯控模块传感器数据查询指令");
 
     // 向灯控模块发送传感器数据查询指令
-    SF_HeartLink_Error sendResult = heartLink.sendToDeviceType("light_box", query_light_box_sensor_data.c_str());
+    SF_HeartLink_Error sendResult = heartLink.sendToDeviceType(DEVICE_TYPE_LIGHT_BOX, query_light_box_sensor_data);
     switch (sendResult)
     {
     case SF_HEARTLINK_ERROR_SEND_SUCCESS:
@@ -329,7 +329,7 @@ void requestOutdoorSensorData()
     Serial.println("[请求] 发送户外模块传感器数据查询指令");
 
     // 向户外传感器模块发送传感器数据查询指令
-    SF_HeartLink_Error sendResult = heartLink.sendToDeviceType("outdoor_sensor_box", query_outdoor_sensor_data.c_str());
+    SF_HeartLink_Error sendResult = heartLink.sendToDeviceType(DEVICE_TYPE_OUTDOOR_SENSOR, query_outdoor_sensor_data);
     switch (sendResult)
     {
     case SF_HEARTLINK_ERROR_SEND_SUCCESS:

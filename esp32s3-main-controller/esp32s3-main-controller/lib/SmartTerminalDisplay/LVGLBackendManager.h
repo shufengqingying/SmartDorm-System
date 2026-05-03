@@ -421,6 +421,22 @@ extern void dorm_monitor_devices_init();
 extern void dorm_monitor_devices_loop();
 
 /**
+ * @brief 宿舍监控设备添加界面初始化
+ * @note  添加新设备到宿舍监控系统
+ *       包括设备类型选择、设备ID输入、设备名称设置、设备添加确认等功能
+ *       支持扫描网络中的智能设备并自动发现
+ */
+extern void dorm_monitor_devices_add_init();
+
+/**
+ * @brief 宿舍监控设备添加界面循环处理
+ * @note  设备添加流程处理与UI交互更新
+ *       处理用户输入验证、设备搜索请求、添加操作执行、添加结果反馈等逻辑
+ *       支持手动输入和自动扫描两种添加方式
+ */
+extern void dorm_monitor_devices_add_loop();
+
+/**
  * @brief 宿舍监控更多设置界面初始化
  * @note  更多功能
  */

@@ -114,6 +114,7 @@ typedef struct _objects_t {
     lv_obj_t *ui_back_22;
     lv_obj_t *ui_back_21;
     lv_obj_t *ui_btn_dorm_overview_4;
+    lv_obj_t *ui_panel_dorm_overview_1;
     lv_obj_t *ui_back_24;
     lv_obj_t *ui_back_23;
     lv_obj_t *ui_main_bigimg;
@@ -285,8 +286,17 @@ typedef struct _objects_t {
     lv_obj_t *ui_lable_dorm_overview_12;
     lv_obj_t *ui_btn_dorm_overview_3;
     lv_obj_t *ui_lable_dorm_overview_18;
+    lv_obj_t *ui_btn_dorm_overview_8;
+    lv_obj_t *ui_btn_dorm_overview_9;
+    lv_obj_t *ui_lable_dorm_overview_21;
+    lv_obj_t *ui_slider_dorm_overview_1;
+    lv_obj_t *ui_lable_dorm_overview_22;
+    lv_obj_t *ui_lable_dorm_overview_23;
+    lv_obj_t *ui_btn_dorm_overview_10;
     lv_obj_t *ui_list_dorm_overview_2;
     lv_obj_t *ui_lable_dorm_overview_19;
+    lv_obj_t *ui_switch_dorm_overview_2;
+    lv_obj_t *ui_lable_dorm_overview_20;
     lv_obj_t *ui_btn_dorm_overview_6;
     lv_obj_t *ui_btn_dorm_overview_7;
 } objects_t;

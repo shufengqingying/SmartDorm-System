@@ -5,7 +5,44 @@
 
 //==========|网络模块对外接口|==========
 
+// 前置声明，避免循环依赖
+#ifndef SF_HEARTLINK_MAX_DEVICE_COUNT
+#define SF_HEARTLINK_MAX_DEVICE_COUNT 12
+#endif
+
+// 定义数量，统一为心跳库的最大设备数量
+#define MAX_DEVICE_CONFIG SF_HEARTLINK_MAX_DEVICE_COUNT
+
+/**
+ * @brief 设备配置信息结构体
+ */
+typedef struct
+{
+    uint8_t macAddress[6]; // MAC地址
+    uint8_t shortcutKey;   // 快捷键编号
+} DeviceConfig_t;
+// 设备配置数组，最多支持SF_HEARTLINK_MAX_DEVICE_COUNT个设备
+extern DeviceConfig_t deviceConfigs[MAX_DEVICE_CONFIG];
+
+/**
+ * @brief 从Flash存储中恢复设备配置数据
+ */
+void loadDeviceConfigs(void);
+
+/**
+ * @brief 将设备配置数据写入Flash存储
+ */
+void saveDeviceConfigs(void);
+
+/**
+ * @brief 删除指定索引的设备
+ * @param index 设备配置数组中的索引
+ */
+void delete_device(uint16_t index);
+
 //==========|蓝牙HID设备|==========
+
+extern bool device_discovery_enabled; // 是否开启设备自动发现和注册
 
 typedef enum
 {

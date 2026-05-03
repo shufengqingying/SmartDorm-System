@@ -9,7 +9,7 @@
   如果统一的配置头文件 SF_Config.h 存在，则使用其中的定义，否则使用默认值 */
 #ifndef SF_FLASH_TABLE_BUFFER_LENGTH
 // 如果没有统一的配置头文件，将使用默认的配置建立数据位,其中0位存储的信息为csv的完整性校验字符串
-#define SF_FLASH_TABLE_BUFFER_LENGTH 60
+#define SF_FLASH_TABLE_BUFFER_LENGTH 120
 #endif
 
 // 格式化选项，只需要在第一次运行时开启  true和false

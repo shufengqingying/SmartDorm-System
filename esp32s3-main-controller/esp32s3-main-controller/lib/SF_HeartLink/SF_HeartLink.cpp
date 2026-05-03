@@ -5,48 +5,164 @@ HeartLink heartLink; // 声明类后,可以在外部调用，默认只有一个�
 // 广播地址定义
 const IPAddress HeartLink::BROADCAST_IP(255, 255, 255, 255);
 const String HeartLink::BROADCAST_MAC = "FF:FF:FF:FF:FF:FF";
-// 检查传入的设备是否已经存在,不存在则添加新的设备 inspec 检查,巡视,查看(这也要卷?)
-SF_HeartLink_Error HeartLink::inspectDevice(const String &type, const IPAddress &ip, const String &mac)
+
+SF_HeartLink_Error HeartLink::inspectDevice(const char *mac, const char *ip)
 {
-    // 检查是否已经存在该设备,存在则更新心跳时间
+    // 将字符串MAC转为6字节数组（如果提供）
+    uint8_t macBytes[6];
+    bool hasMAC = (mac != NULL);
+    if (hasMAC)
+    {
+        sscanf(mac, "%hhx:%hhx:%hhx:%hhx:%hhx:%hhx",
+               &macBytes[0], &macBytes[1], &macBytes[2],
+               &macBytes[3], &macBytes[4], &macBytes[5]);
+    }
+
+    // 将字符串IP转为4字节数组（如果提供）
+    uint8_t ipBytes[4];
+    bool hasIP = (ip != NULL);
+    if (hasIP)
+    {
+        sscanf(ip, "%hhu.%hhu.%hhu.%hhu",
+               &ipBytes[0], &ipBytes[1], &ipBytes[2], &ipBytes[3]);
+    }
+
+    // 遍历设备注册表
     for (uint8_t i = 0; i < SF_HEARTLINK_MAX_DEVICE_COUNT; i++)
     {
-        if (deviceRegistry[i].isActive)
-        {
-            if (deviceRegistry[i].deviceType == type)
-            {
-                if (deviceRegistry[i].ipAddress == ip)
-                {
-                    if (deviceRegistry[i].macAddress == mac)
-                    {
-                        deviceRegistry[i].lastHeartbeat = millis(); // 更新活跃状态
-                        return SF_HEARTLINK_ERROR_NONE;             // 无错误
-                    }
-                } // end ip
-            } // end typ
-        } // end cat
-    } // end for
+        bool macMatch = hasMAC ? (memcmp(deviceRegistry[i].macAddress, macBytes, 6) == 0) : true;
+        bool ipMatch = hasIP ? (memcmp(deviceRegistry[i].ipAddress, ipBytes, 4) == 0) : true;
 
-    // 如果没有找到,则添加新设备
-    return addDevice(type, ip, mac); // 添加设备
-}
-
-// 添加设备,自动覆盖isActive=false项或新增空位
-SF_HeartLink_Error HeartLink::addDevice(String type, const IPAddress &ip, const String &mac)
-{ // for循环存入信息
-    for (uint8_t i = 0; i < SF_HEARTLINK_MAX_DEVICE_COUNT; i++)
-    { // 如果设备不活跃
-        if (!deviceRegistry[i].isActive)
+        // 提供的条件都匹配
+        if (macMatch && ipMatch)
         {
             deviceRegistry[i].isActive = true;          // 标记为活跃
-            deviceRegistry[i].deviceType = type;        // 记录设备类型
-            deviceRegistry[i].ipAddress = ip;           // 记录IP地址
-            deviceRegistry[i].macAddress = mac;         // 记录Mac地址
-            deviceRegistry[i].lastHeartbeat = millis(); // 记录时间
-            return SF_HEARTLINK_ERROR_NEW_DEVICE_ADDED; // 新设备已添加
+            deviceRegistry[i].lastHeartbeat = millis(); // 更新心跳时间
+            return SF_HEARTLINK_ERROR_NONE;
         }
     }
+
+    // 未找到匹配设备
+    return SF_HEARTLINK_ERROR_DEVICE_NOT_FOUND;
+}
+
+SF_HeartLink_Error HeartLink::addDevice(const char *mac, const char *ip, SF_HeartLink_DeviceType_t *deviceType)
+{
+    // 将字符串MAC转为6字节数组
+    uint8_t macBytes[6];
+    sscanf(mac, "%hhx:%hhx:%hhx:%hhx:%hhx:%hhx",
+           &macBytes[0], &macBytes[1], &macBytes[2],
+           &macBytes[3], &macBytes[4], &macBytes[5]);
+
+    // 遍历设备注册表，检查是否已存在
+    for (uint8_t i = 0; i < SF_HEARTLINK_MAX_DEVICE_COUNT; i++)
+    {
+        if (memcmp(deviceRegistry[i].macAddress, macBytes, 6) == 0)
+        {
+            // 设备已存在，不做任何操作
+            return SF_HEARTLINK_ERROR_NONE;
+        }
+    }
+
+    // 未找到，寻找空闲位置（MAC全为0的位置）
+    for (uint8_t i = 0; i < SF_HEARTLINK_MAX_DEVICE_COUNT; i++)
+    {
+        uint8_t zeroMac[6] = {0};
+        if (memcmp(deviceRegistry[i].macAddress, zeroMac, 6) == 0)
+        {
+            // 存储MAC地址
+            memcpy(deviceRegistry[i].macAddress, macBytes, 6);
+
+            // 存储IP地址（如果提供）
+            if (ip != NULL)
+            {
+                sscanf(ip, "%hhu.%hhu.%hhu.%hhu",
+                       &deviceRegistry[i].ipAddress[0],
+                       &deviceRegistry[i].ipAddress[1],
+                       &deviceRegistry[i].ipAddress[2],
+                       &deviceRegistry[i].ipAddress[3]);
+            }
+
+            // 存储设备类型（如果提供）
+            if (deviceType != NULL)
+            {
+                deviceRegistry[i].deviceType = *deviceType;
+            }
+            else
+            {
+                deviceRegistry[i].deviceType = DEVICE_TYPE_UNKNOWN;
+            }
+
+            return SF_HEARTLINK_ERROR_NEW_DEVICE_ADDED;
+        }
+    }
+
     return SF_HEARTLINK_ERROR_DEVICE_LIST_FULL; // 设备列表已满
+}
+
+SF_HeartLink_Error HeartLink::removeDevice(const char *mac)
+{
+    uint8_t macBytes[6];
+    sscanf(mac, "%hhx:%hhx:%hhx:%hhx:%hhx:%hhx",
+           &macBytes[0], &macBytes[1], &macBytes[2],
+           &macBytes[3], &macBytes[4], &macBytes[5]);
+
+    for (uint8_t i = 0; i < SF_HEARTLINK_MAX_DEVICE_COUNT; i++)
+    {
+        if (memcmp(deviceRegistry[i].macAddress, macBytes, 6) == 0)
+        {
+            memset(&deviceRegistry[i], 0, sizeof(HeartLinkDevice));
+            return SF_HEARTLINK_ERROR_NONE;
+        }
+    }
+
+    return SF_HEARTLINK_ERROR_DEVICE_NOT_FOUND;
+}
+
+SF_HeartLink_Error HeartLink::stringToDeviceType(SF_HeartLink_DeviceType_t *deviceType, const char *typeStr)
+{
+    if (strcmp(typeStr, DEVICE_ALL_DEVICES) == 0)
+    {
+        *deviceType = DEVICE_TYPE_ALL_DEVICES;
+        return SF_HEARTLINK_ERROR_NONE;
+    }
+    if (strcmp(typeStr, DEVICE_UNKNOWN) == 0)
+    {
+        *deviceType = DEVICE_TYPE_UNKNOWN;
+        return SF_HEARTLINK_ERROR_NONE;
+    }
+    if (strcmp(typeStr, DEVICE_HOST_BOX) == 0)
+    {
+        *deviceType = DEVICE_TYPE_HOST_BOX;
+        return SF_HEARTLINK_ERROR_NONE;
+    }
+    if (strcmp(typeStr, DEVICE_SERIAL_PORT_DEVICE) == 0)
+    {
+        *deviceType = DEVICE_TYPE_SERIAL_PORT;
+        return SF_HEARTLINK_ERROR_NONE;
+    }
+    if (strcmp(typeStr, DEVICE_LIGHT_BOX) == 0)
+    {
+        *deviceType = DEVICE_TYPE_LIGHT_BOX;
+        return SF_HEARTLINK_ERROR_NONE;
+    }
+    if (strcmp(typeStr, DEVICE_QUAD_POWER_BOX) == 0)
+    {
+        *deviceType = DEVICE_TYPE_QUAD_POWER_BOX;
+        return SF_HEARTLINK_ERROR_NONE;
+    }
+    if (strcmp(typeStr, DEVICE_OUTDOOR_SENSOR_BOX) == 0)
+    {
+        *deviceType = DEVICE_TYPE_OUTDOOR_SENSOR;
+        return SF_HEARTLINK_ERROR_NONE;
+    }
+    if (strcmp(typeStr, DEVICE_QUAD_POWER_BOX_HOST) == 0)
+    {
+        *deviceType = DEVICE_TYPE_QUAD_POWER_BOX_HOST;
+        return SF_HEARTLINK_ERROR_NONE;
+    }
+
+    return SF_HEARTLINK_ERROR_INVALID_DEVICE_TYPE;
 }
 
 // 初始化心跳链接管理系统，绑定传输回调函数
@@ -71,11 +187,13 @@ SF_HeartLink_Error HeartLink::run()
     {
         heartbeatSendTimer = millis();
 
-        // 使用sendData函数发送心跳包，而不是直接调用回调函数
+        // 使用广播模式发送心跳包
         result = sendToDeviceType(
-            "ALL_DEVICES", // 设备类型为所有设备
-            "",            // 心跳数据为空
-            -1             // 设备编号为-1表示系统默认
+            DEVICE_TYPE_ALL_DEVICES, // 广播模式
+            NULL,                    // 心跳数据为空
+            NULL,                    // MAC（广播模式忽略）
+            NULL,                    // IP（广播模式忽略）
+            0                        // 用户参数
         );
     }
 
@@ -104,144 +222,195 @@ SF_HeartLink_Error HeartLink::run()
     return result; // 返回运行结果
 }
 
-// 发送函数 - 使用字符串直接匹配设备类型
-SF_HeartLink_Error HeartLink::sendToDeviceType(String deviceTypeStr,
-                                               String data,
-                                               int16_t userParam)
+SF_HeartLink_Error HeartLink::sendToDeviceType(SF_HeartLink_DeviceType_t deviceType, const char *data, const char *mac, const char *ip, int16_t userParam)
 {
-    // 检查传输回调函数是否已设置
     if (onTransmitCB == nullptr)
     {
         return SF_HEARTLINK_ERROR_TRANSMIT_CB_NOT_SET;
     }
 
-    // 模式1: 向所有设备广播发送
-    if (deviceTypeStr == "ALL" || deviceTypeStr == "ALL_DEVICES")
+    // 模式1: 广播
+    if (deviceType == DEVICE_TYPE_ALL_DEVICES)
     {
-        // 使用广播地址发送，只调用一次回调函数
-        return onTransmitCB(
-            data,
-            userParam,     // 直接使用用户传入的userParam
-            "ALL_DEVICES", // 广播类型标识
-            BROADCAST_IP,
-            BROADCAST_MAC);
+        return onTransmitCB(DEVICE_TYPE_ALL_DEVICES, NULL, BROADCAST_MAC.c_str(), BROADCAST_IP, 0);
     }
 
     bool foundAnyDevice = false;
     bool foundActiveDevice = false;
     SF_HeartLink_Error result = SF_HEARTLINK_ERROR_SEND_FAIL;
 
-    // 遍历设备注册表，查找匹配的设备类型字符串
+    // 转换传入的MAC/IP
+    uint8_t macBytes[6];
+    bool hasMAC = (mac != NULL);
+    if (hasMAC)
+    {
+        sscanf(mac, "%hhx:%hhx:%hhx:%hhx:%hhx:%hhx",
+               &macBytes[0], &macBytes[1], &macBytes[2],
+               &macBytes[3], &macBytes[4], &macBytes[5]);
+    }
+
+    uint8_t ipBytes[4];
+    bool hasIP = (ip != NULL);
+    if (hasIP)
+    {
+        sscanf(ip, "%hhu.%hhu.%hhu.%hhu",
+               &ipBytes[0], &ipBytes[1], &ipBytes[2], &ipBytes[3]);
+    }
+
+    // 遍历设备注册表
     for (uint8_t i = 0; i < SF_HEARTLINK_MAX_DEVICE_COUNT; i++)
     {
-        // 检查设备类型是否匹配（精确匹配）
-        if (deviceRegistry[i].deviceType == deviceTypeStr)
+        // 判断是否处理该设备
+        bool processDevice = false;
+
+        if (deviceType == DEVICE_TYPE_UNKNOWN)
+        {
+            // 模式3: 模糊匹配
+            if (!deviceRegistry[i].isActive)
+                continue;
+
+            bool macMatch = hasMAC ? (memcmp(deviceRegistry[i].macAddress, macBytes, 6) == 0) : false;
+            bool ipMatch = hasIP ? (memcmp(deviceRegistry[i].ipAddress, ipBytes, 4) == 0) : false;
+
+            if ((hasMAC && macMatch) || (hasIP && ipMatch))
+            {
+                processDevice = true;
+            }
+        }
+        else
+        {
+            // 模式2: 指定类型
+            if (deviceRegistry[i].deviceType == deviceType && deviceRegistry[i].isActive)
+            {
+                processDevice = true;
+            }
+        }
+
+        if (processDevice)
         {
             foundAnyDevice = true;
+            foundActiveDevice = true;
 
-            // 检查设备是否活跃
-            if (deviceRegistry[i].isActive)
-            {
-                foundActiveDevice = true;
+            // 转换MAC为字符串
+            char macStr[18];
+            sprintf(macStr, "%02X:%02X:%02X:%02X:%02X:%02X",
+                    deviceRegistry[i].macAddress[0], deviceRegistry[i].macAddress[1],
+                    deviceRegistry[i].macAddress[2], deviceRegistry[i].macAddress[3],
+                    deviceRegistry[i].macAddress[4], deviceRegistry[i].macAddress[5]);
 
-                // 调用传输回调函数，直接使用用户传入的userParam
-                SF_HeartLink_Error sendResult = onTransmitCB(
-                    data,
-                    userParam, // 直接使用用户参数
-                    deviceTypeStr,
-                    deviceRegistry[i].ipAddress,
-                    deviceRegistry[i].macAddress);
+            // 转换IP为IPAddress
+            IPAddress ipAddr(deviceRegistry[i].ipAddress[0], deviceRegistry[i].ipAddress[1],
+                             deviceRegistry[i].ipAddress[2], deviceRegistry[i].ipAddress[3]);
 
-                // 如果至少有一次发送成功，就记录成功状态
-                if (sendResult == SF_HEARTLINK_ERROR_SEND_SUCCESS &&
-                    result != SF_HEARTLINK_ERROR_SEND_SUCCESS)
-                {
-                    result = SF_HEARTLINK_ERROR_SEND_SUCCESS;
-                }
-            }
+            // 调用传输回调函数
+            SF_HeartLink_Error sendResult = onTransmitCB(
+                deviceRegistry[i].deviceType, data, macStr, ipAddr, userParam);
+
+            if (sendResult == SF_HEARTLINK_ERROR_SEND_SUCCESS && result != SF_HEARTLINK_ERROR_SEND_SUCCESS)
+                result = SF_HEARTLINK_ERROR_SEND_SUCCESS;
         }
     }
 
-    // 返回结果处理
     if (!foundAnyDevice)
-    {
         return SF_HEARTLINK_ERROR_DEVICE_NOT_FOUND;
-    }
-
     if (!foundActiveDevice)
-    {
         return SF_HEARTLINK_ERROR_DEVICE_INACTIVE;
-    }
-
-    // 返回发送结果（如果至少有一个设备发送成功，就返回成功）
     return result;
 }
 
-// 检查指定设备类型是否有活跃设备
-SF_HeartLink_Error HeartLink::isDeviceTypeActive(const String &deviceType)
+SF_HeartLink_Error HeartLink::isMACActive(const char *mac)
 {
-    bool foundAnyDevice = false;
+    // 将字符串转为6字节MAC数组
+    uint8_t macBytes[6];
+    sscanf(mac, "%hhx:%hhx:%hhx:%hhx:%hhx:%hhx",
+           &macBytes[0], &macBytes[1], &macBytes[2],
+           &macBytes[3], &macBytes[4], &macBytes[5]);
 
+    // 遍历设备注册表
     for (uint8_t i = 0; i < SF_HEARTLINK_MAX_DEVICE_COUNT; i++)
     {
-        if (deviceRegistry[i].deviceType == deviceType)
+        // 逐字节比较MAC地址
+        if (memcmp(deviceRegistry[i].macAddress, macBytes, 6) == 0)
         {
-            foundAnyDevice = true;
             if (deviceRegistry[i].isActive)
-            {
                 return SF_HEARTLINK_ERROR_DEVICE_ACTIVE;
-            }
+            else
+                return SF_HEARTLINK_ERROR_DEVICE_INACTIVE;
         }
     }
 
-    if (foundAnyDevice)
-    {
-        return SF_HEARTLINK_ERROR_DEVICE_INACTIVE;
-    }
-
+    // 未找到匹配设备
     return SF_HEARTLINK_ERROR_DEVICE_NOT_FOUND;
 }
 
-// 检查指定IP地址的设备是否活跃
-SF_HeartLink_Error HeartLink::isIPActive(const IPAddress &ip)
+SF_HeartLink_Error HeartLink::getDeviceType(SF_HeartLink_DeviceType_t *deviceType, const char *mac)
 {
+    // 将字符串MAC转为6字节数组
+    uint8_t macBytes[6];
+    sscanf(mac, "%hhx:%hhx:%hhx:%hhx:%hhx:%hhx",
+           &macBytes[0], &macBytes[1], &macBytes[2],
+           &macBytes[3], &macBytes[4], &macBytes[5]);
+
+    // 遍历设备注册表
     for (uint8_t i = 0; i < SF_HEARTLINK_MAX_DEVICE_COUNT; i++)
     {
-        if (deviceRegistry[i].deviceType.length() > 0 &&
-            deviceRegistry[i].ipAddress == ip)
+        // 找到匹配MAC，返回设备类型
+        if (memcmp(deviceRegistry[i].macAddress, macBytes, 6) == 0)
         {
-            if (deviceRegistry[i].isActive)
-            {
-                return SF_HEARTLINK_ERROR_DEVICE_ACTIVE;
-            }
-            else
-            {
-                return SF_HEARTLINK_ERROR_DEVICE_INACTIVE;
-            }
+            *deviceType = deviceRegistry[i].deviceType;
+            return SF_HEARTLINK_ERROR_NONE;
         }
     }
 
+    // 未找到匹配设备
     return SF_HEARTLINK_ERROR_DEVICE_NOT_FOUND;
 }
 
-// 检查指定MAC地址的设备是否活跃
-SF_HeartLink_Error HeartLink::isMACActive(const String &mac)
+SF_HeartLink_Error HeartLink::updateDeviceType(const char *mac, SF_HeartLink_DeviceType_t deviceType)
 {
+    uint8_t macBytes[6];
+    sscanf(mac, "%hhx:%hhx:%hhx:%hhx:%hhx:%hhx",
+           &macBytes[0], &macBytes[1], &macBytes[2],
+           &macBytes[3], &macBytes[4], &macBytes[5]);
+
+    // 遍历设备注册表
     for (uint8_t i = 0; i < SF_HEARTLINK_MAX_DEVICE_COUNT; i++)
     {
-        if (deviceRegistry[i].deviceType.length() > 0 &&
-            deviceRegistry[i].macAddress == mac)
+        // 找到匹配MAC，更新设备类型
+        if (memcmp(deviceRegistry[i].macAddress, macBytes, 6) == 0)
         {
-            if (deviceRegistry[i].isActive)
-            {
-                return SF_HEARTLINK_ERROR_DEVICE_ACTIVE;
-            }
-            else
-            {
-                return SF_HEARTLINK_ERROR_DEVICE_INACTIVE;
-            }
+            deviceRegistry[i].deviceType = deviceType;
+            return SF_HEARTLINK_ERROR_DEVICE_TYPE_UPDATED;
         }
     }
 
+    // 未找到匹配设备
+    return SF_HEARTLINK_ERROR_DEVICE_NOT_FOUND;
+}
+
+SF_HeartLink_Error HeartLink::updateDeviceIP(const char *ip, const char *mac)
+{
+    // 将字符串MAC转为6字节数组
+    uint8_t macBytes[6];
+    sscanf(mac, "%hhx:%hhx:%hhx:%hhx:%hhx:%hhx",
+           &macBytes[0], &macBytes[1], &macBytes[2],
+           &macBytes[3], &macBytes[4], &macBytes[5]);
+
+    // 遍历设备注册表
+    for (uint8_t i = 0; i < SF_HEARTLINK_MAX_DEVICE_COUNT; i++)
+    {
+        // 找到匹配MAC，更新IP地址
+        if (memcmp(deviceRegistry[i].macAddress, macBytes, 6) == 0)
+        {
+            sscanf(ip, "%hhu.%hhu.%hhu.%hhu",
+                   &deviceRegistry[i].ipAddress[0],
+                   &deviceRegistry[i].ipAddress[1],
+                   &deviceRegistry[i].ipAddress[2],
+                   &deviceRegistry[i].ipAddress[3]);
+            return SF_HEARTLINK_ERROR_DEVICE_IP_UPDATED;
+        }
+    }
+
+    // 未找到匹配设备
     return SF_HEARTLINK_ERROR_DEVICE_NOT_FOUND;
 }
