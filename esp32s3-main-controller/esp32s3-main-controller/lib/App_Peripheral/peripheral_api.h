@@ -1,0 +1,3 @@
+#ifndef PERIPHERAL_API_H
+#define PERIPHERAL_API_H
+#endif // PERIPHERAL_API_H
