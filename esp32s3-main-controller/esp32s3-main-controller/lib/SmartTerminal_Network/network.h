@@ -276,4 +276,22 @@ extern void wifi_ap_start(const char *ssid, const char *password);
  * @param config 指向WifiConfig_Sta_t结构体的指针
  */
 extern void network_wifi_ap_update_client_count(WifiConfig_Sta_t *config);
+
+/**
+ * @brief ESP-NOW数据发送回调函数
+ * @param mac_addr 目标设备的MAC地址（6字节数组）
+ * @param status 发送状态（ESP_NOW_SEND_SUCCESS / ESP_NOW_SEND_FAIL）
+ */
+extern void OnDataSent(const uint8_t *mac_addr, esp_now_send_status_t status);
+
+/**
+ * @brief ESP-NOW数据接收回调函数
+ * @param src_mac 源设备MAC地址（6字节数组）
+ * @param data 接收到的数据指针
+ * @param data_len 接收到的数据长度（字节）
+ */
+extern void OnDataRecv(const uint8_t *src_mac, const uint8_t *data, int data_len);
+
+extern uint8_t broadcastAddr[]; // 广播地址
+
 #endif // NETWORK_H

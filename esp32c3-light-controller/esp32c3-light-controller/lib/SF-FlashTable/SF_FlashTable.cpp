@@ -145,12 +145,13 @@ void SFFlashTable::begin()
 void SFFlashTable::creat_file()
 {
     String data = fine_head_TipText; // 头部信息已经自带换行
-    for (int i = 0; i < flash_table_tabuffer_long; i++)
+    for (int i = 0; i < SF_FLASH_TABLE_BUFFER_LENGTH; i++)
     {
         data += (String)(i + 1) + ",";
     }
     // 向文件系统写入初始信息
     writeFileString(csv_filename_data.c_str(), data.c_str());
+
     Serial.println("SFFlashTable -> data file creat success");
 }
 
@@ -200,7 +201,7 @@ void SFFlashTable::getdata()
 // 读取并且返回字符串数据
 String SFFlashTable::readString(uint16_t number)
 {
-    if (number > flash_table_tabuffer_long)
+    if (number > SF_FLASH_TABLE_BUFFER_LENGTH)
     {
         Serial.print(number);
         Serial.println("SFFlashTable -> Index out of bounds!");
@@ -217,7 +218,7 @@ String SFFlashTable::readString(uint16_t number)
 // 读取并返回 int 类型的重载函数
 int SFFlashTable::readInt(uint16_t number)
 {
-    if (number > flash_table_tabuffer_long)
+    if (number > SF_FLASH_TABLE_BUFFER_LENGTH)
     {
         Serial.print(number);
         Serial.println("SFFlashTable -> Index out of bounds!");
@@ -242,7 +243,7 @@ int SFFlashTable::readInt(uint16_t number)
 // 处理 String 类型
 uint8_t SFFlashTable::write(uint16_t number, String data)
 {
-    if (number <= flash_table_tabuffer_long)
+    if (number <= SF_FLASH_TABLE_BUFFER_LENGTH)
     {
         data.replace(",", "\\,"); // 将 , 号转义
         data.replace("\n", "");   // 将换行符替换为空字符串
@@ -263,7 +264,7 @@ uint8_t SFFlashTable::write(uint16_t number, String data)
 // 处理 char[] 类型
 uint8_t SFFlashTable::write(uint16_t number, const char *data)
 {
-    if (number < flash_table_tabuffer_long + 1)
+    if (number < SF_FLASH_TABLE_BUFFER_LENGTH + 1)
     {
         BufferData[number] = String(data);      // 将 char* 转换为 String
         BufferData[number].replace("\n", "");   // 将换行符替换为空字符串
@@ -282,7 +283,7 @@ uint8_t SFFlashTable::write(uint16_t number, const char *data)
 // 处理 int 类型
 uint8_t SFFlashTable::write(uint16_t number, int data)
 {
-    if (number < flash_table_tabuffer_long + 1)
+    if (number < SF_FLASH_TABLE_BUFFER_LENGTH + 1)
     {
         BufferData[number] = String(data); // 将 int 转换为 String
     }
@@ -316,7 +317,7 @@ void SFFlashTable::save()
     int count = 0;    // 计数器，用于跟踪已经添加的元素数量
 
     // 遍历数组 BufferData 中的元素
-    for (int i = 0; i <= flash_table_tabuffer_long; i++)
+    for (int i = 0; i <= SF_FLASH_TABLE_BUFFER_LENGTH; i++)
     {
         // 将当前元素添加到 data
         data += BufferData[i];

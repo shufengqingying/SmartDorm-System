@@ -1,0 +1,9 @@
+# Name,   Type, SubType,  Offset,   Size,     Flags
+nvs,      data, nvs,        0x9000,   0x5000,
+otadata,  data, ota,        0xe000,   0x2000,
+app0,     app,  ota_0,     0x10000, 0x180000,
+app1,     app,  ota_1,    0x190000, 0x180000,
+ffat,     data, fat,      0x310000,  0xF0000,
+# 总Flash大小: 4MB (0x400000)
+# app分区大小1.5MB
+# ffat大小0.9375MB

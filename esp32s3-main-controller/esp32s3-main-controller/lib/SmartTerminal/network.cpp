@@ -47,6 +47,8 @@
 #include "network.h"        // 网络服务头文件
 #include "network_api.h"    // 网络模块对外接口
 
+#include "screens.h"
+
 //==========|WiFi相关|==========
 
 WiFiMulti wifiMulti; // WiFiMulti对象，用于管理多个WiFi连接
@@ -516,7 +518,7 @@ void udpDataCallback(String data, String remoteIp, String localIp)
   }
 
   // 调用JSON解析函数
-  // parseSensorDataAndSendToQueue(data);
+  parseSensorDataAndSendToQueue(data);
 }
 
 //==========|ESPNWO通讯设置|==========
@@ -548,20 +550,68 @@ void OnDataSent(const uint8_t *mac_addr, esp_now_send_status_t status)
  */
 void OnDataRecv(const uint8_t *src_mac, const uint8_t *data, int data_len)
 {
-  // Serial.print("ESP-NOW收到数据，来自MAC: ");
-  // for (int i = 0; i < 6; i++)
-  // {
-  //   LOG_INFO("%02X", src_mac[i]);
-  //   if (i < 5)
-  //     Serial.print(":");
-  // }
-  // Serial.print("，数据长度: ");
-  // Serial.print(data_len);
-  // Serial.print("，内容: ");
-  // Serial.write(data, data_len);
-  // Serial.println();
+  Serial.print("ESP-NOW收到数据，来自MAC: ");
+  for (int i = 0; i < 6; i++)
+  {
+    Serial.printf("%02X", src_mac[i]);
+    if (i < 5)
+      Serial.print(":");
+  }
+  Serial.print("，数据长度: ");
+  Serial.print(data_len);
+  Serial.print("，内容: ");
+  Serial.write(data, data_len);
+  Serial.println();
 
-  // 调用业务函数
+  // 传感器数据解析 (7字节原始数据)
+  /* 传感器数据格式 (7字节):
+   *   字节0: 温度高八位
+   *   字节1: 温度低八位  (实际值÷10=°C)
+   *   字节2: 湿度高八位
+   *   字节3: 湿度低八位  (实际值÷10=%)
+   *   字节4: 光照高八位
+   *   字节5: 光照中八位
+   *   字节6: 光照低八位  (实际值÷10=lux)
+   */
+  if (data_len == 7)
+  {
+    Serial.println("[传感器] 检测到7字节传感器数据包");
+
+    uint16_t temp_raw = ((uint16_t)data[0] << 8) | data[1];
+    uint16_t humi_raw = ((uint16_t)data[2] << 8) | data[3];
+    uint32_t lux_raw = ((uint32_t)data[4] << 16) | ((uint32_t)data[5] << 8) | data[6];
+
+    float temperature = temp_raw / 10.0f;
+    float humidity = humi_raw / 10.0f;
+    float light_level = lux_raw / 10.0f;
+
+    Serial.printf("[传感器] 温度: %.1f°C, 湿度: %.1f%%, 光照: %.1f lux\n",
+                  temperature, humidity, light_level);
+
+    char buf[32];
+
+    snprintf(buf, sizeof(buf), "%.1f°C", temperature);
+    lv_label_set_text(objects.ui_lable_dorm_overview_3, buf);
+
+    snprintf(buf, sizeof(buf), "%.1f%%", humidity);
+    lv_label_set_text(objects.ui_lable_dorm_overview_4, buf);
+
+    snprintf(buf, sizeof(buf), "%.1f lux", light_level);
+    lv_label_set_text(objects.ui_lable_dorm_overview_14, buf);
+
+    Serial.println("[传感器] 界面更新完成");
+
+    // 同时更新最新通讯设备标签
+    char mac_str[32];
+    snprintf(mac_str, sizeof(mac_str), "最新通讯设备: %02X:%02X:%02X:%02X:%02X:%02X",
+             src_mac[0], src_mac[1], src_mac[2],
+             src_mac[3], src_mac[4], src_mac[5]);
+    lv_label_set_text(objects.ui_monitor_label_5, mac_str);
+
+    return; // 传感器数据处理完毕，不执行后续队列发送
+  }
+
+  // 非传感器数据，调用原有业务函数
   handleEspNowReceivedData(src_mac, data, data_len);
 }
 
@@ -1019,7 +1069,11 @@ void network_init()
   // WiFi.mode(WIFI_MODE_APSTA);  // 蓝牙可连接，但是屏幕卡死了，无法操控
 
   // ==--==|ESP-NOW|==--==
-  network_espnow_init(); // 必须在设置WiFi工作模式后初始化 STA、AP+STA可双向发送 AP模式只能接收
+
+  if (!ble_hid_enabled && (sf_wifi_config.ap_enable || sf_wifi_config.sta_enable))
+  {
+    network_espnow_init(); // 必须在设置WiFi工作模式后初始化 STA、AP+STA可双向发送 AP模式只能接收
+  }
 
   // ==--==|WiFi连接|==--==
   if (!ble_hid_enabled)

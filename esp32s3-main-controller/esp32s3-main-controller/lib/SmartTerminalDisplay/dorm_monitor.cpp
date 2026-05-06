@@ -615,7 +615,7 @@ void dorm_monitor_loop()
     {
         last_sensor_request_time = millis();
 
-        // requestAllSensorData();
+        requestAllSensorData();
     }
 
     // 更新UI显示的按键参数 300ms

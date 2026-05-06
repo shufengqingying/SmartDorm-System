@@ -414,13 +414,13 @@ void com_tools_espnow_init()
 
 void com_tools_espnow_loop()
 {
-
     // 处理接收队列中的 ESP-NOW 消息
     EspNowMsg_t msg;
     if (xQueueReceive(espNowRxQueue, &msg, 0) == pdTRUE)
     {
         const char *raw_data = msg.data;
         uint16_t raw_len = strlen(raw_data);
+
 
         // ==============================
         // 1. 无论是否启用监控，都更新“最新通讯设备”标签

@@ -1,7 +1,6 @@
 #ifndef SF_HEARTLINK
 #define SF_HEARTLINK
 #include <Arduino.h>
-#include "WiFi.h" //esp32
 
 #define HeartSentTime 5000  // 自动发送心跳包的时间
 #define ActiveTimeSet 10000 // 定义设备活跃心跳时间

@@ -5093,7 +5093,6 @@ void create_screen_dorm_monitor() {
             objects.ui_lable_dorm_overview_15 = obj;
             lv_obj_set_pos(obj, 12, 94);
             lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
-            lv_obj_add_flag(obj, LV_OBJ_FLAG_HIDDEN);
             lv_obj_set_style_text_font(obj, &ui_font_si_yuan_16, LV_PART_MAIN | LV_STATE_DEFAULT);
             lv_obj_set_style_text_color(obj, lv_color_hex(0xff35d69c), LV_PART_MAIN | LV_STATE_DEFAULT);
             lv_label_set_text(obj, "次数:");
@@ -5246,7 +5245,6 @@ void create_screen_dorm_monitor() {
             objects.ui_lable_dorm_overview_16 = obj;
             lv_obj_set_pos(obj, 71, 58);
             lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
-            lv_obj_add_flag(obj, LV_OBJ_FLAG_HIDDEN);
             lv_obj_set_style_text_font(obj, &ui_font_si_yuan_16, LV_PART_MAIN | LV_STATE_DEFAULT);
             lv_obj_set_style_text_color(obj, lv_color_hex(0xffee86b5), LV_PART_MAIN | LV_STATE_DEFAULT);
             lv_label_set_text(obj, "时间:");
@@ -5257,7 +5255,6 @@ void create_screen_dorm_monitor() {
             objects.ui_lable_dorm_overview_17 = obj;
             lv_obj_set_pos(obj, 55, 81);
             lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
-            lv_obj_add_flag(obj, LV_OBJ_FLAG_HIDDEN);
             lv_obj_set_style_text_font(obj, &ui_font_si_yuan_16, LV_PART_MAIN | LV_STATE_DEFAULT);
             lv_obj_set_style_text_color(obj, lv_color_hex(0xfffce686), LV_PART_MAIN | LV_STATE_DEFAULT);
             lv_label_set_text(obj, "状态:空闲");
@@ -5382,6 +5379,7 @@ void create_screen_dorm_monitor_devices() {
             lv_obj_set_pos(obj, 106, 0);
             lv_obj_set_size(obj, 214, 240);
             lv_obj_add_event_cb(obj, event_handler_cb_dorm_monitor_devices_ui_panel_dorm_overview_1, LV_EVENT_ALL, flowState);
+            lv_obj_add_flag(obj, LV_OBJ_FLAG_HIDDEN);
             lv_obj_set_style_radius(obj, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
             lv_obj_set_style_border_opa(obj, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
             {
