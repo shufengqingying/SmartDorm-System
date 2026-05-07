@@ -1,6 +1,6 @@
 {
   "navigation": {
-    "selectedUserPageObject": "[SmartDorm_MasterUI.eez-project]:/userPages/25",
+    "selectedUserPageObject": "[SmartDorm_MasterUI.eez-project]:/userPages/5",
     "selectedFontObject": "[SmartDorm_MasterUI.eez-project]:/fonts/0",
     "selectedBitmapObject": "[SmartDorm_MasterUI.eez-project]:/bitmaps/42",
     "subnavigationSelectedItems": {
@@ -25,7 +25,6 @@
           },
           {
             "type": "border",
-            "selected": 0,
             "size": 240,
             "location": "right",
             "children": [
@@ -219,15 +218,16 @@
                 {
                   "type": "tab",
                   "id": "#744165b3-2d30-4487-8231-2a4cf467e04a",
-                  "name": "dorm_monitor",
+                  "name": "communication_tools_espnow_setting",
                   "component": "editor",
                   "config": {
-                    "objectPath": "[SmartDorm_MasterUI.eez-project]:/userPages/25",
+                    "objectPath": "[SmartDorm_MasterUI.eez-project]:/userPages/5",
                     "permanent": false
                   },
                   "icon": "svg:page"
                 }
-              ]
+              ],
+              "active": true
             },
             {
               "type": "row",
@@ -247,8 +247,7 @@
                       "enableClose": false,
                       "icon": "svg:properties"
                     }
-                  ],
-                  "active": true
+                  ]
                 },
                 {
                   "type": "tabset",
@@ -1181,9 +1180,7 @@
     "[SmartDorm_MasterUI.eez-project]:/userPages/5[flow-state]": {
       "selection": {
         "0": {
-          "1": {
-            "$selected": true
-          }
+          "1": {}
         },
         "1": {}
       },
@@ -1192,7 +1189,7 @@
           "x": -141.48334350585932,
           "y": -130.20595365251813
         },
-        "scale": 1.75
+        "scale": 2
       },
       "timeline": {
         "isEditorActive": false,
@@ -1218,7 +1215,7 @@
           "x": -378.2387276035853,
           "y": -96.35845982947018
         },
-        "scale": 1.75
+        "scale": 2
       },
       "timeline": {
         "isEditorActive": false,
@@ -1284,7 +1281,7 @@
           "x": -160,
           "y": -120
         },
-        "scale": 1.75
+        "scale": 2
       },
       "timeline": {
         "isEditorActive": false,
@@ -1306,7 +1303,7 @@
           "x": -160,
           "y": -120
         },
-        "scale": 1.75
+        "scale": 2
       },
       "timeline": {
         "isEditorActive": false,
@@ -1450,12 +1447,13 @@
           },
           "2": {},
           "3": {
-            "5": {}
-          },
-          "5": {
-            "3": {
+            "5": {
               "$selected": true
             }
+          },
+          "5": {
+            "3": {},
+            "4": {}
           }
         }
       },

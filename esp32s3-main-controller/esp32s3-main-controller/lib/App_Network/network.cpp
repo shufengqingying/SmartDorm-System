@@ -5,7 +5,7 @@
 #define ENABLE_LOG_ERROR 1 // 错误日志开关
 #define ENABLE_LOG_WARN 1  // 警告日志开关
 #define ENABLE_LOG_DEBUG 1 // 调试日志开关
-#define ENABLE_LOG_INFO 1  // 信息日志开关
+#define ENABLE_LOG_INFO 0  // 信息日志开关
 
 // 日志标签
 #define LOG_TAG "Network"
@@ -14,39 +14,39 @@
 #define LOG_INFO(fmt, ...) SF_Log_Info(LOG_TAG, fmt, ##__VA_ARGS__)
 #else
 #define LOG_INFO(fmt, ...) \
-    do                     \
-    {                      \
-    } while (0)
+  do                       \
+  {                        \
+  } while (0)
 #endif
 
 #if ENABLE_LOG_WARN
 #define LOG_WARN(fmt, ...) SF_Log_Warn(LOG_TAG, fmt, ##__VA_ARGS__)
 #else
 #define LOG_WARN(fmt, ...) \
-    do                     \
-    {                      \
-    } while (0)
+  do                       \
+  {                        \
+  } while (0)
 #endif
 
 #if ENABLE_LOG_ERROR
 #define LOG_ERROR(fmt, ...) SF_Log_Error(LOG_TAG, fmt, ##__VA_ARGS__)
 #else
 #define LOG_ERROR(fmt, ...) \
-    do                      \
-    {                       \
-    } while (0)
+  do                        \
+  {                         \
+  } while (0)
 #endif
 
 #if ENABLE_LOG_DEBUG
 #define LOG_DEBUG(fmt, ...) SF_Log_Debug(LOG_TAG, fmt, ##__VA_ARGS__)
 #else
 #define LOG_DEBUG(fmt, ...) \
-    do                      \
-    {                       \
-    } while (0)
+  do                        \
+  {                         \
+  } while (0)
 #endif
-#include "network.h"        // 网络服务头文件
-#include "network_api.h"    // 网络模块对外接口
+#include "network.h"     // 网络服务头文件
+#include "network_api.h" // 网络模块对外接口
 
 #include "screens.h"
 
@@ -319,7 +319,7 @@ SF_HeartLink_Error onTransmit(SF_HeartLink_DeviceType_t deviceType, const char *
     //     return SF_HEARTLINK_ERROR_SEND_FAIL; // 返回发送失败
     //   }
 
-    //   sf_udp.sendData(localPort, data.c_str(), TCPIP_ADAPTER_IF_AP);
+    // sf_udp.sendData(localPort, data.c_str(), TCPIP_ADAPTER_IF_AP);
     //   LOG_INFO("[WiFi异步UDP通讯服务]按键按下，广播设备心跳请求到AP局域网:->数据:%s, 设备类型:%s, 目标IP:%s, 目标MAC:%s\r\n", data.c_str(), type.c_str(), ip.toString().c_str(), mac.c_str());
     //   vTaskDelay(1000); // 1秒内只能发送一次广播包，避免网络拥堵
 
@@ -564,55 +564,10 @@ void OnDataRecv(const uint8_t *src_mac, const uint8_t *data, int data_len)
   Serial.write(data, data_len);
   Serial.println();
 
-  // 传感器数据解析 (7字节原始数据)
-  /* 传感器数据格式 (7字节):
-   *   字节0: 温度高八位
-   *   字节1: 温度低八位  (实际值÷10=°C)
-   *   字节2: 湿度高八位
-   *   字节3: 湿度低八位  (实际值÷10=%)
-   *   字节4: 光照高八位
-   *   字节5: 光照中八位
-   *   字节6: 光照低八位  (实际值÷10=lux)
-   */
-  if (data_len == 7)
-  {
-    Serial.println("[传感器] 检测到7字节传感器数据包");
+  // 解析户外传感器的数据，如果长度匹配
+  parse_sensor_data(src_mac, data, data_len);
 
-    uint16_t temp_raw = ((uint16_t)data[0] << 8) | data[1];
-    uint16_t humi_raw = ((uint16_t)data[2] << 8) | data[3];
-    uint32_t lux_raw = ((uint32_t)data[4] << 16) | ((uint32_t)data[5] << 8) | data[6];
-
-    float temperature = temp_raw / 10.0f;
-    float humidity = humi_raw / 10.0f;
-    float light_level = lux_raw / 10.0f;
-
-    Serial.printf("[传感器] 温度: %.1f°C, 湿度: %.1f%%, 光照: %.1f lux\n",
-                  temperature, humidity, light_level);
-
-    char buf[32];
-
-    snprintf(buf, sizeof(buf), "%.1f°C", temperature);
-    lv_label_set_text(objects.ui_lable_dorm_overview_3, buf);
-
-    snprintf(buf, sizeof(buf), "%.1f%%", humidity);
-    lv_label_set_text(objects.ui_lable_dorm_overview_4, buf);
-
-    snprintf(buf, sizeof(buf), "%.1f lux", light_level);
-    lv_label_set_text(objects.ui_lable_dorm_overview_14, buf);
-
-    Serial.println("[传感器] 界面更新完成");
-
-    // 同时更新最新通讯设备标签
-    char mac_str[32];
-    snprintf(mac_str, sizeof(mac_str), "最新通讯设备: %02X:%02X:%02X:%02X:%02X:%02X",
-             src_mac[0], src_mac[1], src_mac[2],
-             src_mac[3], src_mac[4], src_mac[5]);
-    lv_label_set_text(objects.ui_monitor_label_5, mac_str);
-
-    return; // 传感器数据处理完毕，不执行后续队列发送
-  }
-
-  // 非传感器数据，调用原有业务函数
+  // 将数据发送到ESPNOW监视器界面
   handleEspNowReceivedData(src_mac, data, data_len);
 }
 
@@ -1024,8 +979,6 @@ void network_init()
 
   // ==========|初始化准备|=========
 
-
-
   // ==========|初始化开始|=========
 
   // 注:ESPNOW必须在WiFi连接前初始化才能共存，蓝牙应用必须在WiFi设置模式前初始化否则报错
@@ -1082,9 +1035,11 @@ void network_init()
   if (!ble_hid_enabled && (sf_wifi_config.ap_enable || sf_wifi_config.sta_enable))
   {
     sf_udp.begin(localPort, udpDataCallback);
+
+    onenet_init(); // 初始化物联网平台服务
   }
   // ==========|初始化结束通知|=========
-    LOG_INFO("[WiFi网络服务] 初始化完成，已通知系统");
+  LOG_INFO("[WiFi网络服务] 初始化完成，已通知系统");
 }
 
 void network_loop()
@@ -1099,5 +1054,7 @@ void network_loop()
     network_wifi_config_loop();
     heartbeatTick();
     network_ap_scan_clients(); // 会检测是否启用ap模式
+
+    onenet_loop(); // 物联网平台循环
   }
 }

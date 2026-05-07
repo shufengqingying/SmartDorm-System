@@ -1,5 +1,4 @@
-#include "display.h"            // 显示模块聚合头文件
-
+#include "display.h" // 显示模块聚合头文件
 
 // 弹性物理参数
 float stiffness = 200; // 弹性刚度,越大弹性越强

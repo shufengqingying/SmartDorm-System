@@ -2,6 +2,8 @@
 #include "network_api.h" // 网络模块内部 API 头文件
 
 #include "peripheral_api.h" // 需要使用控制指令函数以及定义
+#include "display_api.h"    // 需要使用更新界面标签的函数
+
 
 /**
  * @brief 构建并发送传感器数据回复
@@ -95,4 +97,54 @@ void process_udp_message(const String &data, const String &remoteIp)
 
     // 调用控制消息解析函数
     parse_control_message(jsonData);
+}
+
+#define SENSOR_DATA_LENGTH 7 // 传感器数据长度（7字节：温度2+湿度2+光照3）
+
+bool parse_sensor_data(const uint8_t *src_mac, const uint8_t *data, int data_len)
+{
+    // 长度不匹配，非传感器数据
+    if (data_len != SENSOR_DATA_LENGTH)
+    {
+        return false;
+    }
+
+    /* 传感器数据格式 (7字节):
+     *   字节0: 温度高八位
+     *   字节1: 温度低八位  (实际值÷10=°C)
+     *   字节2: 湿度高八位
+     *   字节3: 湿度低八位  (实际值÷10=%)
+     *   字节4: 光照高八位
+     *   字节5: 光照中八位
+     *   字节6: 光照低八位  (实际值÷10=lux)
+     */
+    uint16_t temp_raw = ((uint16_t)data[0] << 8) | data[1];
+    uint16_t humi_raw = ((uint16_t)data[2] << 8) | data[3];
+    uint32_t lux_raw = ((uint32_t)data[4] << 16) | ((uint32_t)data[5] << 8) | data[6];
+
+    float temperature = temp_raw / 10.0f;
+    float humidity = humi_raw / 10.0f;
+    float light_level = lux_raw / 10.0f;
+
+    // ========== 存入全局传感器数据结构体 ==========
+    deviceState.indoor_temp = temperature;
+    deviceState.indoor_humi = humidity;
+    deviceState.indoor_light = light_level;
+
+    Serial.printf("[传感器] 温度: %.1f°C, 湿度: %.1f%%, 光照: %.1f lux\n",
+                  temperature, humidity, light_level);
+    Serial.printf("[存储] 已更新 deviceState: indoor_temp=%.1f, indoor_humi=%.1f, indoor_light=%.1f\n",
+                  deviceState.indoor_temp, deviceState.indoor_humi, deviceState.indoor_light);
+
+    // 更新界面标签
+    char temp_buf[32], humi_buf[32], lux_buf[32];
+    snprintf(temp_buf, sizeof(temp_buf), "%.1f°C", temperature);
+    snprintf(humi_buf, sizeof(humi_buf), "%.1f%%", humidity);
+    snprintf(lux_buf, sizeof(lux_buf), "%.1f lux", light_level);
+    update_sensor_labels(temp_buf, humi_buf, lux_buf);
+
+    // 更新最新通讯设备标签
+    update_last_device_label(src_mac);
+
+    return true;
 }

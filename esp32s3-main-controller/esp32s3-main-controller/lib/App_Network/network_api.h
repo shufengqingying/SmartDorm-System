@@ -146,4 +146,55 @@ extern uint8_t wifi_config_get_sta_enable(void);
  */
 extern uint8_t wifi_config_get_ap_enable(void);
 
+/**
+ * @brief 控制单路灯光开关模块
+ * @param turn_on true=开灯, false=关灯
+ * @return true 发送成功, false 发送失败
+ */
+extern bool control_light_box(bool turn_on);
+
+/**
+ * @brief 控制四路电源模块（全开/全关）
+ * @param turn_on true=全开, false=全关
+ * @return true 发送成功, false 发送失败
+ */
+extern bool control_quad_power(bool turn_on);
+
+/**
+ * @brief 传感器数据结构体
+ *
+ * 室内传感器：光照度、温度、湿度
+ * 户外传感器：光照度、温度、湿度、电量、供电路径
+ * 主机：电池电量
+ * 单位限制：
+ *  温度: 0-100 °C 最低分辨率0.1°C
+ *  湿度: 0-100 % 最低分辨率0.1%
+ *  光照度: 0-8388607 lux 最低分辨率0.1 lux
+ *  电量: 0-50000 mV 最低分辨率0.1 mV
+ */
+typedef struct
+{
+    // 室内传感器
+    float indoor_light; // 室内光照度 (lux) 0-8388607 步长0.1
+    float indoor_temp;  // 室内温度 (°C) 0-100
+    float indoor_humi;  // 室内湿度 (%)
+
+    // 户外传感器
+    float outdoor_light;        // 室外光照度 (lux)
+    float outdoor_temp;         // 室外温度 (°C)
+    float outdoor_humi;         // 室外湿度 (%)
+    float outdoor_battery;      // 户外传感器模块电量 (mV, 0-50000)
+    uint8_t outdoor_power_path; // 户外传感器供电路径 (0=电池,1=太阳能,2=USB)
+
+    // 主机
+    float host_battery; // 主机电池电量 (mV, 0-50000)
+
+    // 控制状态
+    bool light; // 宿舍灯状态
+
+} SensorData_t;
+
+// 全局传感器数据实例
+extern SensorData_t deviceState;
+
 #endif // NETWORK_API_H

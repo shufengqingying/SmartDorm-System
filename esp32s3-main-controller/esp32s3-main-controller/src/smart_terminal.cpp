@@ -11,8 +11,8 @@
 #include "app_rtos_resources.h" // 系统 RTOS 全局资源
 
 #include "peripheral_scheduler.h" // 外设模块调度接口
-#include "storage_scheduler.h" // 存储模块调度接口
-#include "display_scheduler.h" // 显示模块调度接口
+#include "storage_scheduler.h"    // 存储模块调度接口
+#include "display_scheduler.h"    // 显示模块调度接口
 #include "network_scheduler.h"    // 网络模块调度接口
 
 #define ENABLE_LOG_ERROR 1 // 错误日志开关
@@ -102,7 +102,7 @@ QueueHandle_t espNowTxQueue = NULL;
 
 // 网络任务
 #define TASK_NAME_NETWORK "Network_Task"
-#define NETWORK_STACK_SIZE TASK_STACK_SIZE_MEDIUM
+#define NETWORK_STACK_SIZE TASK_STACK_SIZE_LARGE
 #define NETWORK_TASK_PRIORITY TASK_PRIORITY_HIGH
 #define NETWORK_TASK_CORE TASK_CORE_1 // 网络任务运行在核心1
 TaskHandle_t task_network = NULL;
@@ -169,7 +169,6 @@ void peripheral_handler(void *parameter)
 
 void network_handler(void *param)
 {
-
     // 永久等待存储服务初始化完成标志位，不清除
     xEventGroupWaitBits(
         system_events,           // 事件组句柄

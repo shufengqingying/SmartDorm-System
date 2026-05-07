@@ -1,6 +1,6 @@
 #include "SF_Log.h"
 
-#define LOG_BUFFER_SIZE 256
+#define LOG_BUFFER_SIZE 2048
 
 static void sf_log_output(const char *level, const char *tag, const char *format, va_list args)
 {

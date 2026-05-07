@@ -15,6 +15,8 @@
 #include "display_scheduler.h"    // 显示模块调度接口
 #include "network_scheduler.h"    // 网络模块调度接口
 
+#include "SF_Log.h" // 全局日志
+
 #define ENABLE_LOG_ERROR 1 // 错误日志开关
 #define ENABLE_LOG_WARN 1  // 警告日志开关
 #define ENABLE_LOG_DEBUG 1 // 调试日志开关

@@ -45,11 +45,8 @@
     } while (0)
 #endif
 
-static const char *TAG = "ESPNOW_RX"; // 你可以改成 "ESPNOW" 或 "NETWORK"
 void handleEspNowReceivedData(const uint8_t *src_mac, const uint8_t *data, int data_len)
 {
-    // ESPNOW_LOGD(TAG, "Received %d bytes", data_len);
-
     // 基本检查
     if (espNowRxQueue == NULL || data_len <= 0 || data == NULL || src_mac == NULL)
     {

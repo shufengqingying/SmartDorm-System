@@ -294,4 +294,16 @@ extern void OnDataRecv(const uint8_t *src_mac, const uint8_t *data, int data_len
 
 extern uint8_t broadcastAddr[]; // 广播地址
 
+/**
+ * @brief 解析传感器数据并更新界面显示
+ * @param src_mac 源设备MAC地址（6字节数组）
+ * @param data 接收到的数据指针
+ * @param data_len 接收到的数据长度
+ * @return true-传感器数据解析成功，false-非传感器数据或长度不匹配
+ */
+extern bool parse_sensor_data(const uint8_t *src_mac, const uint8_t *data, int data_len);
+
+extern void onenet_init();
+extern void onenet_loop();
+
 #endif // NETWORK_H

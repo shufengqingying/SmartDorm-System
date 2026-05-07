@@ -1,4 +1,7 @@
-#include "display.h"            // 显示模块聚合头文件
+#include "display.h"     // 显示模块聚合头文件
+#include "display_api.h" // 显示模块内部 API 头文件
+
+#include "network_api.h" // 网络模块内部 API 头文件
 
 // 四路电源模块控制指令字符串
 const char *contr_string_on = "{\"power\":{\"ch0\":\"1023\",\"ch1\":\"1023\",\"ch2\":\"1023\",\"ch3\":\"1023\"}}";
@@ -289,6 +292,36 @@ uint8_t myReadPin_1(uint16_t gpio)
     return container_state;
 }
 
+void update_last_device_label(const uint8_t *src_mac)
+{
+    if (src_mac == NULL)
+    {
+        return;
+    }
+
+    char mac_str[48];
+    snprintf(mac_str, sizeof(mac_str), "最新通讯设备: %02X:%02X:%02X:%02X:%02X:%02X",
+             src_mac[0], src_mac[1], src_mac[2],
+             src_mac[3], src_mac[4], src_mac[5]);
+    lv_label_set_text(objects.ui_monitor_label_5, mac_str);
+}
+
+void update_sensor_labels(const char *temperature, const char *humidity, const char *light_level)
+{
+    if (temperature != NULL)
+    {
+        lv_label_set_text(objects.ui_lable_dorm_overview_3, temperature);
+    }
+    if (humidity != NULL)
+    {
+        lv_label_set_text(objects.ui_lable_dorm_overview_4, humidity);
+    }
+    if (light_level != NULL)
+    {
+        lv_label_set_text(objects.ui_lable_dorm_overview_14, light_level);
+    }
+}
+
 /**
  * @brief 请求灯控模块传感器数据
  */
@@ -421,9 +454,16 @@ void processIndoorSensorData(char *sensorData)
                 lux = atof((const char *)sensors["lux"]);
             }
 
+            // ========== 存入全局传感器数据结构体 ==========
+            deviceState.indoor_temp = temperature;
+            deviceState.indoor_humi = humidity;
+            deviceState.indoor_light = lux;
+
             // 输出到串口
             Serial.printf("[处理] 室内传感器 - 温度: %.1f°C, 湿度: %.1f%%, 光照: %.0flux\n",
                           temperature, humidity, lux);
+            Serial.printf("[存储] 已更新 deviceState: indoor_temp=%.1f, indoor_humi=%.1f, indoor_light=%.1f\n",
+                          deviceState.indoor_temp, deviceState.indoor_humi, deviceState.indoor_light);
 
             // 更新UI显示 - 室内数据
             char displayText[50];
