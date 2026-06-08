@@ -306,4 +306,7 @@ extern bool parse_sensor_data(const uint8_t *src_mac, const uint8_t *data, int d
 extern void onenet_init();
 extern void onenet_loop();
 
+extern void ntp_init();
+extern void ntp_loop();
+
 #endif // NETWORK_H

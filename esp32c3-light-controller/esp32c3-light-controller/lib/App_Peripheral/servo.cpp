@@ -3,7 +3,7 @@
 
 #include "driver/ledc.h" // ESP-IDF LEDC 驱动头文件
 
-bool servo_initialized = false;// 舵机初始化状态标志
+bool servo_initialized = false; // 舵机初始化状态标志
 servo_status_t g_servo_status = {
     .invert_direction = 0,
     .current_angle = 90,

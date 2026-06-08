@@ -461,5 +461,17 @@ extern void system_monitor_init();
  */
 extern void system_monitor_loop();
 
+//==--==|坦克控制模块|==--==
+/**
+ * @brief 坦克控制界面初始化
+ * @note  坦克控制面板
+ */
+extern void control_panel_tank_init();
+/**
+ * @brief 坦克控制循环处理
+ * @note  坦克控制命令处理
+ */
+extern void control_panel_tank_loop();
+
 
 #endif // DISPLAY_H

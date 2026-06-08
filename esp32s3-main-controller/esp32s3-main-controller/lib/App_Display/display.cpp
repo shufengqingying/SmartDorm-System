@@ -7,7 +7,7 @@
 #define ENABLE_LOG_INFO 1  // 信息日志开关
 #define ENABLE_LOG_WARN 1  // 警告日志开关
 #define ENABLE_LOG_ERROR 1 // 错误日志开关
-#define ENABLE_LOG_DEBUG 0 // 调试日志开关
+#define ENABLE_LOG_DEBUG 1 // 调试日志开关
 
 // 日志标签
 #define LOG_TAG "ModuleLVGLBackend"
@@ -67,7 +67,7 @@ BBCapTouch bbct; // 触摸芯片实例
 // #define Distance_X_Max 320     // 用于限定触摸屏的输入范围
 // #define Distance_Y_Max 240     // 坐标轴y
 #define Active_time 100   // 触摸点生命周期ms
-#define Touch_distance 30 // 触摸点的判定距离(半径)
+#define Touch_distance 50 // 触摸点的判定距离(半径)
 
 // 定义触摸点的结构体
 TouchPoint point[5] = {
@@ -114,8 +114,8 @@ void Touch_handle(int32_t x, int32_t y, uint16_t area)
                     point[i].isActive = 1;      // 启用生命周期
                     point[i].time = millis();   // 更新生命周期
                     point[i].area = area;       // 更新触摸点面积
-                    Serial.print("坐标已经更新到活跃点：");
-                    Serial.println(i);
+                    // Serial.print("坐标已经更新到活跃点：");
+                    // Serial.println(i);
                     return;
                 }
             }
@@ -525,7 +525,7 @@ void display_init()
     dorm_monitor_devices_add_init();      // 智能宿舍控制管理系统设备添加页面
     dorm_monitor_more_init();             // 智能宿舍控制管理系统更多设置页面
     system_monitor_init();                // 系统资源监视
-
+    control_panel_tank_init();            // 坦克控制界面
     // ==========|初始化结束通知|=========
     LOG_INFO("[LVGL服务] 初始化完成，已通知系统");
 }
@@ -570,6 +570,8 @@ void display_loop()
     device_control_loop();          // 设备控制管理页面循环
     dev_ctrl_mouse_keyboard_loop(); // 键鼠连点器页面循环
     dev_ctrl_mouse_spin_loop();     // 原神龙王高速鼠标视角旋转器页面循环
+    
+    control_panel_tank_loop(); // 坦克控制页面循环
 
     // 设置页面
     settings_onenet_loop(); // OneNet物联网平台设置页面循环

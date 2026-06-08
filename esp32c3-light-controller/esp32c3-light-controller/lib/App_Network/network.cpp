@@ -51,8 +51,8 @@
 // const char *ssid1 = "ABCD";
 // const char *password1 = "123456789";
 
-const char *ssid1 = "SmartDorm_Control";
-const char *password1 = "123456789";
+const char *ssid1 = "ESP32_Test_AP";
+const char *password1 = "Esp32#P@ssw0rd";
 
 uint16_t localPort = 54321; // 定义端口
 // WiFiMulti wifiMulti;        // WiFiMulti对象，用于管理多个WiFi连接

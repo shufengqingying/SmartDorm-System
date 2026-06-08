@@ -15,4 +15,16 @@ extern void update_last_device_label(const uint8_t *src_mac);
  */
 extern void update_sensor_labels(const char *temperature, const char *humidity, const char *light_level);
 
+
+
+/**
+ * @brief 更新时间显示
+ * @param hour 小时 (0-23)
+ * @param minute 分钟 (0-59)
+ * @param month 月份 (1-12)
+ * @param day 日期 (1-31)
+ * @param weekday 星期 (0-6, 0=星期日)
+ */
+extern void display_update_time(uint8_t hour, uint8_t minute, uint8_t month, uint8_t day, uint8_t weekday);
+
 #endif // DISPLAY_API_H

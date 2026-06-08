@@ -42,25 +42,22 @@ typedef enum
 {
     STORAGE_INVALID = 0, // 无效/未使用
 
-    STORAGE_BLE_HID_DEVICE_MODE, // 蓝牙HID设备模式选择
+    STORAGE_BLE_HID_DEVICE_MODE = 1, // 蓝牙HID设备模式选择
 
-    STORAGE_DEVICE_CONFIG_START = 1, // 设备配置存储起始地址
+    STORAGE_VOICE_POWER_ON_ANNOUNCEMENT = 2, // 是否执行上电播报
+    STORAGE_VOICE_VOLUME_LEVEL = 3,          // 语音助手音量
 
-    STORAGE_DEVICE_CONFIG_END = 5, // 设备配置存储结束地址
+    STORAGE_SERVO_INVERT_DIRECTION = 4, // 是否翻转舵机开关时的控制方向
 
-    // 语音模块设置数据 (1-10)
-    STORAGE_VOICE_POWER_ON_ANNOUNCEMENT = 6, // 是否执行上电播报
-    STORAGE_VOICE_VOLUME_LEVEL,              // 语音助手音量
+    STORAGE_BLINKER_ENABLE = 5, // 是否启用点灯科技
 
-    // 外设模块设置数据 (11-25)
-    STORAGE_SERVO_INVERT_DIRECTION, // 是否翻转舵机开关时的控制方向
+    STORAGE_NETWORK_CONNECT_TO_AP = 6, // 是否连接主控模块的AP热点进行通讯
+    STORAGE_NETWORK_CONNECT_WIFI = 7,  // 是否连接WiFi
 
-    // 点灯科技设置 (26-35)
-    STORAGE_BLINKER_ENABLE, // 是否启用点灯科技
+    // 设备配置存储 (10-15)，每个设备占用5个地址，最多支持6个设备
+    STORAGE_DEVICE_CONFIG_START = 10, // 设备配置存储起始地址
 
-    // 网络相关设置 (36-39)
-    STORAGE_NETWORK_CONNECT_TO_AP, // 是否连接主控模块的AP热点进行通讯
-    STORAGE_NETWORK_CONNECT_WIFI,  // 是否连接WiFi
+    STORAGE_DEVICE_CONFIG_END = 15, // 设备配置存储结束地址
 
     // STORAGE_WIFI_AP_ENABLE,  // WiFi AP模式是否开启
     // STORAGE_WIFI_STA_ENABLE, // WiFi STA模式是否开启

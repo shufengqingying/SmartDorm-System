@@ -1,3 +1,8 @@
 #ifndef PERIPHERAL_API_H
 #define PERIPHERAL_API_H
+
+#define LORA_TX_PIN 4
+#define LORA_RX_PIN 5
+#define LORA_BAUDRATE 115200
+
 #endif // PERIPHERAL_API_H

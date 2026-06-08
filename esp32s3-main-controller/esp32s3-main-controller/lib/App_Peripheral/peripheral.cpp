@@ -128,6 +128,10 @@ void peripheral_init()
     pinMode(21, OUTPUT);
     digitalWrite(21, HIGH); // 打开屏幕背光
 
+
+
+    Serial1.begin(LORA_BAUDRATE, SERIAL_8N1, LORA_RX_PIN, LORA_TX_PIN); // 串口2 Lora 4->TX 5->RX
+
     // ==========|初始化结束通知|=========
 
     Serial.println("[外设服务] 初始化完成");

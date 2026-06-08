@@ -14,17 +14,7 @@ __btn_state__ _btn_state_;
 // 向从机串口助手发送消息
 void udp_sent_uart_cj(String msg)
 {
-    // 向已经连接的串口设备发送
-    // for (uint8_t i = 0; i < HeartLinkNumber; i++)
-    // { // 如果处于活跃状态
-    //     if (heartLink.getActive(i))
-    //     { // 发送请求
-    //         if (heartLink.getType(i) == "serial_port_device")
-    //         {
-    //             sf_udp.sent(localPort, msg.c_str(), heartLink.getIP(i).toString());
-    //         }
-    //     } // end act
-    // } // end for
+   
 }
 void lv_event_cb_wk_up(lv_event_t *e)
 {

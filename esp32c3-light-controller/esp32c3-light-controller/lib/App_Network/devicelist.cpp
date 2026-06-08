@@ -87,13 +87,13 @@ void saveDeviceConfigs(void)
         }
 
         // 写入Flash
-        sf_table.write(STORAGE_DEVICE_CONFIG_START + i, macData);
+        // sf_table.write(STORAGE_DEVICE_CONFIG_START + i, macData);
     }
 
     // 通知存储服务立即保存
     if (system_event_group != NULL)
     {
-        xEventGroupSetBits(system_event_group, EVENT_SAVE_IMMEDIATE);
+        // xEventGroupSetBits(system_event_group, EVENT_SAVE_IMMEDIATE);
     }
 }
 

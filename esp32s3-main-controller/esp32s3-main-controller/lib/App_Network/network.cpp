@@ -1037,6 +1037,8 @@ void network_init()
     sf_udp.begin(localPort, udpDataCallback);
 
     onenet_init(); // 初始化物联网平台服务
+
+    ntp_init(); // 初始化NTP时间同步服务
   }
   // ==========|初始化结束通知|=========
   LOG_INFO("[WiFi网络服务] 初始化完成，已通知系统");
@@ -1056,5 +1058,7 @@ void network_loop()
     network_ap_scan_clients(); // 会检测是否启用ap模式
 
     onenet_loop(); // 物联网平台循环
+
+    ntp_loop(); // NTP时间同步循环
   }
 }
